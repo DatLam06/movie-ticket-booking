@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<!-- Footer gọn như thiết kế Figma -->
+<footer th:fragment="footer" class="site-footer bg-premium text-white py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
+        <a th:href="@{/}" class="d-flex align-items-center text-white fw-bold fs-5">
+            <i class="bi bi-play-circle text-gold me-2 fs-4"></i>CineVerse
+        </a>
+        <div class="small text-white-50">&copy; 2026 CineVerse. Trải nghiệm điện ảnh xứng tầm.</div>
+        <div class="small d-flex gap-3">
+            <a href="#">Điều khoản</a>
+            <a href="#">Quyền riêng tư</a>
+            <a href="#">Hỗ trợ</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
