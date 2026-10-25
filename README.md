@@ -27,18 +27,18 @@ Mở thư mục `movie-ticket-booking` bằng IntelliJ (File > Open > chọn fil
 2. Mở cửa sổ query mới (nút `SQL+` hoặc `Ctrl+T`) và chạy lệnh tạo database:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS movie_ticket
+CREATE DATABASE IF NOT EXISTS movie_ticket_booking
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-USE movie_ticket;
+USE movie_ticket_booking;
 ```
 
 3. Chạy **lần lượt** hai file script (đều nằm trong `src/main/resources`):
-    - `schema.sql`: tạo 12 bảng. Mở bằng `File > Open SQL Script`, chọn `schema.sql`, bảo đảm góc trên đang chọn schema `movie_ticket` (nếu chưa, chạy `USE movie_ticket;` ở dòng đầu), rồi bấm biểu tượng tia sét để chạy.
+    - `schema.sql`: tạo 12 bảng. Mở bằng `File > Open SQL Script`, chọn `schema.sql`, bảo đảm góc trên đang chọn schema `movie_ticket_booking` (nếu chưa, chạy `USE movie_ticket;` ở dòng đầu), rồi bấm biểu tượng tia sét để chạy.
     - `data.sql`: nạp dữ liệu mẫu (tài khoản, phim, rạp, suất chiếu, đơn đặt vé...).
 4. Kiểm tra nhanh: chạy `SELECT COUNT(*) FROM Movie;` phải ra 25 dòng.
 
-> Muốn nạp lại từ đầu: chạy `DROP DATABASE movie_ticket;` rồi làm lại bước 2 và 3. Không chạy `data.sql` hai lần trên cùng một database (sẽ báo lỗi trùng khóa).
+> Muốn nạp lại từ đầu: chạy `DROP DATABASE movie_ticket_booking;` rồi làm lại bước 2 và 3. Không chạy `data.sql` hai lần trên cùng một database (sẽ báo lỗi trùng khóa).
 
 ## 4. Cấu hình kết nối (đổi mật khẩu MySQL)
 
