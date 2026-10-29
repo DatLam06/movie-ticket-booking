@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<head><meta charset="UTF-8"><title>Chọn suất chiếu</title></head>
+<body><div layout:fragment="content" class="container py-5">
+  <h1 class="fw-bold mb-2">Chọn suất chiếu</h1><p class="text-muted">Hành Tinh Cát: Phần Hai</p>
+  <div class="card shadow-sm border-0 rounded-4" style="max-width:650px"><div class="card-body p-4">
+    <h4 class="fw-bold">CineVerse · Phòng 01</h4><p class="text-muted">Suất 19:30 · Giá vé 75.000 đ · Dữ liệu minh họa</p>
+    <a th:href="@{/booking/demo/seats}" class="btn btn-warning fw-bold">19:30 — Chọn ghế →</a>
+  </div></div>
+  <p class="text-muted mt-4">Tuần 1: chỉ mô phỏng luồng chọn suất chiếu, chưa đọc dữ liệu Showtime từ MySQL.</p>
+  <a th:href="@{/movies/demo/dune-2}" class="btn btn-outline-secondary">← Quay lại phim</a>
+</div></body></html>
