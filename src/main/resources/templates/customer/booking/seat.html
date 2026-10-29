@@ -1,589 +1,268 @@
 
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
 
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>CineVerse | Chọn ghế</title>
+    <title>Chọn ghế | CineVerse</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #0d1425;
-            color: #f5f6fa;
-            font-family: system-ui, Arial, sans-serif;
-        }
-
-        .shell {
-            max-width: 1150px;
-            margin: auto;
-            padding: 28px 18px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #29334a;
-            padding-bottom: 18px;
-        }
-
-        .brand {
-            font-size: 25px;
-            font-weight: 800;
-            color: #e8bd69;
-        }
-
-        .muted {
-            color: #a9b4ca;
-        }
-
-        .layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 300px;
-            gap: 25px;
-            margin-top: 28px;
-        }
-
-        .panel {
-            background: #172238;
-            border: 1px solid #303c54;
-            border-radius: 16px;
-            padding: 24px;
-        }
-
-        .screen {
-            margin: 25px auto 35px;
-            max-width: 650px;
-            text-align: center;
-            border-top: 6px solid #d5a957;
-            border-radius: 50%;
-            padding-top: 16px;
-            color: #b9c7dd;
-        }
-
-        .seats {
-            display: grid;
-            grid-template-columns: repeat(12, minmax(0, 1fr));
-            gap: 8px;
-            max-width: 680px;
-            margin: auto;
-        }
-
-        .seat {
-            aspect-ratio: 1.08;
-            border: 0;
-            border-radius: 8px 8px 3px 3px;
-            color: white;
-            cursor: pointer;
-            background: #49627f;
-            font-weight: 600;
-        }
-
-        .seat.vip {
-            background: #b18a48;
-        }
-
-        .seat.selected {
-            background: #30b9a4;
-            color: #071b1a;
-            outline: 2px solid white;
-        }
-
-        .seat.booked {
-            background: #555a69;
-            cursor: not-allowed;
-        }
-
-        .seat.held {
-            background: #9a5462;
-            cursor: not-allowed;
-        }
-
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            justify-content: center;
-            margin: 25px 0;
-        }
-
-        .dot {
-            display: inline-block;
-            width: 13px;
-            height: 13px;
-            border-radius: 4px;
-            margin-right: 5px;
-        }
-
-        .btn {
-            background: #e8bd69;
-            color: #192134;
-            border: 0;
-            border-radius: 9px;
-            padding: 13px 20px;
-            font-weight: 800;
-            cursor: pointer;
-            width: 100%;
-        }
-
-        .btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .line {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 15px 0;
-        }
-
-        .total {
-            font-size: 25px;
-            color: #e8bd69;
-            font-weight: 800;
-        }
-
-        .timer {
-            font-size: 30px;
-            color: #e8bd69;
-            font-weight: 800;
-        }
-
-        .notice {
-            padding: 12px;
-            border: 1px solid #5d5260;
-            border-radius: 8px;
-            color: #eac6ca;
-        }
-
-        .back {
-            color: #e8bd69;
-            text-decoration: none;
-        }
-
-        /* Responsive: màn hình nhỏ hơn 800px */
-        @media (max-width: 800px) {
-            .layout {
-                grid-template-columns: 1fr;
-            }
-
-            .panel {
-                padding: 15px;
-            }
-
-            .seats {
-                gap: 4px;
-            }
-
-            .seat {
-                font-size: 10px;
-                border-radius: 4px;
-            }
-
-            .shell {
-                padding: 14px 10px;
-            }
-
-            .legend {
-                font-size: 12px;
-            }
-        }
-
-        .demo-tag {
-            font-size: 11px;
-            letter-spacing: 1px;
-            color: #a9b4ca;
-            vertical-align: middle;
-            margin-left: 10px;
-        }
-
-        .seat-note {
-            text-align: center;
-            color: #a9b4ca;
-            font-size: 13px;
-            margin-bottom: 16px;
-        }
-
-        .countdown {
-            padding: 12px 14px;
-            background: #222f49;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            color: #c6d2e4;
-        }
-
-        .countdown strong {
-            color: #e8bd69;
-        }
-
-        .small {
-            font-size: 12px;
-        }
-
-        .seat:focus-visible,
-        .btn:focus-visible {
-            outline: 3px solid #fff;
-            outline-offset: 3px;
-        }
-
-        /* Responsive: màn hình nhỏ hơn 420px */
-        @media (max-width: 420px) {
-            .seats {
-                gap: 3px;
-            }
-
-            .seat {
-                font-size: 9px;
-            }
-
-            .brand {
-                font-size: 20px;
-            }
-
-            .demo-tag {
-                display: block;
-                margin: 5px 0;
-            }
-        }
-    </style>
+    <!-- CSS -->
+    <th:block layout:fragment="css">
+        <link rel="stylesheet" th:href="@{/css/seat.css}">
+    </th:block>
 </head>
 
 <body>
 
-<div class="shell">
+<!-- Nội dung trang chọn ghế -->
+<div layout:fragment="content" class="booking-page">
 
-    <!-- Header -->
-    <header>
-        <div class="brand">
-            CINEVERSE
+    <div class="booking-wrap">
+
+        <!-- Các bước đặt vé -->
+        <div class="booking-steps" aria-label="Các bước đặt vé">
+
+            <div class="step-connector"></div>
+
+            <div class="booking-step is-done">
+                <span class="step-number">1</span>
+                <span>Suất chiếu</span>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="booking-step is-active">
+                <span class="step-number">2</span>
+                <span>Chọn ghế</span>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="booking-step">
+                <span class="step-number">3</span>
+                <span>Xác nhận</span>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="booking-step">
+                <span class="step-number">4</span>
+                <span>Thanh toán</span>
+            </div>
+
         </div>
 
-        <div class="muted">
-            Đặt vé xem phim
+        <!-- Tiêu đề trang -->
+        <div class="booking-kicker">
+            Bước 2/4
         </div>
-    </header>
 
-    <!-- Tiêu đề -->
-    <h1>Chọn ghế ngồi</h1>
+        <div class="booking-title-row">
 
-    <p class="muted">
-        CineVerse · Phòng 01 · Suất 19:30 (dữ liệu minh họa)
-    </p>
-
-    <!-- Bố cục chính -->
-    <div class="layout">
-
-        <!-- Khu vực sơ đồ ghế -->
-        <main class="panel">
-
-            <div class="screen">
-                MÀN HÌNH
-            </div>
-
-            <div class="seat-note">
-                Chọn ghế trống để xem tổng tiền · Tối đa 8 ghế
-            </div>
-
-            <div
-                    id="seat-grid"
-                    class="seats"
-                    aria-label="Sơ đồ ghế 8 hàng 12 cột">
-            </div>
-
-            <!-- Chú thích trạng thái ghế -->
-            <div class="legend">
-
-                    <span>
-                        <i
-                                class="dot"
-                                style="background:#49627f">
-                        </i>
-                        Thường
-                    </span>
-
-                <span>
-                        <i
-                                class="dot"
-                                style="background:#b18a48">
-                        </i>
-                        VIP
-                    </span>
-
-                <span>
-                        <i
-                                class="dot"
-                                style="background:#30b9a4">
-                        </i>
-                        Đang chọn
-                    </span>
-
-                <span>
-                        <i
-                                class="dot"
-                                style="background:#555a69">
-                        </i>
-                        Đã đặt
-                    </span>
-
-                <span>
-                        <i
-                                class="dot"
-                                style="background:#9a5462">
-                        </i>
-                        Đang giữ
-                    </span>
-
-            </div>
-        </main>
-
-        <!-- Thông tin đặt vé -->
-        <aside class="panel">
-
-            <h2>Thông tin đặt vé</h2>
-
-            <div class="countdown">
-                Thời gian chọn ghế
-                <strong id="timer">10:00</strong>
-            </div>
-
-            <div class="line">
-                <span>Giá vé</span>
-                <strong>75.000 đ</strong>
-            </div>
-
-            <div class="line">
-                <span>Ghế</span>
-                <strong id="chosen">Chưa chọn</strong>
-            </div>
-
-            <div class="line">
-                <span>Số vé</span>
-                <strong id="count">0</strong>
-            </div>
-
-            <hr>
-
-            <div class="line">
-                <span>Tạm tính</span>
-                <span class="total" id="total">0 đ</span>
-            </div>
-
-            <p class="muted">
-                Chọn tối đa 8 ghế. Ghế VIP không phụ thu.
-            </p>
-
-            <button
-                    id="continue"
-                    class="btn"
-                    disabled>
-                Tiếp tục →
-            </button>
-
-            <p class="muted small">
-                Bản mô phỏng: không ghi dữ liệu vào MySQL.
-            </p>
-
-            <a class="back" href="/">
-                ← Về trang chủ CineVerse
+            <a class="booking-back"
+               th:href="@{/booking/demo/showtimes}"
+               aria-label="Quay lại">
+                ‹
             </a>
 
-        </aside>
+            <h1 class="booking-heading">
+                Chọn ghế ngồi
+            </h1>
+
+        </div>
+
+        <p class="booking-subtitle">
+            Hành Tinh Cát: Phần Hai · CineVerse Landmark 81 · IMAX 01 · 19:30
+        </p>
+
+        <!-- Bố cục đặt vé -->
+        <div class="booking-layout">
+
+            <!-- Khu vực sơ đồ ghế -->
+            <main class="booking-card booking-card-pad">
+
+                <div class="booking-section-title">
+                    Sơ đồ ghế
+                </div>
+
+                <div class="booking-small booking-muted">
+                    96 ghế · 48 thường · 48 VIP
+                </div>
+
+                <!-- Màn hình chiếu -->
+                <div class="screen-arc"></div>
+
+                <div class="screen-label">
+                    MÀN HÌNH
+                </div>
+
+                <!-- Sơ đồ ghế được tạo bằng JavaScript -->
+                <div id="seat-grid"
+                     class="seat-map"
+                     aria-label="Sơ đồ ghế 8 hàng, 12 cột">
+                </div>
+
+                <!-- Chú thích trạng thái ghế -->
+                <div class="seat-legend">
+
+                        <span>
+                            <i class="seat-key normal"></i>
+                            Thường
+                        </span>
+
+                    <span>
+                            <i class="seat-key vip"></i>
+                            VIP
+                        </span>
+
+                    <span>
+                            <i class="seat-key selected"></i>
+                            Đang chọn
+                        </span>
+
+                    <span>
+                            <i class="seat-key booked"></i>
+                            Đã đặt
+                        </span>
+
+                    <span>
+                            <i class="seat-key held"></i>
+                            Đang giữ
+                        </span>
+
+                </div>
+
+                <p class="booking-note" style="text-align: center;">
+                    Chọn tối đa 8 ghế · Trạng thái ghế chỉ là dữ liệu mô phỏng
+                </p>
+
+            </main>
+
+            <!-- Khu vực thông tin đặt vé -->
+            <aside class="booking-card booking-card-pad">
+
+                <h2 class="booking-section-title">
+                    Thông tin đặt vé
+                </h2>
+
+                <!-- Thông tin phim -->
+                <div class="booking-film">
+
+                    <img class="booking-poster"
+                         th:src="@{/images/posters/dune-part-two.jpg}"
+                         alt="Poster Hành Tinh Cát: Phần Hai">
+
+                    <div>
+                        <strong>
+                            Hành Tinh Cát: Phần Hai
+                        </strong>
+
+                        <small>
+                            IMAX · 19:30 · Phòng 01
+                        </small>
+
+                        <small>
+                            CineVerse Landmark 81
+                        </small>
+                    </div>
+
+                </div>
+
+                <!-- Đồng hồ đếm ngược -->
+                <div class="booking-countdown">
+
+                        <span>
+                            Thời gian chọn ghế
+                        </span>
+
+                    <strong id="timer" role="timer">
+                        10:00
+                    </strong>
+
+                </div>
+
+                <!-- Giá vé -->
+                <div class="booking-info-row">
+
+                        <span class="booking-muted">
+                            Giá vé minh họa
+                        </span>
+
+                    <strong>
+                        75.000 đ
+                    </strong>
+
+                </div>
+
+                <!-- Ghế đã chọn -->
+                <div class="booking-info-row">
+
+                        <span class="booking-muted">
+                            Ghế đã chọn
+                        </span>
+
+                    <strong id="chosen">
+                        Chưa chọn
+                    </strong>
+
+                </div>
+
+                <!-- Số lượng vé -->
+                <div class="booking-info-row">
+
+                        <span class="booking-muted">
+                            Số vé
+                        </span>
+
+                    <strong id="count">
+                        0
+                    </strong>
+
+                </div>
+
+                <hr class="booking-divider">
+
+                <!-- Tổng tiền -->
+                <div class="booking-info-row">
+
+                        <span>
+                            Tổng cộng
+                        </span>
+
+                    <span class="booking-total" id="total">
+                            0 đ
+                        </span>
+
+                </div>
+
+                <!-- Nút tiếp tục -->
+                <button id="continue"
+                        class="booking-btn booking-btn-full"
+                        disabled>
+                    Tiếp tục →
+                </button>
+
+                <p class="booking-note">
+                    Bản mô phỏng Tuần 1, chưa giữ ghế hoặc tạo đơn đặt vé trong MySQL.
+                </p>
+
+            </aside>
+
+        </div>
 
     </div>
+
 </div>
 
-<script>
-    /*
-     * Week 1: demo data only.
-     * Replace with backend SeatDTO in Week 2.
-     */
-    (() => {
-        const grid = document.getElementById('seat-grid');
-
-        if (!grid) return;
-
-        const price = 75000;
-        const selected = new Set();
-
-        const booked = new Set([
-            'A3',
-            'C7',
-            'F5',
-            'H10'
-        ]);
-
-        const held = new Set([
-            'B4',
-            'E6',
-            'G8'
-        ]);
-
-        const money = n =>
-            new Intl.NumberFormat('vi-VN').format(n) + ' đ';
-
-        // Tạo sơ đồ 8 hàng, mỗi hàng 12 ghế
-        for (let row = 0; row < 8; row++) {
-            for (let col = 1; col <= 12; col++) {
-
-                const id =
-                    String.fromCharCode(65 + row) + col;
-
-                const button = document.createElement('button');
-
-                button.type = 'button';
-                button.textContent = id;
-
-                button.className =
-                    'seat ' +
-                    (
-                        booked.has(id)
-                            ? 'booked'
-                            : held.has(id)
-                                ? 'held'
-                                : row >= 4
-                                    ? 'vip'
-                                    : 'normal'
-                    );
-
-                button.disabled =
-                    booked.has(id) || held.has(id);
-
-                button.setAttribute(
-                    'aria-label',
-                    'Ghế ' + id
-                );
-
-                button.setAttribute(
-                    'aria-pressed',
-                    'false'
-                );
-
-                // Xử lý chọn hoặc bỏ chọn ghế
-                button.onclick = () => {
-
-                    if (selected.has(id)) {
-                        selected.delete(id);
-                    } else if (selected.size < 8) {
-                        selected.add(id);
-                    } else {
-                        alert('Chỉ được chọn tối đa 8 ghế.');
-                        return;
-                    }
-
-                    button.classList.toggle(
-                        'selected',
-                        selected.has(id)
-                    );
-
-                    button.setAttribute(
-                        'aria-pressed',
-                        String(selected.has(id))
-                    );
-
-                    update();
-                };
-
-                grid.appendChild(button);
-            }
-        }
-
-        // Cập nhật thông tin đặt vé
-        function update() {
-
-            const seats = [...selected].sort(
-                (a, b) =>
-                    a.localeCompare(
-                        b,
-                        'en',
-                        { numeric: true }
-                    )
-            );
-
-            document.getElementById('chosen').textContent =
-                seats.join(', ') || 'Chưa chọn';
-
-            document.getElementById('count').textContent =
-                String(seats.length);
-
-            document.getElementById('total').textContent =
-                money(seats.length * price);
-
-            document.getElementById('continue').disabled =
-                !seats.length;
-        }
-
-        // Chuyển đến trang xác nhận
-        document.getElementById('continue').onclick = () => {
-
-            const seats = [...selected];
-
-            const url =
-                '/booking/demo/confirm?seats=' +
-                encodeURIComponent(seats.join(',')) +
-                '&price=' + price;
-
-            window.location.href = url;
-        };
-
-        // Đồng hồ đếm ngược 10 phút
-        const deadline = Date.now() + 10 * 60 * 1000;
-
-        const timer = document.getElementById('timer');
-
-        const countdown = setInterval(() => {
-
-            const remaining = Math.max(
-                0,
-                Math.ceil((deadline - Date.now()) / 1000)
-            );
-
-            if (timer) {
-                timer.textContent =
-                    String(
-                        Math.floor(remaining / 60)
-                    ).padStart(2, '0') +
-                    ':' +
-                    String(
-                        remaining % 60
-                    ).padStart(2, '0');
-            }
-
-            // Hết thời gian chọn ghế
-            if (remaining === 0) {
-
-                clearInterval(countdown);
-
-                document
-                    .querySelectorAll('.seat')
-                    .forEach(button => {
-                        button.disabled = true;
-                    });
-
-                document.getElementById('continue').disabled =
-                    true;
-
-                if (timer) {
-                    timer.textContent = 'Hết giờ';
-                }
-            }
-
-        }, 1000);
-
-        // Khởi tạo thông tin ban đầu
-        update();
-
-    })();
-</script>
+<!-- JavaScript -->
+<th:block layout:fragment="js">
+    <script th:src="@{/js/seat.js}"></script>
+</th:block>
 
 </body>
 </html>

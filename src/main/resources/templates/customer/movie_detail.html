@@ -1,23 +1,15 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
-<head>
-  <meta charset="UTF-8">
-  <title>Hành Tinh Cát: Phần Hai</title>
-</head>
+<head><meta charset="UTF-8"><title>Hành Tinh Cát: Phần Hai</title></head>
 <body><div layout:fragment="content" class="container py-5">
   <div class="row g-4 align-items-start">
-    <div class="col-md-4">
-      <img th:src="@{/images/posters/dune-part-two.jpg}" alt="Poster Hành Tinh Cát: Phần Hai" class="img-fluid rounded-4 shadow" style="max-height:480px;width:100%;object-fit:cover">
-    </div>
+    <div class="col-md-4"><img th:src="@{/images/posters/dune-part-two.jpg}" alt="Poster Hành Tinh Cát: Phần Hai" class="img-fluid rounded-4 shadow" style="max-height:480px;width:100%;object-fit:cover"></div>
     <div class="col-md-8">
-      <h1 class="fw-bold">Hành Tinh Cát: Phần Hai</h1>
-      <p class="text-muted">Khoa học viễn tưởng</p>
+      <h1 class="fw-bold">Hành Tinh Cát: Phần Hai</h1><p class="text-muted">Khoa học viễn tưởng</p>
       <p>Chọn suất chiếu để trải nghiệm giao diện đặt vé và sơ đồ ghế của CineVerse.</p>
       <div class="alert alert-info">Đây là luồng minh họa Tuần 1, chưa kết nối dữ liệu suất chiếu hoặc đặt vé thật.</div>
-      <a th:href="@{/booking/demo/showtimes}" class="btn btn-warning btn-lg fw-bold">Chọn suất chiếu →</a>
+      <a th:href="@{/booking/demo/showtimes}" class="btn btn-gold btn-lg fw-bold">Chọn suất chiếu →</a>
       <a th:href="@{/}" class="btn btn-outline-secondary btn-lg ms-2">Về trang chủ</a>
     </div>
   </div>
-</div>
-</body>
-</html>
+</div></body></html>

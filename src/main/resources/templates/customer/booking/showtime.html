@@ -1,12 +1,73 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
-<head><meta charset="UTF-8"><title>Chọn suất chiếu</title></head>
-<body><div layout:fragment="content" class="container py-5">
-  <h1 class="fw-bold mb-2">Chọn suất chiếu</h1><p class="text-muted">Hành Tinh Cát: Phần Hai</p>
-  <div class="card shadow-sm border-0 rounded-4" style="max-width:650px"><div class="card-body p-4">
-    <h4 class="fw-bold">CineVerse · Phòng 01</h4><p class="text-muted">Suất 19:30 · Giá vé 75.000 đ · Dữ liệu minh họa</p>
-    <a th:href="@{/booking/demo/seats}" class="btn btn-warning fw-bold">19:30 — Chọn ghế →</a>
-  </div></div>
-  <p class="text-muted mt-4">Tuần 1: chỉ mô phỏng luồng chọn suất chiếu, chưa đọc dữ liệu Showtime từ MySQL.</p>
-  <a th:href="@{/movies/demo/dune-2}" class="btn btn-outline-secondary">← Quay lại phim</a>
-</div></body></html>
+<head>
+    <meta charset="UTF-8"><title>Chọn suất chiếu</title>
+    <th:block layout:fragment="css">
+        <style>
+            .cv-showtime{--navy:#182941;--gold:#e7b967;--line:#e6e9ee;--muted:#758093;background:#fff;color:#263346;min-height:78vh;padding:34px 0 70px;font-family:Inter,system-ui,sans-serif}
+            .cv-showtime *{box-sizing:border-box}.cv-showtime .cv-wrap{max-width:1080px;margin:auto;padding:0 20px}
+            .cv-showtime .cv-steps{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px auto 48px;flex-wrap:wrap}
+            .cv-showtime .cv-step{display:flex;align-items:center;gap:8px;font-size:12px;color:#a1a8b1;white-space:nowrap}
+            .cv-showtime .cv-step b{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d6dbe1;border-radius:50%;font-weight:600}
+            .cv-showtime .cv-step.active{color:#263346}.cv-showtime .cv-step.active b{background:var(--navy);color:white;border-color:var(--navy)}
+            .cv-showtime .cv-line{width:65px;height:1px;background:#e1e4e8}
+            .cv-showtime .cv-eyebrow{font-size:11px;letter-spacing:2px;color:#ad8954;font-weight:700;margin-bottom:10px}
+            .cv-showtime h1{font-size:34px;font-weight:500;letter-spacing:-.7px;margin:0 0 7px}
+            .cv-showtime .cv-sub{color:var(--muted);font-size:13px;margin-bottom:28px}
+            .cv-showtime .cv-dates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 22px}
+            .cv-showtime .cv-date{border:1px solid var(--line);border-radius:10px;background:#fff;min-height:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#344153;cursor:pointer}
+            .cv-showtime .cv-date small{font-size:10px;letter-spacing:1px;color:#818a95}.cv-showtime .cv-date strong{font-size:25px;line-height:1.35}.cv-showtime .cv-date span{font-size:11px;color:#a1a9b3}
+            .cv-showtime .cv-date.active{background:var(--navy);border-color:var(--navy);color:#f0c36f}.cv-showtime .cv-date.active small,.cv-showtime .cv-date.active span{color:#d9e0e8}
+            .cv-showtime .cv-filter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+            .cv-showtime .cv-search{border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:245px;font-size:13px;outline:none}.cv-showtime .cv-city{border:0;background:transparent;color:#677183;font-size:12px}
+            .cv-showtime .cv-theater{border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:16px;box-shadow:0 2px 10px #15253a05}
+            .cv-showtime .cv-theater h2{font-size:16px;font-weight:650;margin:0 0 5px}.cv-showtime .cv-address{font-size:12px;color:#929ba7;margin-bottom:22px}
+            .cv-showtime .cv-showrow{display:flex;align-items:flex-start;gap:22px;margin:15px 0}.cv-showtime .cv-format{font-size:12px;font-weight:650;min-width:45px;padding-top:12px}
+            .cv-showtime .cv-times{display:flex;gap:10px;flex-wrap:wrap}.cv-showtime .cv-time{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:85px;min-height:54px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff;color:#394558;font-size:13px;font-weight:650;transition:.15s}
+            .cv-showtime .cv-time small{font-size:10px;font-weight:400;color:#9ca5b0;margin-top:2px}.cv-showtime .cv-time:hover{border-color:var(--gold);background:#fff9ec;color:#182941}
+            .cv-showtime .cv-note{font-size:12px;color:#87919e;margin-top:18px}.cv-showtime .cv-back{color:#647187;text-decoration:none;font-size:13px}
+            @media(max-width:650px){.cv-showtime{padding-top:22px}.cv-showtime .cv-steps{gap:5px;margin-bottom:32px}.cv-showtime .cv-line{width:13px}.cv-showtime .cv-step{font-size:10px;gap:4px}.cv-showtime .cv-step b{width:20px;height:20px}.cv-showtime h1{font-size:28px}.cv-showtime .cv-dates{gap:5px}.cv-showtime .cv-date{min-height:70px}.cv-showtime .cv-date strong{font-size:21px}.cv-showtime .cv-date small{font-size:8px}.cv-showtime .cv-theater{padding:16px}.cv-showtime .cv-showrow{gap:10px}.cv-showtime .cv-format{min-width:34px}.cv-showtime .cv-time{min-width:72px;padding:7px 8px}}
+        </style>
+    </th:block>
+</head>
+<body>
+<section layout:fragment="content" class="cv-showtime">
+    <div class="cv-wrap">
+        <nav class="cv-steps" aria-label="Các bước đặt vé">
+            <div class="cv-step active"><b>1</b> Suất chiếu</div><div class="cv-line"></div>
+            <div class="cv-step"><b>2</b> Chọn ghế</div><div class="cv-line"></div>
+            <div class="cv-step"><b>3</b> Xác nhận</div><div class="cv-line"></div>
+            <div class="cv-step"><b>4</b> Thanh toán</div>
+        </nav>
+        <div class="cv-eyebrow">BƯỚC 1/4</div>
+        <h1>Chọn suất chiếu</h1>
+        <p class="cv-sub">Hành Tinh Cát: Phần Hai · 166 phút · T16</p>
+        <div class="cv-dates" aria-label="Chọn ngày xem">
+            <button type="button" class="cv-date active" aria-pressed="true"><small>HÔM NAY</small><strong>18</strong><span>Th 5</span></button>
+            <button type="button" class="cv-date" aria-pressed="false"><small>NGÀY MAI</small><strong>19</strong><span>Th 6</span></button>
+            <button type="button" class="cv-date" aria-pressed="false"><small>TH 7</small><strong>20</strong><span>Tháng 07</span></button>
+            <button type="button" class="cv-date" aria-pressed="false"><small>CN</small><strong>21</strong><span>Tháng 07</span></button>
+            <button type="button" class="cv-date" aria-pressed="false"><small>TH 2</small><strong>22</strong><span>Tháng 07</span></button>
+        </div>
+        <div class="cv-filter"><input id="cv-theater-search" class="cv-search" type="search" placeholder="⌕  Tìm rạp chiếu..." aria-label="Tìm rạp chiếu"><span class="cv-city">⌖ TP. Hồ Chí Minh</span></div>
+        <article class="cv-theater" data-theater="CineVerse Landmark 81">
+            <h2>▤ &nbsp; CineVerse Landmark 81</h2><div class="cv-address">Tầng 81, Vincom Center Landmark 81, Bình Thạnh</div>
+            <div class="cv-showrow"><span class="cv-format">2D</span><div class="cv-times"><a class="cv-time" th:href="@{/booking/demo/seats}">09:30<small>95.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">12:45<small>95.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">18:20<small>110.000 đ</small></a></div></div>
+            <div class="cv-showrow"><span class="cv-format">3D</span><div class="cv-times"><a class="cv-time" th:href="@{/booking/demo/seats}">10:15<small>120.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">15:30<small>120.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">19:15<small>135.000 đ</small></a></div></div>
+            <div class="cv-showrow"><span class="cv-format">IMAX</span><div class="cv-times"><a class="cv-time" th:href="@{/booking/demo/seats}">13:30<small>150.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">16:45<small>150.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">20:00<small>150.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">22:15<small>150.000 đ</small></a></div></div>
+        </article>
+        <article class="cv-theater" data-theater="CineVerse Nguyễn Huệ">
+            <h2>▤ &nbsp; CineVerse Nguyễn Huệ</h2><div class="cv-address">08 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh</div>
+            <div class="cv-showrow"><span class="cv-format">2D</span><div class="cv-times"><a class="cv-time" th:href="@{/booking/demo/seats}">09:30<small>95.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">12:45<small>95.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">18:20<small>110.000 đ</small></a></div></div>
+            <div class="cv-showrow"><span class="cv-format">3D</span><div class="cv-times"><a class="cv-time" th:href="@{/booking/demo/seats}">10:15<small>120.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">15:30<small>120.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">19:15<small>135.000 đ</small></a></div></div>
+            <div class="cv-showrow"><span class="cv-format">IMAX</span><div class="cv-times"><a class="cv-time" th:href="@{/booking/demo/seats}">13:30<small>150.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">16:45<small>150.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">20:00<small>150.000 đ</small></a><a class="cv-time" th:href="@{/booking/demo/seats}">22:15<small>150.000 đ</small></a></div></div>
+        </article>
+        <p class="cv-note">Giao diện mô phỏng tuần 1: ngày, rạp, suất chiếu và giá vé là dữ liệu mẫu, chưa kết nối MySQL. Mọi suất chiếu đều mở trang chọn ghế demo.</p>
+        <a class="cv-back" th:href="@{/movies/demo/dune-2}">← Quay lại phim</a>
+    </div>
+</section>
+<th:block layout:fragment="js"><script>
+    document.querySelectorAll('.cv-showtime .cv-date').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.cv-showtime .cv-date').forEach(function(b){b.classList.remove('active');b.setAttribute('aria-pressed','false')});button.classList.add('active');button.setAttribute('aria-pressed','true')})});
+    var cvSearch=document.getElementById('cv-theater-search');if(cvSearch){cvSearch.addEventListener('input',function(){var query=cvSearch.value.trim().toLocaleLowerCase('vi');document.querySelectorAll('.cv-showtime .cv-theater').forEach(function(card){card.hidden=!card.dataset.theater.toLocaleLowerCase('vi').includes(query)})})}
+</script></th:block>
+</body></html>
