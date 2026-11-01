@@ -7,87 +7,139 @@
     <title>Vé của tôi | CineVerse</title>
 </head>
 <body>
-<div layout:fragment="content" class="container mt-5 mb-5">
 
-    <div class="d-flex justify-content-between align-items-end mb-4">
-        <div>
-            <span class="eyebrow">CineVerse Tickets</span>
-            <h2 class="page-title mb-0 fw-bold">Vé phim của bạn</h2>
+<th:block layout:fragment="css">
+    <style>
+
+        body, main, .flex-grow-1 {
+            background-color: #0b1f3a !important;
+        }
+
+        @keyframes fadeInSmooth {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-element {
+            animation: fadeInSmooth 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+
+        .ticket-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 1.25rem;
+            background-color: #ffffff;
+        }
+        .ticket-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(196, 154, 108, 0.2) !important;
+        }
+
+
+        .ticket-divider {
+            border-top: 2px dashed #dee2e6;
+            margin: 1.5rem -1.5rem;
+            position: relative;
+        }
+        .ticket-divider::before, .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 24px;
+            height: 24px;
+            background-color: #0b1f3a;
+            border-radius: 50%;
+        }
+        .ticket-divider::before { left: -12px; }
+        .ticket-divider::after { right: -12px; }
+    </style>
+</th:block>
+
+<div layout:fragment="content" class="py-5 fade-in-element">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="eyebrow text-gold fw-bold tracking-wide">CINEVERSE TICKETS</span>
+                <h2 class="page-title mb-0 fw-bold mt-1 text-white">Vé phim của bạn</h2>
+            </div>
+            <span class="badge bg-premium fs-6 px-3 py-2 text-white border border-secondary">Mã đơn: <span th:text="${bookingCode ?: 'CV-261024'}">CV-261024</span></span>
         </div>
-        <span class="badge badge-soft-info fs-6 px-3 py-2">Mã đơn: CV-261024</span>
-    </div>
 
-    <div class="row g-4">
-        <!-- Minh họa Thẻ Vé thứ 1 (Chưa sử dụng) -->
-        <div class="col-md-6 col-xl-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
-                <!-- Header vé -->
-                <div class="bg-premium p-3 text-center">
-                    <h5 class="text-gold fw-bold mb-0">CINEVERSE TICKET</h5>
-                </div>
-                <!-- Nội dung vé -->
-                <div class="card-body p-4 text-center position-relative">
-                    <h4 class="card-title fw-bold text-uppercase mb-3">Kẻ Trộm Mặt Trăng 4</h4>
-
-                    <div class="bg-light rounded-3 p-3 mb-4 text-start">
-                        <p class="mb-2"><i class="bi bi-geo-alt-fill text-gold me-2"></i> <strong>CineVerse Quận 1</strong> - Phòng 03</p>
-                        <p class="mb-0"><i class="bi bi-clock-fill text-gold me-2"></i> <strong>19:00</strong> - 26/10/2026</p>
+        <div class="row g-4">
+            <!-- VÉ MẪU 1 -->
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100 overflow-hidden ticket-card">
+                    <div class="p-3 text-center bg-premium">
+                        <h5 class="fw-bold mb-0 text-gold">CINEVERSE TICKET</h5>
                     </div>
 
-                    <div class="d-flex justify-content-center align-items-center mb-3">
-                        <span class="text-muted me-3">Ghế ngồi:</span>
-                        <span class="fs-1 fw-bold text-gold">E6</span>
-                    </div>
+                    <div class="card-body p-4 text-center position-relative">
+                        <h4 class="card-title fw-bold text-uppercase mb-3 text-dark">Kẻ Trộm Mặt Trăng 4</h4>
 
-                    <!-- QR Code -->
-                    <div class="mb-3">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=TK0001-1" alt="QR Code" class="img-fluid border p-2 rounded-3">
-                    </div>
+                        <div class="bg-light rounded-3 p-3 mb-4 text-start text-dark">
+                            <p class="mb-2"><i class="bi bi-geo-alt-fill text-gold me-2"></i> <strong>CineVerse Quận 1</strong> - Phòng 03</p>
+                            <p class="mb-0"><i class="bi bi-clock-fill text-gold me-2"></i> <strong>19:00</strong> - 26/10/2026</p>
+                        </div>
 
-                    <p class="text-muted small mb-3">Mã vé: TK0001-1</p>
+                        <div class="ticket-divider"></div>
 
-                    <!-- Badge trạng thái từ style.css -->
-                    <div class="badge-soft badge-soft-success w-100 py-2 fs-6">
-                        <i class="bi bi-check-circle-fill me-1"></i> Chưa sử dụng
+                        <div class="d-flex justify-content-center align-items-center mb-3">
+                            <span class="text-muted me-3">Ghế ngồi:</span>
+                            <span class="fs-1 fw-bold text-gold">E6</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=TK0001-1" alt="QR Code" class="img-fluid border p-2 rounded-3">
+                        </div>
+
+                        <p class="text-muted small mb-3">Mã vé: TK0001-1</p>
+
+                        <div class="badge-soft badge-soft-success w-100 py-2 fs-6">
+                            <i class="bi bi-check-circle-fill me-1"></i> Chưa sử dụng
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Minh họa Thẻ Vé thứ 2 (Đã sử dụng) -->
-        <div class="col-md-6 col-xl-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden" style="opacity: 0.75;">
-                <div class="bg-secondary p-3 text-center">
-                    <h5 class="text-white fw-bold mb-0">CINEVERSE TICKET</h5>
-                </div>
-                <div class="card-body p-4 text-center position-relative">
-                    <h4 class="card-title fw-bold text-uppercase mb-3">Kẻ Trộm Mặt Trăng 4</h4>
-
-                    <div class="bg-light rounded-3 p-3 mb-4 text-start">
-                        <p class="mb-2"><i class="bi bi-geo-alt-fill text-secondary me-2"></i> <strong>CineVerse Quận 1</strong> - Phòng 03</p>
-                        <p class="mb-0"><i class="bi bi-clock-fill text-secondary me-2"></i> <strong>19:00</strong> - 26/10/2026</p>
+            <!-- VÉ MẪU 2 (Trạng thái đã dùng/mờ đi) -->
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100 overflow-hidden ticket-card" style="opacity: 0.75;">
+                    <div class="p-3 text-center bg-secondary">
+                        <h5 class="fw-bold mb-0 text-white">CINEVERSE TICKET</h5>
                     </div>
 
-                    <div class="d-flex justify-content-center align-items-center mb-3">
-                        <span class="text-muted me-3">Ghế ngồi:</span>
-                        <span class="fs-1 fw-bold text-secondary">E7</span>
-                    </div>
+                    <div class="card-body p-4 text-center position-relative">
+                        <h4 class="card-title fw-bold text-uppercase mb-3 text-dark">Kẻ Trộm Mặt Trăng 4</h4>
 
-                    <!-- QR Code làm mờ (grayscale) vì đã dùng -->
-                    <div class="mb-3">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=TK0001-2" alt="QR Code" class="img-fluid border p-2 rounded-3" style="filter: grayscale(100%);">
-                    </div>
+                        <div class="bg-light rounded-3 p-3 mb-4 text-start text-dark">
+                            <p class="mb-2"><i class="bi bi-geo-alt-fill text-secondary me-2"></i> <strong>CineVerse Quận 1</strong> - Phòng 03</p>
+                            <p class="mb-0"><i class="bi bi-clock-fill text-secondary me-2"></i> <strong>19:00</strong> - 26/10/2026</p>
+                        </div>
 
-                    <p class="text-muted small mb-3">Mã vé: TK0001-2</p>
+                        <div class="ticket-divider"></div>
 
-                    <!-- Badge trạng thái từ style.css -->
-                    <div class="badge-soft badge-soft-secondary w-100 py-2 fs-6">
-                        <i class="bi bi-clock-history me-1"></i> Đã quét (18:45)
+                        <div class="d-flex justify-content-center align-items-center mb-3">
+                            <span class="text-muted me-3">Ghế ngồi:</span>
+                            <span class="fs-1 fw-bold text-secondary">E7</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=TK0001-2" alt="QR Code" class="img-fluid border p-2 rounded-3" style="filter: grayscale(100%);">
+                        </div>
+
+                        <p class="text-muted small mb-3">Mã vé: TK0001-2</p>
+
+                        <div class="badge-soft badge-soft-secondary w-100 py-2 fs-6">
+                            <i class="bi bi-clock-history me-1"></i> Đã quét (18:45)
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<th:block layout:fragment="js">
+
+</th:block>
 </body>
 </html>

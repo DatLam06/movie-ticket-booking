@@ -7,97 +7,200 @@
     <title>Thanh toán | CineVerse</title>
 </head>
 <body>
-<div layout:fragment="content" class="container mt-5 mb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-6">
-            <!-- Sử dụng card với viền tinh tế -->
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <!-- Header Card dùng màu bg-premium (Navy) và text-gold -->
-                <div class="card-header bg-premium text-center py-4 border-0">
-                    <h3 class="text-gold mb-0 fw-bold">THANH TOÁN ĐƠN VÉ</h3>
-                    <p class="text-white-50 mb-0 mt-1">Mã đơn: <span class="text-white fw-bold">CV-261024</span></p>
-                </div>
 
-                <div class="card-body p-4 p-md-5 bg-white">
-                    <!-- Thông tin tóm tắt -->
-                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-                        <span class="text-muted">Tổng tiền thanh toán:</span>
-                        <span class="fs-4 fw-bold text-danger">150.000 VNĐ</span>
+<th:block layout:fragment="css">
+    <style>
+
+        body, main, .flex-grow-1 {
+            background-color: #0b1f3a !important;
+        }
+
+        @keyframes fadeInSmooth {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-element {
+            animation: fadeInSmooth 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+
+        .smooth-collapse {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.4s ease, transform 0.4s ease;
+            transform: translateY(-10px);
+        }
+        .smooth-collapse.show {
+            max-height: 500px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .payment-method-box {
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.03);
+            color: white;
+        }
+        .payment-method-box:hover {
+            border-color: rgba(196, 154, 108, 0.5);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .payment-method-box.active {
+            border-color: #c49a6c;
+            background-color: rgba(196, 154, 108, 0.1);
+        }
+        .custom-input {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .custom-input:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #c49a6c;
+            box-shadow: 0 0 0 0.25rem rgba(196, 154, 108, 0.25);
+            color: white;
+        }
+        .custom-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</th:block>
+
+<div layout:fragment="content" class="py-5 fade-in-element">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card border-0 shadow-lg overflow-hidden" style="background-color: #12294a !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 1.25rem;">
+
+                    <div class="card-header text-center py-4 border-bottom border-secondary" style="background-color: #0b1f3a !important;">
+                        <h3 class="text-gold mb-0 fw-bold">THANH TOÁN ĐƠN VÉ</h3>
+                        <p class="text-white-50 mb-0 mt-1">Mã đơn: <span class="text-white fw-bold">CV-261024</span></p>
                     </div>
 
-                    <form action="#" method="POST">
-                        <h6 class="mb-3 fw-bold text-uppercase eyebrow">Chọn phương thức thanh toán</h6>
-
-                        <!-- Lựa chọn thanh toán -->
-                        <div class="form-check p-3 border rounded-3 mb-2 custom-radio-box">
-                            <input class="form-check-input ms-1 payment-method" type="radio" name="paymentMethod" id="momo" value="MOMO" checked>
-                            <label class="form-check-label fw-semibold ms-2 w-100 cursor-pointer" for="momo">
-                                Ví điện tử MoMo
-                            </label>
-                        </div>
-                        <div class="form-check p-3 border rounded-3 mb-2 custom-radio-box">
-                            <input class="form-check-input ms-1 payment-method" type="radio" name="paymentMethod" id="vnpay" value="VNPAY">
-                            <label class="form-check-label fw-semibold ms-2 w-100 cursor-pointer" for="vnpay">
-                                Cổng thanh toán VNPAY
-                            </label>
-                        </div>
-                        <div class="form-check p-3 border rounded-3 mb-4 custom-radio-box">
-                            <input class="form-check-input ms-1 payment-method" type="radio" name="paymentMethod" id="card" value="CARD">
-                            <label class="form-check-label fw-semibold ms-2 w-100 cursor-pointer" for="card">
-                                Thẻ ngân hàng (Visa / Mastercard)
-                            </label>
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary">
+                            <span class="text-white-50">Tổng tiền thanh toán:</span>
+                            <span class="fs-3 fw-bold text-gold">150.000 VNĐ</span>
                         </div>
 
-                        <!-- Form nhập thông tin thẻ (Ẩn mặc định) -->
-                        <div id="cardDetailsForm" class="d-none border p-4 rounded-4 mb-4" style="background-color: var(--cv-bg);">
-                            <h6 class="mb-3 fw-bold text-uppercase eyebrow">Nhập thông tin thẻ</h6>
-                            <div class="mb-3">
-                                <label class="form-label text-muted small">Số thẻ (16 chữ số)</label>
-                                <input type="text" class="form-control form-control-lg fs-6" maxlength="16" placeholder="0000 0000 0000 0000">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label text-muted small">Tên chủ thẻ</label>
-                                <input type="text" class="form-control form-control-lg fs-6 text-uppercase" placeholder="NGUYEN VAN A">
-                            </div>
-                            <div class="row">
-                                <div class="col-6 mb-2">
-                                    <label class="form-label text-muted small">Ngày hết hạn</label>
-                                    <input type="text" class="form-control form-control-lg fs-6" placeholder="MM/YY">
+                        <form action="#" method="POST">
+                            <h6 class="mb-4 fw-bold text-uppercase text-white-50 tracking-wide">Chọn phương thức thanh toán</h6>
+
+                            <label class="payment-method-box d-flex align-items-center w-100">
+                                <input class="form-check-input payment-method me-3 mt-0" type="radio" name="paymentMethod" value="MOMO">
+                                <i class="bi bi-wallet2 fs-4 text-primary me-3"></i>
+                                <span class="fw-medium text-white">Ví điện tử MoMo</span>
+                            </label>
+
+                            <label class="payment-method-box d-flex align-items-center w-100">
+                                <input class="form-check-input payment-method me-3 mt-0" type="radio" name="paymentMethod" value="VNPAY">
+                                <i class="bi bi-qr-code-scan fs-4 text-info me-3"></i>
+                                <span class="fw-medium text-white">Cổng thanh toán VNPAY</span>
+                            </label>
+
+                            <label class="payment-method-box d-flex align-items-center w-100">
+                                <input class="form-check-input payment-method me-3 mt-0" type="radio" name="paymentMethod" value="CARD">
+                                <i class="bi bi-credit-card-2-front fs-4 text-white-50 me-3"></i>
+                                <span class="fw-medium text-white">Thẻ ngân hàng (Visa/Mastercard)</span>
+                            </label>
+
+                            <!-- Khung nhập thông tin thẻ -->
+                            <div id="cardDetailsForm" class="smooth-collapse">
+                                <div class="p-4 mb-4 mt-2" style="background-color: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); border-radius: 1rem;">
+                                    <h6 class="mb-4 fw-bold text-uppercase text-gold">Nhập thông tin thẻ</h6>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-white-50 small">Số thẻ (16 chữ số)</label>
+                                        <input type="text" id="cardNumberInput" name="cardNumber" class="form-control form-control-lg fs-6 custom-input" maxlength="19" placeholder="0000 0000 0000 0000">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-white-50 small">Tên chủ thẻ</label>
+                                        <input type="text" name="cardHolder" class="form-control form-control-lg fs-6 text-uppercase custom-input" placeholder="NGUYEN VAN A">
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-6 mb-2">
+                                            <label class="form-label text-white-50 small">Ngày hết hạn</label>
+                                            <input type="text" id="expiryInput" name="expiryDate" class="form-control form-control-lg fs-6 custom-input" placeholder="MM/YY" maxlength="5">
+                                        </div>
+                                        <div class="col-6 mb-2">
+                                            <label class="form-label text-white-50 small">Mã CVV</label>
+                                            <input type="text" id="cvvInput" name="cvv" class="form-control form-control-lg fs-6 custom-input" maxlength="3" placeholder="123">
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-6 mb-2">
-                                    <label class="form-label text-muted small">Mã CVV</label>
-                                    <input type="text" class="form-control form-control-lg fs-6" maxlength="3" placeholder="***">
-                                </div>
                             </div>
-                        </div>
 
-                        <!-- Nút bấm sử dụng class btn-gold chuẩn của hệ thống -->
-                        <button type="submit" class="btn btn-gold w-100 py-3 fs-5 mt-2">Thanh toán ngay</button>
-                    </form>
+                            <button type="submit" class="btn btn-gold w-100 py-3 fs-5 mt-4 fw-bold shadow" style="border-radius: 1rem;">THANH TOÁN NGAY</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Script xử lý ẩn/hiện form thẻ -->
+<th:block layout:fragment="js">
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const paymentRadios = document.querySelectorAll('.payment-method');
             const cardForm = document.getElementById('cardDetailsForm');
+            const boxes = document.querySelectorAll('.payment-method-box');
+            const cardInput = document.getElementById('cardNumberInput');
+            const expiryInput = document.getElementById('expiryInput');
+            const cvvInput = document.getElementById('cvvInput');
 
             paymentRadios.forEach(radio => {
                 radio.addEventListener('change', function() {
+                    boxes.forEach(box => box.classList.remove('active'));
+                    this.closest('.payment-method-box').classList.add('active');
+
                     if (this.value === 'CARD') {
-                        cardForm.classList.remove('d-none');
-                        cardForm.classList.add('d-block');
+                        cardForm.classList.add('show');
                     } else {
-                        cardForm.classList.remove('d-block');
-                        cardForm.classList.add('d-none');
+                        cardForm.classList.remove('show');
                     }
                 });
             });
+
+            if(cardInput) {
+                cardInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    let formattedValue = '';
+                    for (let i = 0; i < value.length; i++) {
+                        if (i > 0 && i % 4 === 0) { formattedValue += ' '; }
+                        formattedValue += value[i];
+                    }
+                    e.target.value = formattedValue;
+                });
+            }
+
+            if(expiryInput) {
+                expiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+
+            if(cvvInput) {
+                cvvInput.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            }
         });
     </script>
-</div>
+</th:block>
 </body>
 </html>

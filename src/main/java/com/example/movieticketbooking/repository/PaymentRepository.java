@@ -8,14 +8,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PaymentRepository extends JpaRepository<Payment, Integer> {
+public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
-    //Tìm giao dịch theo mã tham chiếu
+
     Optional<Payment> findByTransactionCode(String transactionCode);
 
-    //Tìm thông tin thanh toán theo ID đơn đặt vé
-    Optional<Payment> findByBookingId(Integer bookingId);
 
-    //Danh sách giao dịch theo trạng thái
+    Optional<Payment> findByBooking_Id(Long bookingId);
+
+
     List<Payment> findByStatus(String status);
 }
