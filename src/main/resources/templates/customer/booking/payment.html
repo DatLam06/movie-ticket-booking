@@ -10,7 +10,6 @@
 
 <th:block layout:fragment="css">
     <style>
-
         body, main, .flex-grow-1 {
             background-color: #0b1f3a !important;
         }
@@ -22,7 +21,6 @@
         .fade-in-element {
             animation: fadeInSmooth 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
-
 
         .smooth-collapse {
             max-height: 0;
@@ -82,13 +80,13 @@
 
                     <div class="card-header text-center py-4 border-bottom border-secondary" style="background-color: #0b1f3a !important;">
                         <h3 class="text-gold mb-0 fw-bold">THANH TOÁN ĐƠN VÉ</h3>
-                        <p class="text-white-50 mb-0 mt-1">Mã đơn: <span class="text-white fw-bold">CV-261024</span></p>
+                        <p class="text-white-50 mb-0 mt-1">Ghế đã chọn: <span class="text-white fw-bold" th:text="${seats}">D10</span></p>
                     </div>
 
                     <div class="card-body p-4 p-md-5">
                         <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary">
                             <span class="text-white-50">Tổng tiền thanh toán:</span>
-                            <span class="fs-3 fw-bold text-gold">150.000 VNĐ</span>
+                            <span class="fs-3 fw-bold text-gold" th:text="${totalAmount != null ? totalAmount + ' đ' : '75.000 đ'}">75.000 đ</span>
                         </div>
 
                         <form action="#" method="POST">
@@ -111,8 +109,6 @@
                                 <i class="bi bi-credit-card-2-front fs-4 text-white-50 me-3"></i>
                                 <span class="fw-medium text-white">Thẻ ngân hàng (Visa/Mastercard)</span>
                             </label>
-
-                            <!-- Khung nhập thông tin thẻ -->
                             <div id="cardDetailsForm" class="smooth-collapse">
                                 <div class="p-4 mb-4 mt-2" style="background-color: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); border-radius: 1rem;">
                                     <h6 class="mb-4 fw-bold text-uppercase text-gold">Nhập thông tin thẻ</h6>

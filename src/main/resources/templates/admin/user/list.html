@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý tài khoản | CineVerse</title>
+</head>
+<body>
+
+<th:block layout:fragment="css">
+    <style>
+        body, main, .flex-grow-1 {
+            background-color: #0b1f3a !important;
+        }
+
+        @keyframes fadeInSmooth {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in-element {
+            animation: fadeInSmooth 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .custom-input {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .custom-input:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #c49a6c;
+            box-shadow: 0 0 0 0.25rem rgba(196, 154, 108, 0.25);
+            color: white;
+        }
+
+        .custom-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+
+        .table-container {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .table-premium {
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .table-premium thead th {
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            padding-bottom: 5px;
+            color: #c49a6c;
+        }
+
+
+        .table-premium tbody tr {
+            background-color: #162a45 !important;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+
+        .table-premium tbody td {
+            background-color: transparent !important;
+            color: #ffffff !important;
+            border: none;
+            padding: 1.1rem 1rem;
+            vertical-align: middle;
+        }
+
+
+        .table-premium tbody td:first-child {
+            border-top-left-radius: 0.75rem;
+            border-bottom-left-radius: 0.75rem;
+            font-weight: bold;
+        }
+
+        .table-premium tbody td:last-child {
+            border-top-right-radius: 0.75rem;
+            border-bottom-right-radius: 0.75rem;
+        }
+
+
+        .table-premium tbody tr:hover {
+            background-color: #1a3252 !important;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4), inset 4px 0 0 0 #c49a6c;
+        }
+    </style>
+</th:block>
+
+<div layout:fragment="content" class="py-5 fade-in-element">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10 col-xl-9">
+                <div class="card border-0 shadow-lg overflow-hidden" style="background-color: #12294a !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 1.25rem;">
+
+                    <div class="card-header text-center py-4 border-bottom border-secondary" style="background-color: #0b1f3a !important;">
+                        <h3 class="mb-0 fw-bold" style="color: #c49a6c; letter-spacing: 1px;">QUẢN LÝ TÀI KHOẢN</h3>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm mx-auto" style="border-radius: 0.75rem;" role="alert">
+                            <span th:text="${successMessage}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mx-auto" style="border-radius: 0.75rem;" role="alert">
+                            <span th:text="${errorMessage}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <form th:action="@{/admin/user}" method="get" class="mb-4">
+                            <div class="row justify-content-center">
+                                <div class="col-md-10">
+                                    <div class="input-group shadow-sm" style="border-radius: 0.75rem;">
+                                        <input type="text" name="keyword" th:value="${keyword}" class="form-control custom-input py-2 border-end-0" style="border-radius: 0.75rem 0 0 0.75rem;" placeholder="Tìm kiếm theo tên hoặc email...">
+                                        <button type="submit" class="btn px-4 fw-bold" style="background-color: #c49a6c; color: #0b1f3a; border-radius: 0 0.75rem 0.75rem 0;">
+                                            <i class="bi bi-search me-2"></i> TÌM KIẾM
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="table-container px-2">
+                            <table class="table table-premium text-center">
+                                <thead>
+                                <tr>
+                                    <th style="width: 8%;">ID</th>
+                                    <th style="width: 25%;">Họ và tên</th>
+                                    <th style="width: 27%;">Email</th>
+                                    <th style="width: 15%;">Vai trò</th>
+                                    <th style="width: 10%;">Trạng thái</th>
+                                    <th style="width: 15%;">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="user : ${userPage.content}">
+                                    <td th:text="${user.id}" style="color: #c49a6c !important; font-size: 1.1rem;">1</td>
+                                    <td th:text="${user.fullName}" class="text-start ps-4 fw-medium">Nguyễn Văn A</td>
+                                    <td th:text="${user.email}" class="text-start ps-4 text-white-50">a@email.com</td>
+                                    <td>
+                                        <span class="badge py-2 px-3" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white;" th:text="${user.role != null ? user.role.roleName : 'Chưa cấp quyền'}"></span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${user.status == 'ACTIVE'}" class="badge py-2 px-3" style="background-color: rgba(25, 135, 84, 0.2); color: #2ecc71; border: 1px solid rgba(25, 135, 84, 0.5);">Hoạt động</span>
+                                        <span th:if="${user.status == 'LOCKED'}" class="badge py-2 px-3" style="background-color: rgba(220, 53, 69, 0.2); color: #ff6b6b; border: 1px solid rgba(220, 53, 69, 0.5);">Đã khóa</span>
+                                    </td>
+                                    <td>
+                                        <form th:if="${user.status == 'ACTIVE'}" th:action="@{/admin/user/lock/{id}(id=${user.id})}" method="post" class="d-inline" data-confirm="Bạn có chắc muốn khóa tài khoản này?">
+                                            <button type="submit" class="btn btn-sm" style="border: 1px solid #dc3545; color: #ff6b6b; border-radius: 0.5rem; background: transparent; transition: 0.3s;" onmouseover="this.style.background='#dc3545'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='#ff6b6b';">
+                                                <i class="bi bi-lock-fill"></i> Khóa
+                                            </button>
+                                        </form>
+
+                                        <form th:if="${user.status == 'LOCKED'}" th:action="@{/admin/user/unlock/{id}(id=${user.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm" style="border: 1px solid #2ecc71; color: #2ecc71; border-radius: 0.5rem; background: transparent; transition: 0.3s;" onmouseover="this.style.background='#2ecc71'; this.style.color='#0b1f3a';" onmouseout="this.style.background='transparent'; this.style.color='#2ecc71';">
+                                                <i class="bi bi-unlock-fill"></i> Mở khóa
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${userPage.empty}" style="background-color: transparent !important; box-shadow: none;">
+                                    <td colspan="6" class="text-center text-white-50 py-5 border-0">
+                                        <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
+                                        Không tìm thấy tài khoản nào khớp với từ khóa.
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <nav th:if="${userPage.totalPages > 1}" class="mt-4">
+                            <ul class="pagination justify-content-center mb-0">
+                                <li class="page-item" th:classappend="${userPage.first ? 'disabled' : ''}">
+                                    <a class="page-link" style="background-color: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: #c49a6c;" th:href="@{/admin/user(page=${userPage.number - 1}, keyword=${keyword})}">Trang trước</a>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link fw-bold" style="background-color: rgba(196,154,108,0.15); border-color: rgba(196,154,108,0.4); color: white;">
+                                        Trang <span th:text="${userPage.number + 1}"></span> / <span th:text="${userPage.totalPages}"></span>
+                                    </span>
+                                </li>
+                                <li class="page-item" th:classappend="${userPage.last ? 'disabled' : ''}">
+                                    <a class="page-link" style="background-color: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: #c49a6c;" th:href="@{/admin/user(page=${userPage.number + 1}, keyword=${keyword})}">Trang sau</a>
+                                </li>
+                            </ul>
+                        </nav>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="js">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 4000);
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>
