@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <title>Quản lý Thể loại</title>
+</head>
+<body>
+<div layout:fragment="content" class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Quản lý Thể loại</h2>
+        <!-- Nút mở Modal Thêm mới -->
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addGenreModal">
+            <i class="bi bi-plus-circle"></i> Thêm Thể loại
+        </button>
+    </div>
+
+    <!-- Thông báo lỗi/thành công -->
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                <tr>
+                    <th style="width: 10%">ID</th>
+                    <th>Tên Thể Loại</th>
+                    <th style="width: 20%" class="text-center">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="genre : ${genres}">
+                    <td th:text="${genre.id}">1</td>
+                    <td th:text="${genre.name}">Hành động</td>
+                    <td class="text-center">
+                        <a th:href="@{/admin/genre/edit/{id}(id=${genre.id})}" class="btn btn-warning btn-sm">
+                            <i class="bi bi-pencil"></i> Sửa
+                        </a>
+                        <!-- Form Xóa có data-confirm theo yêu cầu đồ án -->
+                        <form th:action="@{/admin/genre/delete/{id}(id=${genre.id})}" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa thể loại này?">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(genres)}">
+                    <td colspan="3" class="text-center">Chưa có thể loại nào.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Thêm Thể loại -->
+    <div class="modal fade" id="addGenreModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/genre/create}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Thêm Thể loại mới</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Tên thể loại <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <title>Cập nhật Thể loại</title>
+</head>
+<body>
+<div layout:fragment="content" class="container-fluid mt-4">
+    <h2>Cập nhật Thể loại</h2>
+    <div class="card shadow mt-3 w-50">
+        <div class="card-body">
+            <form th:action="@{/admin/genre/edit/{id}(id=${genre.id})}" th:object="${genre}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Tên thể loại <span class="text-danger">*</span></label>
+                    <input type="text" th:field="*{name}" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-success">Cập nhật</button>
+                <a th:href="@{/admin/genre/list}" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

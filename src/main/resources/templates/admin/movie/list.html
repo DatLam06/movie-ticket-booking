@@ -1,10 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Quản lý Phim</title>
 </head>
 <body>
+<div layout:fragment="content" class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Quản lý Phim</h2>
+        <a th:href="@{/admin/movie/create}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Thêm Phim Mới
+        </a>
+    </div>
 
+    <!-- Thông báo -->
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <!-- Bộ lọc tìm kiếm -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/movie/list}" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="q" class="form-control" placeholder="Tìm tên phim..." th:value="${keyword}">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="COMING_SOON" th:selected="${statusFilter == 'COMING_SOON'}">Sắp chiếu</option>
+                        <option value="NOW_SHOWING" th:selected="${statusFilter == 'NOW_SHOWING'}">Đang chiếu</option>
+                        <option value="ENDED" th:selected="${statusFilter == 'ENDED'}">Đã kết thúc</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-search"></i> Lọc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng Phim -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th>Poster</th>
+                    <th>Tên phim</th>
+                    <th>Thời lượng</th>
+                    <th>Khởi chiếu</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movies}">
+                    <td>
+                        <img th:src="@{${m.posterUrl != null ? m.posterUrl : '/images/posters/default.jpg'}}" alt="Poster" style="width: 50px; height: 75px; object-fit: cover;">
+                    </td>
+                    <td th:text="${m.title}">Tên phim</td>
+                    <td th:text="${m.duration + ' phút'}">120 phút</td>
+                    <td th:text="${#temporals.format(m.releaseDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td>
+                        <span th:if="${m.status == 'COMING_SOON'}" class="badge bg-warning text-dark">Sắp chiếu</span>
+                        <span th:if="${m.status == 'NOW_SHOWING'}" class="badge bg-success">Đang chiếu</span>
+                        <span th:if="${m.status == 'ENDED'}" class="badge bg-secondary">Ngừng chiếu</span>
+                    </td>
+                    <td class="text-center">
+                        <a th:href="@{/admin/movie/edit/{id}(id=${m.id})}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+
+                        <!-- Không xóa cứng, bắt lỗi và gợi ý chuyển sang ENDED -->
+                        <form th:action="@{/admin/movie/delete/{id}(id=${m.id})}" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa phim này?">
+                            <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    <nav class="mt-4" th:if="${totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/admin/movie/list(page=${currentPage - 1}, q=${keyword}, status=${statusFilter})}">Trước</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                <a class="page-link" th:href="@{/admin/movie/list(page=${i}, q=${keyword}, status=${statusFilter})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/admin/movie/list(page=${currentPage + 1}, q=${keyword}, status=${statusFilter})}">Sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>
 </body>
 </html>
