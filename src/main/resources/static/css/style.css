@@ -191,7 +191,7 @@ body {
     --bs-offcanvas-width: 270px;
     --bs-offcanvas-bg: var(--cv-navy);
     --bs-offcanvas-color: #fff;
-    background-color: var(--cv-navy);
+    background-color: #0b1f3a !important;
     color: #fff;
 }
 
