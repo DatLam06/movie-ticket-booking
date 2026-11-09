@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<head><meta charset="UTF-8"><title>Suất chiếu đang mở - CineVerse</title>
+<th:block layout:fragment="css"><style>
+.tv4-live{max-width:1050px;margin:40px auto 80px;padding:0 20px;color:#182941}.tv4-live h1{font-weight:700}.tv4-live .tv4-card{border:1px solid #e5e9ef;border-radius:14px;padding:20px;margin:14px 0;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:#fff}.tv4-live .tv4-btn{background:#c49a68;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600}.tv4-live .tv4-btn:hover{background:#a87e4d;color:#fff}.tv4-live .tv4-meta{color:#687689;font-size:14px}
+</style></th:block></head><body><section layout:fragment="content" class="tv4-live">
+<div style="font-size:12px;letter-spacing:2px;color:#c49a68;font-weight:700">CINEVERSE · ĐẶT VÉ</div><h1>Chọn suất chiếu</h1>
+<p class="tv4-meta">Chỉ hiển thị các suất chiếu AVAILABLE trong tương lai lấy từ MySQL.</p>
+<div th:if="${#lists.isEmpty(showtimes)}" class="alert alert-info">Chưa có suất chiếu khả dụng. Hãy nhờ nhóm tạo suất chiếu tương lai có trạng thái AVAILABLE trong MySQL.</div>
+<div th:each="s : ${showtimes}" class="tv4-card"><div><strong th:text="${s.movie.title}">Tên phim</strong><div class="tv4-meta"><span th:text="${s.room.cinema.cinemaName}">Rạp</span> · <span th:text="${s.room.roomName}">Phòng</span></div><div class="tv4-meta"><span th:text="${#temporals.format(s.startTime, 'dd/MM/yyyy HH:mm')}">Ngày giờ</span> · <span th:text="${s.ticketPrice}">Giá</span> đ</div></div><a class="tv4-btn" th:href="@{/booking/seats/{id}(id=${s.id})}">Chọn ghế →</a></div>
+</section></body></html>

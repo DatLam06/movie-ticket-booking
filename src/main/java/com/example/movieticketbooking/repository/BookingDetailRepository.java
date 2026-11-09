@@ -19,4 +19,6 @@ public interface BookingDetailRepository extends JpaRepository<BookingDetail, In
            "(d.booking.status = 'PENDING' and d.booking.expiresAt > :now))")
     List<Integer> findOccupiedSeatIds(@Param("showtimeId") Integer showtimeId,
                                       @Param("now") LocalDateTime now);
+    @Query("select d.seat.id from BookingDetail d where d.booking.showtime.id = :showtimeId and d.booking.status = 'CONFIRMED'")
+    List<Integer> findBookedSeatIds(@Param("showtimeId") Integer showtimeId);
 }
