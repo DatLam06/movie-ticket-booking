@@ -10,7 +10,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SessionUser implements Serializable {
-    private Long id;
+    private Integer id;
     private String fullName;
     private String email;
     private String roleName;
