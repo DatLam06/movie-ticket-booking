@@ -33,7 +33,7 @@ public class CustomAuthenticationSuccessHandler extends SavedRequestAwareAuthent
 
         // 3. Đưa thông tin chuẩn vào SessionUser
         SessionUser sessionUser = new SessionUser(
-                Long.valueOf(user.getId()),// Nếu trong Users.java hàm lấy ID tên khác (ví dụ getUserId), bạn đổi lại cho khớp nhé
+                user.getId(), // Đã xóa Long.valueOf, truyền thẳng Integer ID vào
                 user.getFullName(),
                 user.getEmail(),
                 roleName
