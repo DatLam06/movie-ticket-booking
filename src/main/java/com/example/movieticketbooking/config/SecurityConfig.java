@@ -33,15 +33,19 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/403").permitAll()
                         .requestMatchers("/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/customer/**", "/booking/**").authenticated()
                         .anyRequest().permitAll()
+                )
+                .exceptionHandling(ex -> ex
+                        .accessDeniedPage("/403")
                 )
                 .formLogin(form -> form
                         .loginPage("/auth/login")
                         .loginProcessingUrl("/auth/login")
                         .successHandler(successHandler)
-                        .failureHandler(failureHandler)     // chỉ dùng cái này, không có .failureUrl(...)
+                        .failureHandler(failureHandler)
                         .permitAll())
                 .rememberMe(remember -> remember
                         .key("CineVerseSecretKey123")
