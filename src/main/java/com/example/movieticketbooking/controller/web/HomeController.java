@@ -10,4 +10,9 @@ public class HomeController {
     public String home() {
         return "customer/home";
     }
+
+    @GetMapping("/403")
+    public String accessDeniedPage() {
+        return "error/403";
+    }
 }
