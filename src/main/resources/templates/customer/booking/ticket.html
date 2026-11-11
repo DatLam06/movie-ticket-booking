@@ -4,142 +4,131 @@
       layout:decorate="~{layout/main_layout}">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Vé của tôi | CineVerse</title>
+    <th:block layout:fragment="css">
+        <link rel="stylesheet" th:href="@{/css/seat.css}">
+        <style>
+            @keyframes fadeInSmooth {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .fade-in-element {
+                animation: fadeInSmooth 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+
+            .ticket-card {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                border-radius: 1.25rem;
+                background-color: #ffffff;
+                border: 1px solid #e9ecef !important;
+                width: 100%;
+                max-width: 380px;
+                margin: 0 auto;
+            }
+            .ticket-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 15px 30px rgba(196, 154, 108, 0.2) !important;
+            }
+
+            .ticket-divider {
+                border-top: 2px dashed #dee2e6;
+                margin: 1.5rem -1.5rem;
+                position: relative;
+            }
+            .ticket-divider::before, .ticket-divider::after {
+                content: '';
+                position: absolute;
+                top: -12px;
+                width: 24px;
+                height: 24px;
+                background-color: #f8f9fa;
+                border-radius: 50%;
+            }
+            .ticket-divider::before { left: -12px; }
+            .ticket-divider::after { right: -12px; }
+
+            .bg-premium-gold {
+                background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+                color: #ffc107;
+            }
+        </style>
+    </th:block>
 </head>
 <body>
 
-<th:block layout:fragment="css">
-    <style>
+<div layout:fragment="content" class="booking-page fade-in-element" style="background-color: #f8f9fa; padding: 40px 0;">
+    <div class="booking-wrap" style="max-width: 1100px; margin: 0 auto; padding: 0 20px;">
 
-        body, main, .flex-grow-1 {
-            background-color: #0b1f3a !important;
-        }
-
-        @keyframes fadeInSmooth {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .fade-in-element {
-            animation: fadeInSmooth 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        }
-
-
-        .ticket-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border-radius: 1.25rem;
-            background-color: #ffffff;
-        }
-        .ticket-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 30px rgba(196, 154, 108, 0.2) !important;
-        }
-
-
-        .ticket-divider {
-            border-top: 2px dashed #dee2e6;
-            margin: 1.5rem -1.5rem;
-            position: relative;
-        }
-        .ticket-divider::before, .ticket-divider::after {
-            content: '';
-            position: absolute;
-            top: -12px;
-            width: 24px;
-            height: 24px;
-            background-color: #0b1f3a;
-            border-radius: 50%;
-        }
-        .ticket-divider::before { left: -12px; }
-        .ticket-divider::after { right: -12px; }
-    </style>
-</th:block>
-
-<div layout:fragment="content" class="py-5 fade-in-element">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-end mb-4">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
             <div>
-                <span class="eyebrow text-gold fw-bold tracking-wide">CINEVERSE TICKETS</span>
-                <h2 class="page-title mb-0 fw-bold mt-1 text-white">Vé phim của bạn</h2>
+                <span class="eyebrow fw-bold tracking-wide" style="color: #c49a6c; font-size: 0.85em; text-transform: uppercase;">CINEVERSE TICKETS</span>
+                <h2 class="page-title mb-0 fw-bold mt-1" style="color: #111827;">Vé phim của bạn</h2>
             </div>
-            <span class="badge bg-premium fs-6 px-3 py-2 text-white border border-secondary">Mã đơn: <span th:text="${bookingCode ?: 'CV-261024'}">CV-261024</span></span>
+            <span class="badge fs-6 px-3 py-2 text-white shadow-sm" style="background-color: #111827; border: 1px solid #c49a6c;">
+                Mã đơn: <strong th:text="${booking.bookingCode}">CV-xxxxxx</strong>
+            </span>
         </div>
 
         <div class="row g-4">
-            <!-- VÉ MẪU 1 -->
-            <div class="col-md-6 col-xl-4">
-                <div class="card border-0 shadow-sm h-100 overflow-hidden ticket-card">
-                    <div class="p-3 text-center bg-premium">
-                        <h5 class="fw-bold mb-0 text-gold">CINEVERSE TICKET</h5>
-                    </div>
+            <th:block th:each="detail : ${booking.bookingDetails}">
+                <div class="col-md-6 col-xl-4">
+                    <div class="card shadow-sm h-100 overflow-hidden ticket-card">
 
-                    <div class="card-body p-4 text-center position-relative">
-                        <h4 class="card-title fw-bold text-uppercase mb-3 text-dark">Kẻ Trộm Mặt Trăng 4</h4>
-
-                        <div class="bg-light rounded-3 p-3 mb-4 text-start text-dark">
-                            <p class="mb-2"><i class="bi bi-geo-alt-fill text-gold me-2"></i> <strong>CineVerse Quận 1</strong> - Phòng 03</p>
-                            <p class="mb-0"><i class="bi bi-clock-fill text-gold me-2"></i> <strong>19:00</strong> - 26/10/2026</p>
+                        <div class="p-3 text-center bg-premium-gold">
+                            <h5 class="fw-bold mb-0" style="letter-spacing: 1px; color: #ffc107;">CINEVERSE TICKET</h5>
                         </div>
 
-                        <div class="ticket-divider"></div>
+                        <div class="card-body p-4 text-center position-relative">
+                            <h4 class="card-title fw-bold text-uppercase mb-3 text-dark"
+                                th:text="${booking.showtime.movie.title}">Tên Phim</h4>
 
-                        <div class="d-flex justify-content-center align-items-center mb-3">
-                            <span class="text-muted me-3">Ghế ngồi:</span>
-                            <span class="fs-1 fw-bold text-gold">E6</span>
-                        </div>
+                            <div class="bg-light rounded-3 p-3 mb-4 text-start text-dark border">
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt-fill me-2" style="color: #c49a6c;"></i>
+                                    <span th:text="${booking.showtime.room.cinema != null ? booking.showtime.room.cinema.cinemaName : 'CineVerse Cinema'}">CineVerse</span>
+                                    - <span th:text="${booking.showtime.room.roomName}">Phòng chiếu</span>
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-clock-fill me-2" style="color: #c49a6c;"></i>
+                                    <span th:text="${#temporals.format(booking.showtime.startTime, 'HH:mm')}">19:00</span>
+                                    <span th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy')}">26/10/2026</span>
+                                </p>
+                            </div>
 
-                        <div class="mb-3">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=TK0001-1" alt="QR Code" class="img-fluid border p-2 rounded-3">
-                        </div>
+                            <div class="ticket-divider"></div>
 
-                        <p class="text-muted small mb-3">Mã vé: TK0001-1</p>
+                            <div class="d-flex justify-content-center align-items-center mb-3">
+                                <span class="text-muted me-3">Ghế ngồi:</span>
+                                <span class="fs-1 fw-bold" style="color: #c49a6c;" th:text="${detail.seat.seatNumber}">E6</span>
+                            </div>
 
-                        <div class="badge-soft badge-soft-success w-100 py-2 fs-6">
-                            <i class="bi bi-check-circle-fill me-1"></i> Chưa sử dụng
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <div class="mb-3">
+                                <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=' + ${booking.bookingCode} + '-' + ${detail.seat.seatNumber}"
+                                     alt="QR Code" class="img-fluid border p-2 rounded-3 bg-white shadow-sm">
+                            </div>
 
-            <!-- VÉ MẪU 2 (Trạng thái đã dùng/mờ đi) -->
-            <div class="col-md-6 col-xl-4">
-                <div class="card border-0 shadow-sm h-100 overflow-hidden ticket-card" style="opacity: 0.75;">
-                    <div class="p-3 text-center bg-secondary">
-                        <h5 class="fw-bold mb-0 text-white">CINEVERSE TICKET</h5>
-                    </div>
+                            <p class="text-muted small mb-3">Mã vé: <span th:text="${booking.bookingCode} + '-' + ${detail.seat.seatNumber}">TK-01</span></p>
 
-                    <div class="card-body p-4 text-center position-relative">
-                        <h4 class="card-title fw-bold text-uppercase mb-3 text-dark">Kẻ Trộm Mặt Trăng 4</h4>
-
-                        <div class="bg-light rounded-3 p-3 mb-4 text-start text-dark">
-                            <p class="mb-2"><i class="bi bi-geo-alt-fill text-secondary me-2"></i> <strong>CineVerse Quận 1</strong> - Phòng 03</p>
-                            <p class="mb-0"><i class="bi bi-clock-fill text-secondary me-2"></i> <strong>19:00</strong> - 26/10/2026</p>
-                        </div>
-
-                        <div class="ticket-divider"></div>
-
-                        <div class="d-flex justify-content-center align-items-center mb-3">
-                            <span class="text-muted me-3">Ghế ngồi:</span>
-                            <span class="fs-1 fw-bold text-secondary">E7</span>
-                        </div>
-
-                        <div class="mb-3">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=TK0001-2" alt="QR Code" class="img-fluid border p-2 rounded-3" style="filter: grayscale(100%);">
-                        </div>
-
-                        <p class="text-muted small mb-3">Mã vé: TK0001-2</p>
-
-                        <div class="badge-soft badge-soft-secondary w-100 py-2 fs-6">
-                            <i class="bi bi-clock-history me-1"></i> Đã quét (18:45)
+                            <div class="badge w-100 py-2 fs-6 text-success bg-success-subtle border border-success-subtle fw-semibold">
+                                <i class="bi bi-check-circle-fill me-1"></i> Đã thanh toán / Chưa sử dụng
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </th:block>
         </div>
+
+        <div class="text-center mt-5">
+            <a th:href="@{/}" class="btn px-4 py-2 text-white fw-bold shadow-sm" style="background-color: #111827; border-radius: 8px;">
+                ← Về trang chủ CineVerse
+            </a>
+        </div>
+
     </div>
 </div>
 
 <th:block layout:fragment="js">
-
 </th:block>
 </body>
 </html>
