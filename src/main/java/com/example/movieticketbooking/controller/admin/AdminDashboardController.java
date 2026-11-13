@@ -33,7 +33,7 @@ public class AdminDashboardController {
         String revenueString = currencyFormat.format(statisticsService.getTotalRevenue());
         model.addAttribute("totalRevenue", revenueString);
 
-        // Biểu đồ:  dùng DTO lấy mảng số liệu cho Chart.js ở bước tiếp theo.
+        // Biểu đồ: dùng DTO lấy mảng số liệu cho Chart.js ở bước tiếp theo.
         return "admin/dashboard";
     }
 }
