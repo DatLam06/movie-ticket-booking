@@ -83,4 +83,8 @@ public class MovieService {
         // Lỗi DataIntegrityViolationException do vướng khóa ngoại suất chiếu sẽ được bắt ở Controller
         movieRepository.deleteById(id);
     }
+
+    public Page<Movie> searchPublicMovies(String title, String status, Integer genreId, Pageable pageable) {
+        return movieRepository.searchPublicMovies(title, status, genreId, pageable);
+    }
 }
