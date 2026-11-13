@@ -6,74 +6,105 @@
     <title>Quản lý Thể loại</title>
 </head>
 <body>
-<div layout:fragment="content" class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Quản lý Thể loại</h2>
-        <!-- Nút mở Modal Thêm mới -->
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addGenreModal">
-            <i class="bi bi-plus-circle"></i> Thêm Thể loại
-        </button>
+<div layout:fragment="content">
+
+    <!-- Tiêu đề trang -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <p class="text-warning fw-bold mb-1 text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">Nội dung</p>
+            <h2 class="fw-bold mb-1">Quản lý thể loại</h2>
+            <p class="text-muted small mb-0">Phân loại và tổ chức kho phim trên hệ thống.</p>
+        </div>
+        <!-- Đổi Modal thành link sang trang Thêm mới -->
+        <a th:href="@{/admin/genre/create}" class="btn btn-gold px-4 py-2">
+            <i class="bi bi-plus me-1 fs-5"></i> Thêm mới
+        </a>
     </div>
 
-    <!-- Thông báo lỗi/thành công -->
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <!-- Vùng Bộ lọc và Bảng Data -->
+    <div class="card bg-white p-4">
+        <!-- Bộ lọc (Toolbar) -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <form action="#" method="get" class="d-flex gap-3">
+                <div class="input-group" style="width: 300px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0 ps-0" placeholder="Tìm kiếm quản lý thể loại...">
+                </div>
 
-    <div class="card shadow">
-        <div class="card-body">
-            <table class="table table-bordered table-hover">
-                <thead class="table-dark">
+                <select name="status" class="form-select text-muted" style="width: 150px;">
+                    <option value="">Trạng thái</option>
+                    <option value="ACTIVE">Hoạt động</option>
+                    <option value="INACTIVE">Tạm ẩn</option>
+                </select>
+
+                <button type="submit" class="btn btn-light border px-4">Bộ lọc</button>
+            </form>
+            <div class="small text-muted"><span th:text="${genres.size()}">4</span> kết quả</div>
+        </div>
+
+        <!-- Bảng Dữ liệu -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border-top">
+                <thead>
                 <tr>
-                    <th style="width: 10%">ID</th>
-                    <th>Tên Thể Loại</th>
-                    <th style="width: 20%" class="text-center">Thao tác</th>
+                    <th>MÃ <i class="bi bi-arrow-down-up ms-1 text-muted"></i></th>
+                    <th>TÊN THỂ LOẠI <i class="bi bi-arrow-down-up ms-1 text-muted"></i></th>
+                    <th>MÔ TẢ <i class="bi bi-arrow-down-up ms-1 text-muted"></i></th>
+                    <th>SỐ PHIM <i class="bi bi-arrow-down-up ms-1 text-muted"></i></th>
+                    <th>NGÀY TẠO <i class="bi bi-arrow-down-up ms-1 text-muted"></i></th>
+                    <th>TRẠNG THÁI <i class="bi bi-arrow-down-up ms-1 text-muted"></i></th>
+                    <th class="text-end"></th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr th:each="genre : ${genres}">
-                    <td th:text="${genre.id}">1</td>
-                    <td th:text="${genre.name}">Hành động</td>
-                    <td class="text-center">
-                        <a th:href="@{/admin/genre/edit/{id}(id=${genre.id})}" class="btn btn-warning btn-sm">
-                            <i class="bi bi-pencil"></i> Sửa
+                <tbody class="border-top-0">
+                <tr th:each="genre, stat : ${genres}">
+                    <!-- Cột Mã giả định -->
+                    <td class="text-muted" th:text="'#TL00' + ${genre.id}">#TL001</td>
+
+                    <td><h6 class="mb-0 fw-medium text-dark" th:text="${genre.name}">Khoa học viễn tưởng</h6></td>
+
+                    <!-- Các cột này Entity chưa có, giả định nội dung để khớp thiết kế -->
+                    <td class="text-muted small">Cập nhật sau...</td>
+                    <td class="text-muted" th:text="${genre.movies != null ? genre.movies.size() : 0}">18</td>
+                    <td class="text-muted">12/01/2024</td>
+
+                    <td>
+                        <span class="badge text-success fw-bold px-3 py-2 rounded-pill" style="background-color: #E6F4EA;">Hoạt động</span>
+                    </td>
+
+                    <td class="text-end">
+                        <a th:href="@{/admin/genre/edit/{id}(id=${genre.id})}" class="btn btn-link text-muted text-decoration-none p-1 me-2 d-inline-flex flex-column align-items-center">
+                            <i class="bi bi-pencil"></i>
+                            <small style="font-size: 0.65rem;">Sửa</small>
                         </a>
-                        <!-- Form Xóa có data-confirm theo yêu cầu đồ án -->
                         <form th:action="@{/admin/genre/delete/{id}(id=${genre.id})}" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa thể loại này?">
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                <i class="bi bi-trash"></i> Xóa
+                            <button type="submit" class="btn btn-link text-muted text-decoration-none p-1 d-inline-flex flex-column align-items-center border-0 bg-transparent">
+                                <i class="bi bi-trash"></i>
+                                <small style="font-size: 0.65rem;">Xóa</small>
                             </button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(genres)}">
-                    <td colspan="3" class="text-center">Chưa có thể loại nào.</td>
+                    <td colspan="7" class="text-center py-4 text-muted">Chưa có thể loại nào.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
-    </div>
 
-    <!-- Modal Thêm Thể loại -->
-    <div class="modal fade" id="addGenreModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form th:action="@{/admin/genre/create}" method="post">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Thêm Thể loại mới</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label">Tên thể loại <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" required>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-primary">Lưu</button>
-                    </div>
-                </form>
+        <!-- Phân trang tĩnh mô phỏng -->
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <div class="small text-muted">
+                Hiển thị <span th:text="${genres.size()}">4</span> trong <span th:text="${genres.size()}">4</span>
             </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item disabled"><a class="page-link text-muted" href="#"><i class="bi bi-chevron-left"></i></a></li>
+                    <li class="page-item active"><a class="page-link" style="background-color: #0B172A; border-color: #0B172A;" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link text-muted" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link text-muted" href="#"><i class="bi bi-chevron-right"></i></a></li>
+                </ul>
+            </nav>
         </div>
     </div>
 </div>

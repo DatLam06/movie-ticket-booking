@@ -27,6 +27,13 @@ public class AdminGenreController {
         return "admin/genre/list";
     }
 
+    @GetMapping("/create")
+    public String showCreateForm(Model model) {
+        model.addAttribute("genre", new Genre());
+        model.addAttribute("isEdit", false);
+        return "admin/genre/form";
+    }
+
     @PostMapping("/create")
     public String createGenre(@ModelAttribute Genre genre, RedirectAttributes redirectAttributes) {
         genreService.save(genre);
