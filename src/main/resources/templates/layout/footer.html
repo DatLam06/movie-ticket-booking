@@ -4,28 +4,17 @@
     <meta charset="UTF-8">
 </head>
 <body>
-<!-- Fragment Footer: Navy nền, chữ xám mờ -->
-<footer th:fragment="footer" class="mt-auto py-5" style="background-color: #0B172A;">
-    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center flex-wrap gap-3">
-
-        <!-- Logo bên trái -->
-        <div class="d-flex align-items-center text-white mb-2 mb-md-0">
-            <i class="bi bi-play-circle me-2 fs-4" style="color: #E3B268;"></i>
-            <span class="fw-bold fs-5" style="letter-spacing: 1px;">CineVerse</span>
+<footer th:fragment="footer" class="site-footer bg-premium text-white py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
+        <a th:href="@{/}" class="d-flex align-items-center text-white fw-bold fs-5">
+            <i class="bi bi-play-circle text-gold me-2 fs-4"></i>CineVerse
+        </a>
+        <div class="small text-white-50">&copy; 2026 CineVerse. Trải nghiệm điện ảnh xứng tầm.</div>
+        <div class="small d-flex gap-3">
+            <a href="#">Điều khoản</a>
+            <a href="#">Quyền riêng tư</a>
+            <a href="#">Hỗ trợ</a>
         </div>
-
-        <!-- Bản quyền chính giữa -->
-        <div class="small text-center" style="color: #A0AEC0;">
-            &copy; 2026 CineVerse. Trải nghiệm điện ảnh xứng tầm.
-        </div>
-
-        <!-- Liên kết bên phải -->
-        <div class="small d-flex gap-4">
-            <a href="#" class="text-decoration-none text-light opacity-50 hover-opacity-100 transition">Điều khoản</a>
-            <a href="#" class="text-decoration-none text-light opacity-50 hover-opacity-100 transition">Quyền riêng tư</a>
-            <a href="#" class="text-decoration-none text-light opacity-50 hover-opacity-100 transition">Hỗ trợ</a>
-        </div>
-
     </div>
 </footer>
 </body>

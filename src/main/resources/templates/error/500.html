@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <title>500 - Lỗi máy chủ</title>
+</head>
+<body>
+<section layout:fragment="content" class="container text-center py-5 mt-5">
+    <h1 class="display-1 fw-bold text-secondary">500</h1>
+    <h2 class="mb-4">Úi, có gì đó sai sai!</h2>
+    <p class="lead mb-4 text-danger" th:text="${errorMessage ?: 'Máy chủ đang gặp sự cố. Chúng tôi đang khắc phục!'}"></p>
+    <a href="/" class="btn btn-primary btn-lg">Về trang chủ</a>
+</section>
+</body>
+</html>

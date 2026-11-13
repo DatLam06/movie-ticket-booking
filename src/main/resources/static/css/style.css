@@ -191,7 +191,7 @@ body {
     --bs-offcanvas-width: 270px;
     --bs-offcanvas-bg: var(--cv-navy);
     --bs-offcanvas-color: #fff;
-    background-color: var(--cv-navy);
+    background-color: #0b1f3a !important;
     color: #fff;
 }
 
@@ -335,4 +335,31 @@ body {
 }
 .site-footer a:hover {
     color: #FFFFFF;
+}
+/* Chi doi mau nut Dat ve tren trang chu */
+.movie-card .btn-gold {
+    background-color: #C49A68 !important;
+    border-color: #C49A68 !important;
+    color: #FFFFFF !important;
+}
+.movie-card .btn-gold:hover,
+.movie-card .btn-gold:focus {
+    background-color: #FFD66D !important;
+    border-color: #FFD66D !important;
+    color: #1F1F1F !important;
+}
+
+/* Màu nút Đặt vé giống nút Đăng ký */
+a.btn-gold,
+button.btn-gold,
+.btn-gold {
+    background: #C49A68 !important;
+    background-color: #C49A68 !important;
+    color: #ffffff !important;
+    border-color: #C49A68 !important;
+}
+
+.btn-gold:hover {
+    background: #B58A58 !important;
+    color: #ffffff !important;
 }

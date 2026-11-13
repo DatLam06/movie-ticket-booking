@@ -1,10 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - CineVerse</title>
+    <!-- Toàn bộ CSS/JS lấy từ static/, chạy được khi không có mạng -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
 <body>
 
+<div class="container-fluid p-0">
+    <div class="row g-0 auth-page">
+
+        <!-- Nửa trái: ảnh và câu trích (ẩn trên điện thoại) -->
+        <div class="col-lg-6 d-none d-lg-flex auth-hero">
+            <a th:href="@{/}" class="auth-logo"><i class="bi bi-play-circle"></i>CineVerse</a>
+            <div class="auth-quote">“Điện ảnh là cách chúng ta mơ khi đang thức.”</div>
+            <div class="auth-quote-author">— Jean Cocteau</div>
+        </div>
+
+        <!-- Nửa phải: form đăng nhập -->
+        <div class="col-12 col-lg-6 auth-panel">
+            <div class="auth-form">
+
+                <a th:href="@{/}" class="d-lg-none d-inline-flex align-items-center text-decoration-none fw-bold fs-5 mb-4" style="color: var(--cv-navy)">
+                    <i class="bi bi-play-circle text-gold me-2 fs-4"></i>CineVerse
+                </a>
+
+                <div class="eyebrow mb-2">Chào mừng đến CineVerse</div>
+                <h1 class="auth-title">Đăng nhập</h1>
+                <p class="auth-sub">Đăng nhập để tiếp tục hành trình điện ảnh của bạn.</p>
+
+                <!-- Thông báo (Spring Security thêm ?error, ?logout; handler thêm ?locked; đăng ký thành công thêm ?registered) -->
+                <div th:if="${param.error}" class="alert alert-danger py-2 small">Email hoặc mật khẩu không đúng.</div>
+                <div th:if="${param.locked}" class="alert alert-warning py-2 small">Tài khoản của bạn đã bị khóa.</div>
+                <div th:if="${param.logout}" class="alert alert-success py-2 small">Bạn đã đăng xuất thành công.</div>
+                <div th:if="${param.registered}" class="alert alert-success py-2 small">Đăng ký thành công! Vui lòng đăng nhập.</div>
+
+                <form th:action="@{/auth/login}" method="post">
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <!-- name phải là "username" (mặc định của Spring Security). Nếu SecurityConfig có usernameParameter("email") thì đổi thành "email" -->
+                        <input type="email" class="form-control" id="email" name="username"
+                               placeholder="ban@email.com" autocomplete="username" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <!-- name phải là "remember-me" -->
+                        <input type="checkbox" class="form-check-input" id="rememberMe" name="remember-me">
+                        <label class="form-check-label small" for="rememberMe">Ghi nhớ đăng nhập</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold w-100 mb-4">Đăng nhập</button>
+
+                    <div class="text-center small text-muted">
+                        Chưa có tài khoản? <a class="auth-link" th:href="@{/auth/register}">Đăng ký ngay</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
