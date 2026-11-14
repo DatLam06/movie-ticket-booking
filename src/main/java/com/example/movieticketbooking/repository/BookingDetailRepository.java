@@ -2,6 +2,7 @@ package com.example.movieticketbooking.repository;
 
 import com.example.movieticketbooking.entity.BookingDetail;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
@@ -21,4 +22,11 @@ public interface BookingDetailRepository extends JpaRepository<BookingDetail, In
                                       @Param("now") LocalDateTime now);
     @Query("select d.seat.id from BookingDetail d where d.booking.showtime.id = :showtimeId and d.booking.status = 'CONFIRMED'")
     List<Integer> findBookedSeatIds(@Param("showtimeId") Integer showtimeId);
+
+
+
+    // TV1 - Cập nhật check-in có điều kiện chống quét trùng
+    @Modifying
+    @Query("update BookingDetail d set d.checkedInAt = :now where d.id = :id and d.checkedInAt is null")
+    int markCheckedIn(@Param("id") Integer id, @Param("now") LocalDateTime now);
 }
