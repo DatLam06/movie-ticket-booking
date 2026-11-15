@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Chọn suất chiếu</title>
+    <th:block layout:fragment="css">
+        <link rel="stylesheet" th:href="@{/css/showtime.css}">
+    </th:block>
+</head>
+<body>
+<section layout:fragment="content" class="cv-showtime">
+    <div class="cv-wrap">
+
+        <nav class="cv-steps" aria-label="Các bước đặt vé">
+            <div class="cv-step active"><b>1</b> Suất chiếu</div><div class="cv-line"></div>
+            <div class="cv-step"><b>2</b> Chọn ghế</div><div class="cv-line"></div>
+            <div class="cv-step"><b>3</b> Xác nhận</div><div class="cv-line"></div>
+            <div class="cv-step"><b>4</b> Thanh toán</div>
+        </nav>
+
+        <div class="cv-eyebrow">BƯỚC 1/4</div>
+        <h1>Chọn suất chiếu</h1>
+        <p class="cv-sub" th:if="${movie != null}"
+           th:text="|${movie.title} · ${movie.duration} phút${movie.ageRating != null ? ' · ' + movie.ageRating : ''}|">Tên phim</p>
+        <p class="cv-sub" th:if="${movie == null}">Chọn một phim hoặc xem tất cả suất chiếu trong ngày.</p>
+
+        <!-- Dải 5 ngày: bấm để đổi ngày, giữ nguyên phim, thành phố và từ khóa rạp -->
+        <div class="cv-dates" aria-label="Chọn ngày xem">
+            <a th:each="d : ${days}" class="cv-date" th:classappend="${d.active} ? 'active'"
+               th:href="@{/booking/showtimes(movieId=${movieId}, date=${d.date}, city=${city}, q=${q})}">
+                <small th:text="${d.label}">HÔM NAY</small>
+                <strong th:text="${d.day}">18</strong>
+                <span th:text="${d.sub}">Th 5</span>
+            </a>
+        </div>
+
+        <!-- Bộ lọc: phim, thành phố, tên rạp -->
+        <form class="cv-filter" method="get" th:action="@{/booking/showtimes}">
+            <input type="hidden" name="date" th:value="${date}">
+            <select name="movieId" class="cv-select" aria-label="Chọn phim" onchange="this.form.submit()">
+                <option value="">Tất cả phim</option>
+                <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"
+                        th:selected="${movieId != null and movieId == m.id}">Phim</option>
+            </select>
+            <select name="city" class="cv-select" aria-label="Chọn thành phố" onchange="this.form.submit()">
+                <option value="">Tất cả thành phố</option>
+                <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${c == city}">TP. Hồ Chí Minh</option>
+            </select>
+            <input name="q" type="search" class="cv-search" th:value="${q}" placeholder="Tìm rạp chiếu..." aria-label="Tìm rạp chiếu">
+            <button type="submit" class="cv-btn">Tìm</button>
+        </form>
+
+        <div class="cv-empty" th:if="${#lists.isEmpty(schedule)}">
+            Không có suất chiếu nào phù hợp trong ngày này. Hãy thử chọn ngày, thành phố hoặc phim khác.
+        </div>
+
+        <!-- Kết quả: nhóm theo rạp, rồi theo loại phòng -->
+        <article class="cv-theater" th:each="cs : ${schedule}">
+            <h2 th:text="${cs.cinema.cinemaName}">CineVerse</h2>
+            <div class="cv-address" th:text="|${cs.cinema.address}${cs.cinema.city != null ? ', ' + cs.cinema.city : ''}|">Địa chỉ</div>
+
+            <div class="cv-showrow" th:each="g : ${cs.groups}">
+                <span class="cv-format" th:text="${g.roomType}">2D</span>
+                <div class="cv-times">
+                    <th:block th:each="s : ${g.slots}">
+                        <a th:unless="${s.started}" class="cv-time" th:href="@{/booking/seats/{id}(id=${s.id})}">
+                            <span th:text="${#temporals.format(s.startTime, 'HH:mm')}">09:30</span>
+                            <small th:text="|${#numbers.formatDecimal(s.price, 0, 'POINT', 0, 'COMMA')} đ|">95.000 đ</small>
+                            <small class="cv-movie" th:if="${movie == null}" th:text="${s.movieTitle}">Phim</small>
+                        </a>
+                        <span th:if="${s.started}" class="cv-time disabled" title="Suất chiếu đã bắt đầu">
+                            <span th:text="${#temporals.format(s.startTime, 'HH:mm')}">09:30</span>
+                            <small>Đã chiếu</small>
+                        </span>
+                    </th:block>
+                </div>
+            </div>
+        </article>
+
+        <p class="cv-note">Suất đã bắt đầu được làm mờ. Giá vé là giá cho mỗi ghế, mọi loại ghế cùng một mức giá.</p>
+        <a class="cv-back" th:if="${movie != null}" th:href="@{/movies/{id}(id=${movie.id})}">← Quay lại phim</a>
+        <a class="cv-back" th:if="${movie == null}" th:href="@{/}">← Về trang chủ</a>
+    </div>
+</section>
+</body>
+</html>

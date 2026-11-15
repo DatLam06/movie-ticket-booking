@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý suất chiếu</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h4 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Quản lý suất chiếu</h4>
+        <a th:href="@{/admin/showtime/create}" class="btn btn-gold"><i class="bi bi-plus-lg me-1"></i>Thêm suất chiếu</a>
+    </div>
+
+    <form method="get" th:action="@{/admin/showtime}" class="row g-2 mb-3">
+        <div class="col-12 col-md-3">
+            <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Tìm theo tên phim...">
+        </div>
+        <div class="col-12 col-md-3">
+            <select name="cinemaId" class="form-select" aria-label="Lọc theo rạp">
+                <option value="0" th:selected="${cinemaId == 0}">Tất cả rạp</option>
+                <option th:each="c : ${cinemas}" th:value="${c.id}" th:text="${c.cinemaName}"
+                        th:selected="${cinemaId == c.id}">Rạp</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <select name="status" class="form-select" aria-label="Lọc trạng thái">
+                <option value="" th:selected="${status == ''}">Mọi trạng thái</option>
+                <option value="AVAILABLE" th:selected="${status == 'AVAILABLE'}">Đang mở bán</option>
+                <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Đã hủy</option>
+                <option value="ENDED" th:selected="${status == 'ENDED'}">Đã kết thúc</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <input type="date" name="date" th:value="${date}" class="form-control" aria-label="Lọc theo ngày chiếu">
+        </div>
+        <div class="col-12 col-md-auto">
+            <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-search me-1"></i>Lọc</button>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Mã', 'id')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Phim', 'movie')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Rạp / Phòng', 'room')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Bắt đầu', 'start')}"></a></th>
+                    <th>Kết thúc</th>
+                    <th class="text-end"><a th:replace="~{fragments/pager :: sortlink('Giá vé', 'price')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Trạng thái', 'status')}"></a></th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${page.empty}">
+                    <td colspan="8" class="text-center text-muted py-4">Không có suất chiếu nào phù hợp.</td>
+                </tr>
+                <tr th:each="s : ${page.content}">
+                    <td th:text="${s.id}">1</td>
+                    <td class="fw-semibold" th:text="${s.movie.title}">Phim</td>
+                    <td>
+                        <div th:text="${s.room.cinema.cinemaName}">Rạp</div>
+                        <small class="text-muted" th:text="|${s.room.roomName} (${s.room.roomType})|">Phòng</small>
+                    </td>
+                    <td th:text="${#temporals.format(s.startTime, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+                    <td th:text="${#temporals.format(s.endTime, 'HH:mm')}">12:00</td>
+                    <td class="text-end" th:text="|${#numbers.formatDecimal(s.ticketPrice, 0, 'POINT', 0, 'COMMA')} đ|">95.000 đ</td>
+                    <td>
+                        <span th:if="${s.status == 'AVAILABLE'}" class="badge text-bg-success">Đang mở bán</span>
+                        <span th:if="${s.status == 'CANCELLED'}" class="badge text-bg-danger">Đã hủy</span>
+                        <span th:if="${s.status == 'ENDED'}" class="badge text-bg-secondary">Đã kết thúc</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/showtime/edit/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
+                        <form th:action="@{/admin/showtime/delete/{id}(id=${s.id})}" method="post" class="d-inline"
+                              data-confirm="Bạn có chắc muốn xóa suất chiếu này?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageBase})}"></div>
+</div>
+</body>
+</html>

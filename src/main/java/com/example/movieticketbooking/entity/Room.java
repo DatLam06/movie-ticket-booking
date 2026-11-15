@@ -22,8 +22,8 @@ public class Room {
     @Column(nullable = false)
     private Integer capacity;
 
-    @Column(name = "room_type", length = 50)
-    private String roomType;
+    @Column(name = "room_type", nullable = false, length = 50)
+    private String roomType = "2D"; // 2D, 3D, IMAX
 
     @Column(name = "total_rows", nullable = false)
     private Integer totalRows;

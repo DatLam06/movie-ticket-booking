@@ -1,10 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Quản lý rạp chiếu</title>
 </head>
 <body>
+<div layout:fragment="content">
 
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h4 class="mb-0"><i class="bi bi-building me-2"></i>Quản lý rạp chiếu</h4>
+        <a th:href="@{/admin/cinema/create}" class="btn btn-gold"><i class="bi bi-plus-lg me-1"></i>Thêm rạp</a>
+    </div>
+
+    <form method="get" th:action="@{/admin/cinema/list}" class="row g-2 mb-3">
+        <div class="col-12 col-md-5">
+            <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Tìm theo tên hoặc địa chỉ rạp...">
+        </div>
+        <div class="col-8 col-md-3">
+            <select name="status" class="form-select" aria-label="Lọc trạng thái">
+                <option value="" th:selected="${status == ''}">Tất cả trạng thái</option>
+                <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Đang hoạt động</option>
+                <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Ngừng hoạt động</option>
+            </select>
+        </div>
+        <div class="col-4 col-md-auto">
+            <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-search me-1"></i>Lọc</button>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Mã', 'id')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Tên rạp', 'name')}"></a></th>
+                    <th>Địa chỉ</th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Thành phố', 'city')}"></a></th>
+                    <th>Điện thoại</th>
+                    <th class="text-center">Số phòng</th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Trạng thái', 'status')}"></a></th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${page.empty}">
+                    <td colspan="8" class="text-center text-muted py-4">Không có rạp chiếu nào phù hợp.</td>
+                </tr>
+                <tr th:each="c : ${page.content}">
+                    <td th:text="${c.id}">1</td>
+                    <td class="fw-semibold" th:text="${c.cinemaName}">CineVerse</td>
+                    <td th:text="${c.address}">Địa chỉ</td>
+                    <td th:text="${c.city}">TP. Hồ Chí Minh</td>
+                    <td th:text="${c.phone}">0283...</td>
+                    <td class="text-center">
+                        <a th:href="@{/admin/room/list(cinemaId=${c.id})}" class="badge text-bg-light text-decoration-none"
+                           th:text="${roomCounts.getOrDefault(c.id, 0L)}">2</a>
+                    </td>
+                    <td>
+                        <span th:if="${c.status == 'ACTIVE'}" class="badge text-bg-success">Hoạt động</span>
+                        <span th:if="${c.status != 'ACTIVE'}" class="badge text-bg-secondary">Ngừng</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/room/create(cinemaId=${c.id})}" class="btn btn-sm btn-outline-secondary" title="Thêm phòng cho rạp này"><i class="bi bi-door-open"></i></a>
+                        <a th:href="@{/admin/cinema/edit/{id}(id=${c.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
+                        <form th:action="@{/admin/cinema/delete/{id}(id=${c.id})}" method="post" class="d-inline"
+                              th:attr="data-confirm='Bạn có chắc muốn xóa rạp ' + ${c.cinemaName} + '?'">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageBase})}"></div>
+</div>
 </body>
 </html>
