@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Rạp chiếu</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="container py-4 py-lg-5">
+
+        <div class="mb-4">
+            <div class="text-gold fw-bold small" style="letter-spacing:2px">HỆ THỐNG RẠP</div>
+            <h1 class="fw-bold mb-1">Rạp chiếu CineVerse</h1>
+            <p class="text-muted mb-0">Tìm rạp gần bạn và xem suất chiếu trong ngày.</p>
+        </div>
+
+        <form method="get" th:action="@{/cinemas}" class="row g-2 mb-4">
+            <div class="col-12 col-md-6">
+                <input type="search" name="q" th:value="${q}" class="form-control form-control-lg fs-6"
+                       placeholder="Tìm theo tên hoặc địa chỉ rạp..." aria-label="Tìm rạp">
+            </div>
+            <div class="col-8 col-md-4">
+                <select name="city" class="form-select form-select-lg fs-6" aria-label="Lọc thành phố" onchange="this.form.submit()">
+                    <option value="">Tất cả thành phố</option>
+                    <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${c == city}">TP. Hồ Chí Minh</option>
+                </select>
+            </div>
+            <div class="col-4 col-md-2">
+                <button type="submit" class="btn btn-gold btn-lg fs-6 w-100">Tìm</button>
+            </div>
+        </form>
+
+        <div class="alert alert-info" th:if="${page.empty}">Không tìm thấy rạp chiếu nào phù hợp.</div>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4" th:each="c : ${page.content}">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-premium text-gold flex-shrink-0"
+                                  style="width:46px;height:46px"><i class="bi bi-building fs-4"></i></span>
+                            <div>
+                                <h5 class="card-title mb-1" th:text="${c.cinemaName}">CineVerse</h5>
+                                <span class="badge text-bg-light" th:text="${c.city}">TP. Hồ Chí Minh</span>
+                            </div>
+                        </div>
+                        <ul class="list-unstyled small text-muted mt-3 mb-3">
+                            <li class="mb-1"><i class="bi bi-geo-alt me-2"></i><span th:text="${c.address}">Địa chỉ</span></li>
+                            <li class="mb-1" th:if="${c.phone != null}"><i class="bi bi-telephone me-2"></i><span th:text="${c.phone}">0283...</span></li>
+                            <li><i class="bi bi-door-open me-2"></i><span th:text="${roomCounts.getOrDefault(c.id, 0L)}">2</span> phòng chiếu</li>
+                        </ul>
+                        <a class="btn btn-outline-dark mt-auto" th:href="@{/booking/showtimes(q=${c.cinemaName})}">Xem suất chiếu</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/pager :: pager(${page}, ${pageBase})}"></div>
+    </div>
+</section>
+</body>
+</html>

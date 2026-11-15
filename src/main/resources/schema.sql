@@ -98,7 +98,8 @@
         seats_per_row INT          NOT NULL,
         CHECK (seats_per_row > 0),
         capacity      INT          NOT NULL,
-        room_type     VARCHAR(50) NULL,
+        room_type     VARCHAR(50)  NOT NULL DEFAULT '2D',
+        CHECK (room_type IN ('2D', '3D', 'IMAX')),
         UNIQUE (cinema_id, room_name),
         FOREIGN KEY (cinema_id) REFERENCES Cinema (cinema_id)
     ) ENGINE=InnoDB;

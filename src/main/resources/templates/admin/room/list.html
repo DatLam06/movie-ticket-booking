@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý phòng chiếu</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h4 class="mb-0"><i class="bi bi-door-open me-2"></i>Quản lý phòng chiếu</h4>
+        <a th:href="${cinemaId > 0} ? @{/admin/room/create(cinemaId=${cinemaId})} : @{/admin/room/create}" class="btn btn-gold"><i class="bi bi-plus-lg me-1"></i>Thêm phòng</a>
+    </div>
+
+    <form method="get" th:action="@{/admin/room/list}" class="row g-2 mb-3">
+        <div class="col-12 col-md-4">
+            <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Tìm theo tên phòng...">
+        </div>
+        <div class="col-12 col-md-3">
+            <select name="cinemaId" class="form-select" aria-label="Lọc theo rạp">
+                <option value="0" th:selected="${cinemaId == 0}">Tất cả rạp</option>
+                <option th:each="c : ${cinemas}" th:value="${c.id}" th:text="${c.cinemaName}"
+                        th:selected="${cinemaId == c.id}">Rạp</option>
+            </select>
+        </div>
+        <div class="col-8 col-md-3">
+            <select name="type" class="form-select" aria-label="Lọc loại phòng">
+                <option value="" th:selected="${type == ''}">Tất cả loại phòng</option>
+                <option value="2D" th:selected="${type == '2D'}">2D</option>
+                <option value="3D" th:selected="${type == '3D'}">3D</option>
+                <option value="IMAX" th:selected="${type == 'IMAX'}">IMAX</option>
+            </select>
+        </div>
+        <div class="col-4 col-md-auto">
+            <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-search me-1"></i>Lọc</button>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Mã', 'id')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Tên phòng', 'name')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Rạp', 'cinema')}"></a></th>
+                    <th><a th:replace="~{fragments/pager :: sortlink('Loại', 'type')}"></a></th>
+                    <th class="text-center">Hàng × ghế</th>
+                    <th class="text-center"><a th:replace="~{fragments/pager :: sortlink('Sức chứa', 'capacity')}"></a></th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${page.empty}">
+                    <td colspan="7" class="text-center text-muted py-4">Không có phòng chiếu nào phù hợp.</td>
+                </tr>
+                <tr th:each="r : ${page.content}">
+                    <td th:text="${r.id}">1</td>
+                    <td class="fw-semibold" th:text="${r.roomName}">IMAX 01</td>
+                    <td th:text="${r.cinema.cinemaName}">CineVerse</td>
+                    <td><span class="badge text-bg-dark" th:text="${r.roomType}">2D</span></td>
+                    <td class="text-center" th:text="|${r.totalRows} × ${r.seatsPerRow}|">8 × 12</td>
+                    <td class="text-center" th:text="${r.capacity}">96</td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/seat/list(roomId=${r.id})}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-grid-3x3-gap"></i> Ghế</a>
+                        <a th:href="@{/admin/room/edit/{id}(id=${r.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
+                        <form th:action="@{/admin/room/delete/{id}(id=${r.id})}" method="post" class="d-inline"
+                              th:attr="data-confirm='Xóa phòng ' + ${r.roomName} + ' và toàn bộ ghế của phòng?'">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/pager :: pager(${page}, ${pageBase})}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--
+  Mảnh dùng chung cho các trang danh sách của TV3 (đặt trong templates/fragments).
+  - pager(page, base)     : thanh phân trang. base = đường dẫn + bộ lọc + sort (Controller dựng bằng PageUtils.link)
+  - sortlink(label, key)  : tiêu đề cột bấm để sắp xếp. Cần biến sortBase, sort, dir trong model.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="pager(page, base)" aria-label="Phân trang" class="mt-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <div class="small text-muted">
+            Tổng <strong th:text="${page.totalElements}">0</strong> bản ghi
+            <th:block th:if="${page.totalPages > 0}">
+                · Trang <strong th:text="${page.number + 1}">1</strong>/<span th:text="${page.totalPages}">1</span>
+            </th:block>
+        </div>
+        <ul class="pagination pagination-sm mb-0" th:if="${page.totalPages > 1}">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                <a class="page-link" th:href="@{${base + '&page=' + (page.number - 1)}}" aria-label="Trang trước">&laquo;</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                th:classappend="${i == page.number} ? 'active'">
+                <a class="page-link" th:href="@{${base + '&page=' + i}}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                <a class="page-link" th:href="@{${base + '&page=' + (page.number + 1)}}" aria-label="Trang sau">&raquo;</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<a th:fragment="sortlink(label, key)" class="text-decoration-none text-body"
+   th:href="@{${sortBase + 'sort=' + key + '&dir=' + (sort == key and dir == 'asc' ? 'desc' : 'asc')}}">
+    <span th:text="${label}">Cột</span>
+    <small th:if="${sort == key}" th:text="${dir == 'asc' ? '▲' : '▼'}">▲</small>
+</a>
+
+</body>
+</html>

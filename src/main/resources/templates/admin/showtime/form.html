@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${formTitle}">Suất chiếu</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0" th:text="${formTitle}">Thêm suất chiếu</h4>
+        <a th:href="@{/admin/showtime}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:object="${showtime}" method="post"
+                  th:action="${showtime.id == null} ? @{/admin/showtime/create} : @{/admin/showtime/edit/{id}(id=${showtime.id})}">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label for="movieId" class="form-label">Phim <span class="text-danger">*</span></label>
+                        <select id="movieId" th:field="*{movieId}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">-- Chọn phim --</option>
+                            <option th:each="m : ${movies}" th:value="${m.id}"
+                                    th:attr="data-duration=${m.duration}"
+                                    th:text="|${m.title} (${m.duration} phút)|">Phim</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{movieId}"></div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="roomId" class="form-label">Phòng chiếu <span class="text-danger">*</span></label>
+                        <select id="roomId" th:field="*{roomId}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">-- Chọn phòng --</option>
+                            <option th:each="r : ${rooms}" th:value="${r.id}"
+                                    th:text="|${r.cinema.cinemaName} - ${r.roomName} (${r.roomType})|">Phòng</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{roomId}"></div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="startTime" class="form-label">Giờ bắt đầu <span class="text-danger">*</span></label>
+                        <input type="datetime-local" id="startTime" th:field="*{startTime}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Giờ kết thúc (tự tính)</label>
+                        <input type="text" id="endPreview" class="form-control" readonly
+                               placeholder="= giờ bắt đầu + thời lượng phim">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="ticketPrice" class="form-label">Giá vé mỗi ghế (đồng) <span class="text-danger">*</span></label>
+                        <input type="number" id="ticketPrice" th:field="*{ticketPrice}" class="form-control"
+                               th:errorclass="is-invalid" min="0" step="1000">
+                        <div class="invalid-feedback" th:errors="*{ticketPrice}"></div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="status" class="form-label">Trạng thái <span class="text-danger">*</span></label>
+                        <select id="status" th:field="*{status}" class="form-select" th:errorclass="is-invalid">
+                            <option value="AVAILABLE">Đang mở bán (AVAILABLE)</option>
+                            <option value="CANCELLED">Đã hủy (CANCELLED)</option>
+                            <option value="ENDED">Đã kết thúc (ENDED)</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{status}"></div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold px-4"><i class="bi bi-check-lg me-1"></i>Lưu</button>
+                    <a th:href="@{/admin/showtime}" class="btn btn-outline-secondary">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="js">
+    <script>
+        // Xem trước giờ kết thúc = giờ bắt đầu + thời lượng phim (server vẫn tính lại khi lưu)
+        (function () {
+            var movie = document.getElementById('movieId');
+            var start = document.getElementById('startTime');
+            var out = document.getElementById('endPreview');
+            function pad(n) { return String(n).padStart(2, '0'); }
+            function update() {
+                var opt = movie.options[movie.selectedIndex];
+                var minutes = opt ? parseInt(opt.getAttribute('data-duration'), 10) : NaN;
+                if (!start.value || isNaN(minutes)) { out.value = ''; return; }
+                var d = new Date(start.value);
+                if (isNaN(d.getTime())) { out.value = ''; return; }
+                d = new Date(d.getTime() + minutes * 60000);
+                out.value = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' +
+                            pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+            }
+            movie.addEventListener('change', update);
+            start.addEventListener('input', update);
+            update();
+        })();
+    </script>
+</th:block>
+</body>
+</html>

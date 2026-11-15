@@ -26,11 +26,7 @@ public class RealBookingController {
         return users.findByEmail(authentication.getName())
                 .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Không tìm thấy tài khoản"));
     }
-    @GetMapping("/booking/showtimes")
-    public String showtimes(Model model) {
-        model.addAttribute("showtimes", showtimes.findByStatusIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc("AVAILABLE", LocalDateTime.now()));
-        return "customer/booking/live_showtimes";
-    }
+    // /booking/showtimes đã chuyển sang CinemaController (TV3: chọn suất chiếu theo ngày, rạp, thành phố).
 
     @GetMapping("/booking/seats/{showtimeId}")
     public String seatMap(@PathVariable Integer showtimeId, Model model) {

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Ghế ngồi</title>
+</head>
+<body>
+<th:block layout:fragment="css">
+    <style>
+        .seat-grid-wrap { overflow-x: auto; }
+        .seat-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-width: max-content; }
+        .seat-row .row-label { width: 28px; font-weight: 700; color: #6b7686; text-align: center; }
+        .seat-btn { width: 44px; height: 38px; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 0;
+            border: 1px solid #cfd6e0; background: #fff; color: #0b1f3a; }
+        .seat-btn.vip { background: #fff4dd; border-color: #c49a6c; }
+        .seat-btn.couple { background: #fde4ee; border-color: #d96c9a; }
+        .seat-btn.inactive { background: #e5e8ed; color: #98a1ae; text-decoration: line-through; border-style: dashed; }
+        .seat-btn:hover { box-shadow: 0 0 0 2px #c49a6c55; }
+        .screen-bar { background: #0b1f3a; color: #fff; text-align: center; letter-spacing: 3px; font-size: 12px;
+            border-radius: 0 0 50% 50% / 0 0 100% 100%; padding: 8px; max-width: 520px; margin: 0 auto 22px; }
+        .legend-dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid #cfd6e0; vertical-align: -2px; margin-right: 4px; }
+    </style>
+</th:block>
+<div layout:fragment="content">
+
+    <h4 class="mb-3"><i class="bi bi-grid-3x3-gap me-2"></i>Ghế ngồi theo phòng chiếu</h4>
+
+    <form method="get" th:action="@{/admin/seat/list}" class="row g-2 mb-3">
+        <div class="col-12 col-md-6">
+            <select name="roomId" class="form-select" aria-label="Chọn phòng chiếu" onchange="this.form.submit()">
+                <option value="">-- Chọn phòng chiếu để xem lưới ghế --</option>
+                <option th:each="r : ${rooms}" th:value="${r.id}"
+                        th:text="|${r.cinema.cinemaName} - ${r.roomName} (${r.roomType})|"
+                        th:selected="${roomId != null and roomId == r.id}">Phòng</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Xem</button>
+        </div>
+    </form>
+
+    <div class="alert alert-info" th:if="${roomId == null}">
+        Hãy chọn một phòng chiếu. Ghế được tự sinh khi tạo phòng; ở đây chỉ đổi loại ghế hoặc ngừng sử dụng ghế hỏng.
+    </div>
+
+    <div class="card shadow-sm" th:if="${roomId != null}">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <div>
+                    <strong th:text="|${room.cinema.cinemaName} - ${room.roomName}|">Phòng</strong>
+                    <span class="text-muted ms-2" th:text="|${room.totalRows} hàng × ${room.seatsPerRow} ghế = ${room.capacity} ghế|"></span>
+                </div>
+                <div class="small">
+                    <span class="me-3"><span class="legend-dot"></span>Thường</span>
+                    <span class="me-3"><span class="legend-dot" style="background:#fff4dd;border-color:#c49a6c"></span>VIP</span>
+                    <span class="me-3"><span class="legend-dot" style="background:#fde4ee;border-color:#d96c9a"></span>Đôi</span>
+                    <span><span class="legend-dot" style="background:#e5e8ed;border-style:dashed"></span>Ngừng sử dụng</span>
+                </div>
+            </div>
+
+            <div class="screen-bar">MÀN HÌNH</div>
+
+            <div class="seat-grid-wrap">
+                <div class="seat-row" th:each="entry : ${rows}">
+                    <span class="row-label" th:text="${entry.key}">A</span>
+                    <button type="button" class="seat-btn" th:each="s : ${entry.value}"
+                            th:classappend="${s.status != 'ACTIVE' ? 'inactive' : (s.seatType == 'VIP' ? 'vip' : (s.seatType == 'COUPLE' ? 'couple' : ''))}"
+                            th:text="${s.seatNumber}"
+                            data-bs-toggle="modal" data-bs-target="#seatModal"
+                            th:attr="data-seat-id=${s.id},data-seat-number=${s.seatNumber},data-seat-type=${s.seatType},data-seat-status=${s.status}"
+                            th:title="|${s.seatNumber} - ${s.seatType} - ${s.status}|">A1</button>
+                    <form th:action="@{/admin/seat/row-type}" method="post" class="ms-2 d-flex gap-1">
+                        <input type="hidden" name="roomId" th:value="${roomId}">
+                        <input type="hidden" name="rowLabel" th:value="${entry.key}">
+                        <select name="seatType" class="form-select form-select-sm" style="width:100px" aria-label="Loại cả hàng">
+                            <option value="NORMAL">Thường</option>
+                            <option value="VIP">VIP</option>
+                            <option value="COUPLE">Đôi</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Đổi loại cho cả hàng">Cả hàng</button>
+                    </form>
+                </div>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Bấm vào một ghế để đổi loại hoặc trạng thái. Giá vé mọi ghế trong một suất bằng nhau, loại ghế chỉ để tô màu.</p>
+        </div>
+    </div>
+
+    <!-- Hộp sửa một ghế -->
+    <div class="modal fade" id="seatModal" tabindex="-1" aria-labelledby="seatModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="post" th:action="@{/admin/seat/update}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="seatModalLabel">Ghế <span id="seatModalNumber"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="seatId" id="seatModalId">
+                    <input type="hidden" name="roomId" th:value="${roomId}">
+                    <div class="mb-3">
+                        <label class="form-label" for="seatModalType">Loại ghế</label>
+                        <select name="seatType" id="seatModalType" class="form-select">
+                            <option value="NORMAL">Thường (NORMAL)</option>
+                            <option value="VIP">VIP</option>
+                            <option value="COUPLE">Đôi (COUPLE)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="seatModalStatus">Trạng thái</label>
+                        <select name="status" id="seatModalStatus" class="form-select">
+                            <option value="ACTIVE">Đang dùng (ACTIVE)</option>
+                            <option value="INACTIVE">Ngừng sử dụng - ghế hỏng (INACTIVE)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-gold">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="js">
+    <script>
+        document.getElementById('seatModal').addEventListener('show.bs.modal', function (e) {
+            var b = e.relatedTarget;
+            document.getElementById('seatModalId').value = b.dataset.seatId;
+            document.getElementById('seatModalNumber').textContent = b.dataset.seatNumber;
+            document.getElementById('seatModalType').value = b.dataset.seatType;
+            document.getElementById('seatModalStatus').value = b.dataset.seatStatus;
+        });
+    </script>
+</th:block>
+</body>
+</html>
