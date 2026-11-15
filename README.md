@@ -181,3 +181,20 @@ movie-ticket-booking/
 | Thành viên 5 (Phạm Minh Hưng)      | Thanh toán, tài khoản, client quét vé |
 
 (Điền họ tên và mã sinh viên vào bảng khi nộp.)
+
+
+## Hướng dẫn chạy Client Soát Vé (TCP Socket - Port 9090)
+
+1. **Khởi động Server chính:** Chạy ứng dụng Spring Boot (`MovieTicketBookingApplication`) để mở cổng TCP Socket `9090`.
+2. **Chạy 1 Client đơn lẻ (qua file JAR):**
+   ```bash
+   cd ticket-scanner-client
+   mvnw.cmd clean package -q
+   java -Dfile.encoding=UTF-8 -jar target/ticket-scanner-client-1.0.0.jar 127.0.0.1 9090
+   ```
+   *(Có thể cấu hình sẵn `server.host` và `server.port` trong `ticket-scanner-client/src/main/resources/config.properties`).*
+3. **Chạy kiểm thử 3 Client đồng thời (Windows):**
+   Chạy trực tiếp file script `ticket-scanner-client/run-3-clients.bat` để tự động đóng gói và mở 3 cửa sổ Client cùng lúc.
+4. **Tài khoản soát vé mẫu (`STAFF`):** `staff1@movie.vn` / `123456`.
+
+
