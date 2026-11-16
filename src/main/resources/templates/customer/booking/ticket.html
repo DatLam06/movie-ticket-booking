@@ -104,11 +104,11 @@
                             </div>
 
                             <div class="mb-3">
-                                <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=' + ${booking.bookingCode} + '-' + ${detail.seat.seatNumber}"
+                                <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=' + ${detail.ticketCode}"
                                      alt="QR Code" class="img-fluid border p-2 rounded-3 bg-white shadow-sm">
                             </div>
 
-                            <p class="text-muted small mb-3">Mã vé: <span th:text="${booking.bookingCode} + '-' + ${detail.seat.seatNumber}">TK-01</span></p>
+                            <p class="text-muted small mb-3">Mã vé: <span th:text="${detail.ticketCode}">TK-01</span></p>
 
                             <div class="badge w-100 py-2 fs-6 text-success bg-success-subtle border border-success-subtle fw-semibold">
                                 <i class="bi bi-check-circle-fill me-1"></i> Đã thanh toán / Chưa sử dụng
