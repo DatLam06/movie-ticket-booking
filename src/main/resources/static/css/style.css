@@ -4,14 +4,14 @@
    Phải nạp SAU bootstrap.min.css và bootstrap-icons.css
    ===================================================================== */
 :root {
-    --cv-navy: #0b1f3a; /* nền header, footer, sidebar */
-    --cv-navy-2: #12294a;
-    --cv-gold: #c49a6c; /* nút chính, nhấn mạnh */
-    --cv-gold-dark: #a9805a;
-    --cv-yellow: #f4c95d; /* nhãn "ĐANG CHIẾU", độ tuổi */
-    --cv-bg: #f4f6fa; /* nền khu vực nội dung */
-    --cv-text: #0b1f3a;
-    --cv-muted: #6b7686;
+    --cv-navy: #0B1F3A;       /* nền header, footer, sidebar */
+    --cv-navy-2: #12294A;
+    --cv-gold: #C49A68;       /* nút chính, nhấn mạnh */
+    --cv-gold-hover: #B58A58; /* màu nút vàng khi hover */
+    --cv-yellow: #F4C95D;     /* nhãn "ĐANG CHIẾU", độ tuổi */
+    --cv-bg: #F4F6FA;         /* nền khu vực nội dung */
+    --cv-text: #0B1F3A;
+    --cv-muted: #6B7686;
 }
 
 body {
@@ -20,7 +20,7 @@ body {
     background-color: #fff;
 }
 
-/* ---------- Màu thương hiệu dùng chung ---------- */
+/* ---------- Màu thương hiệu & Nút dùng chung ---------- */
 .bg-premium {
     background-color: var(--cv-navy) !important;
 }
@@ -35,27 +35,29 @@ body {
 
 .btn-gold {
     background-color: var(--cv-gold);
-    border-color: var(--cv-gold);
-    color: var(--cv-navy);
-    font-weight: 600;
-    border-radius: .6rem;
+    border: 1px solid var(--cv-gold);
+    color: #FFFFFF;
+    border-radius: 6px;
+    font-weight: 500;
 }
 
-.btn-gold:hover, .btn-gold:focus {
-    background-color: var(--cv-gold-dark);
-    border-color: var(--cv-gold-dark);
-    color: #fff;
+.btn-gold:hover,
+.btn-gold:focus {
+    background-color: var(--cv-gold-hover);
+    border-color: var(--cv-gold-hover);
+    color: #FFFFFF;
 }
 
 .btn-outline-gold {
     background-color: transparent;
-    border: 1px solid rgba(255, 255, 255, .35);
-    color: #fff;
-    font-weight: 600;
-    border-radius: .6rem;
+    border: 1px solid #3B4B61;
+    color: #FFFFFF;
+    border-radius: 6px;
+    font-weight: 500;
 }
 
-.btn-outline-gold:hover, .btn-outline-gold:focus {
+.btn-outline-gold:hover,
+.btn-outline-gold:focus {
     border-color: var(--cv-gold);
     color: var(--cv-gold);
     background-color: transparent;
@@ -83,25 +85,26 @@ body {
 }
 
 .avatar-initial {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: var(--cv-yellow);
-    color: var(--cv-navy);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--cv-gold);
+    color: #1F1F1F;
     font-weight: 700;
 }
 
 /* ---------- Footer ---------- */
 .site-footer a {
-    color: rgba(255, 255, 255, .7);
+    color: rgba(255, 255, 255, 0.5);
     text-decoration: none;
+    transition: color 0.2s;
 }
 
 .site-footer a:hover {
-    color: var(--cv-gold);
+    color: #FFFFFF;
 }
 
 /* ---------- Tiêu đề trang, thẻ phim, nhãn ---------- */
@@ -191,7 +194,7 @@ body {
     --bs-offcanvas-width: 270px;
     --bs-offcanvas-bg: var(--cv-navy);
     --bs-offcanvas-color: #fff;
-    background-color: #0b1f3a !important;
+    background-color: var(--cv-navy) !important;
     color: #fff;
 }
 
@@ -265,7 +268,6 @@ body {
     min-width: 0;
 }
 
-/* cho phép bảng rộng cuộn ngang bên trong */
 .admin-card {
     background: #fff;
     border: 1px solid #e6e9f0;
@@ -279,87 +281,4 @@ body {
     text-transform: uppercase;
     color: var(--cv-muted);
     font-weight: 700;
-}
-
-
-
-/* Màu sắc chủ đạo */
-.bg-premium { background-color: #0B1F3A !important; }
-.text-gold { color: #C49A68 !important; }
-.bg-gold { background-color: #C49A68 !important; }
-
-/* Nút bấm Đăng ký / Xác nhận (Vàng Gold) */
-.btn-gold {
-    background-color: #C49A68;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 6px;
-    font-weight: 500;
-}
-.btn-gold:hover {
-    background-color: #FFD66D;
-    color: #1F1F1F;
-}
-
-/* Nút bấm Đăng nhập (Viền xám, nền trong suốt) */
-.btn-outline-gold {
-    border: 1px solid #3B4B61;
-    color: #FFFFFF;
-    border-radius: 6px;
-    font-weight: 500;
-}
-.btn-outline-gold:hover {
-    border-color: #C49A68;
-    color: #C49A68;
-    background: transparent;
-}
-
-/* Tùy chỉnh Avatar chữ cái */
-.avatar-initial {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background-color: #C49A68;
-    color: #1F1F1F;
-    font-weight: bold;
-}
-
-/* Cấu trúc Footer */
-.site-footer a {
-    color: rgba(255, 255, 255, 0.5);
-    text-decoration: none;
-    transition: color 0.2s;
-}
-.site-footer a:hover {
-    color: #FFFFFF;
-}
-/* Chi doi mau nut Dat ve tren trang chu */
-.movie-card .btn-gold {
-    background-color: #C49A68 !important;
-    border-color: #C49A68 !important;
-    color: #FFFFFF !important;
-}
-.movie-card .btn-gold:hover,
-.movie-card .btn-gold:focus {
-    background-color: #FFD66D !important;
-    border-color: #FFD66D !important;
-    color: #1F1F1F !important;
-}
-
-/* Màu nút Đặt vé giống nút Đăng ký */
-a.btn-gold,
-button.btn-gold,
-.btn-gold {
-    background: #C49A68 !important;
-    background-color: #C49A68 !important;
-    color: #ffffff !important;
-    border-color: #C49A68 !important;
-}
-
-.btn-gold:hover {
-    background: #B58A58 !important;
-    color: #ffffff !important;
 }
