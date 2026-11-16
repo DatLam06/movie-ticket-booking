@@ -28,18 +28,14 @@ public class Users {
     @Column(length = 20)
     private String phone;
 
-    // Bổ sung nullable = false
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(name = "created_at")
+    private LocalDateTime createdAt = LocalDateTime.now(); // Mặc định thời điểm tạo
 
-    // Sửa length thành 30 và bổ sung nullable = false để khớp Schema
-    @Column(length = 30, nullable = false)
+    @Column(length = 20)
     private String status = "ACTIVE";
 
+    // Khóa ngoại trỏ về bảng Role
     @ManyToOne
     @JoinColumn(name = "role_id", nullable = false)
-    // Chặn lỗi đệ quy vô hạn khi in log hoặc trả dữ liệu
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
     private Role role;
 }
