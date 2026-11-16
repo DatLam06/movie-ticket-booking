@@ -170,7 +170,7 @@ public class ShowtimeService {
     }
 
     private String weekdayShort(DayOfWeek dow) {
-        return dow == DayOfWeek.SUNDAY ? "CN" : "Th " + dow.getValue();
+        return dow == DayOfWeek.SUNDAY ? "CN" : "Th " + (dow.getValue() + 1);
     }
 
     /** Gom suất chiếu của một ngày theo rạp, rồi theo loại phòng (2D, 3D, IMAX). */
