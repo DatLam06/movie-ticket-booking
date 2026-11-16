@@ -1,131 +1,14 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/main_layout}">
-<head>
-  <title th:text="${movie.title} + ' - CineVerse'">Chi tiết phim</title>
-  <style>
-    /* CSS cho phần Header Phim */
-    .movie-header {
-      background-color: #0B172A; /* Màu Navy chuẩn Figma */
-      padding: 5rem 0;
-      color: #fff;
-      position: relative;
-      margin-top: -80px; /* Đẩy section lên dưới Navbar trong suốt */
-    }
-    .movie-header-bg {
-      position: absolute;
-      top: 0; right: 0; bottom: 0; left: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0.15;
-      filter: blur(10px);
-    }
-    .movie-poster {
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      width: 100%;
-      max-width: 300px;
-      object-fit: cover;
-      position: relative;
-      z-index: 10;
-    }
-    .genre-badge {
-      border: 1px solid rgba(255,255,255,0.3);
-      color: #E2E8F0;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      margin-right: 8px;
-      display: inline-block;
-    }
-    .movie-content {
-      position: relative;
-      z-index: 10;
-    }
-    .section-title {
-      color: #E3B268;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-    }
-  </style>
-</head>
-<body>
-<div layout:fragment="content" class="p-0 bg-white">
-
-  <!-- Header Phim -->
-  <div class="movie-header">
-    <div class="movie-header-bg" th:style="'background-image: url(' + @{${movie.posterUrl != null ? movie.posterUrl : '/images/posters/default.jpg'}} + ');'"></div>
-    <div class="container movie-content pt-5">
-      <div class="row align-items-center">
-        <!-- Cột trái: Poster -->
-        <div class="col-lg-3 col-md-4 text-center text-md-start mb-4 mb-md-0">
-          <img th:src="@{${movie.posterUrl != null ? movie.posterUrl : '/images/posters/default.jpg'}}" alt="Poster" class="movie-poster">
-        </div>
-
-        <!-- Cột phải: Thông tin -->
-        <div class="col-lg-9 col-md-8 ps-lg-5">
-          <!-- Badge trạng thái -->
-          <span th:if="${movie.status == 'NOW_SHOWING'}" class="badge mb-3 px-3 py-2 rounded-2 text-dark" style="background-color: #A7F3D0; font-weight: 700;">ĐANG CHIẾU</span>
-          <span th:if="${movie.status == 'COMING_SOON'}" class="badge mb-3 px-3 py-2 rounded-2 text-dark bg-warning" style="font-weight: 700;">SẮP CHIẾU</span>
-
-          <h1 class="display-5 fw-bold mb-3 lh-sm" th:text="${movie.title}">Tên Phim</h1>
-
-          <div class="d-flex align-items-center gap-3 text-white fw-bold mb-4 small">
-            <span th:text="${movie.releaseDate != null ? #temporals.format(movie.releaseDate, 'yyyy') : '--'}">2024</span>
-            <span class="opacity-50">|</span>
-            <span th:text="${movie.duration + ' phút'}">120 phút</span>
-            <span class="opacity-50">|</span>
-            <span th:text="${movie.ageRating}">T16</span>
-          </div>
-
-          <div class="mb-4">
-            <span th:each="g : ${movie.genres}" class="genre-badge" th:text="${g.name}">Thể loại</span>
-          </div>
-
-          <p class="lead mb-4 opacity-75" style="max-width: 90%; font-size: 1rem;" th:text="${movie.description}">
-            Mô tả nội dung phim...
-          </p>
-
-          <!-- Nút Đặt vé chỉ hiện khi phim KHÔNG phải là sắp chiếu -->
-          <a th:if="${movie.status != 'COMING_SOON'}" th:href="@{/booking/showtimes(movieId=${movie.id})}" class="btn px-4 py-2 fw-bold text-dark rounded-3 shadow" style="background-color: #E3B268;">
-            <i class="bi bi-ticket-perforated me-2"></i> Chọn suất chiếu
-          </a>
-        </div>
-      </div>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<head><meta charset="UTF-8"><title>Hành Tinh Cát: Phần Hai</title></head>
+<body><div layout:fragment="content" class="container py-5">
+  <div class="row g-4 align-items-start">
+    <div class="col-md-4"><img th:src="@{/images/posters/dune-part-two.jpg}" alt="Poster Hành Tinh Cát: Phần Hai" class="img-fluid rounded-4 shadow" style="max-height:480px;width:100%;object-fit:cover"></div>
+    <div class="col-md-8">
+      <h1 class="fw-bold">Hành Tinh Cát: Phần Hai</h1><p class="text-muted">Khoa học viễn tưởng</p>
+      <p>Chọn suất chiếu để trải nghiệm giao diện đặt vé và sơ đồ ghế của CineVerse.</p>
+      <a th:href="@{/booking/showtimes}" class="btn btn-gold btn-lg fw-bold">Suất chiếu</a>
+      <a th:href="@{/}" class="btn btn-outline-secondary btn-lg ms-2">Về trang chủ</a>
     </div>
   </div>
-
-  <!-- Thông tin chi tiết bên dưới -->
-  <div class="container py-5 my-3">
-    <div class="row">
-      <div class="col-lg-8">
-        <div class="section-title">THÔNG TIN PHIM</div>
-        <h4 class="fw-bold mb-4">Nội dung & Diễn viên</h4>
-
-        <table class="table table-borderless">
-          <tbody>
-          <tr>
-            <td class="text-muted fw-medium" style="width: 120px;">Đạo diễn</td>
-            <td class="fw-medium text-dark" th:text="${movie.director != null && movie.director != '' ? movie.director : 'Đang cập nhật'}">Tên đạo diễn</td>
-          </tr>
-          <tr>
-            <td class="text-muted fw-medium">Diễn viên</td>
-            <td class="fw-medium text-dark" th:text="${movie.actors != null && movie.actors != '' ? movie.actors : 'Đang cập nhật'}">Danh sách diễn viên</td>
-          </tr>
-          <tr>
-            <td class="text-muted fw-medium">Khởi chiếu</td>
-            <td class="fw-medium text-dark" th:text="${movie.releaseDate != null ? #temporals.format(movie.releaseDate, 'dd.MM.yyyy') : 'Đang cập nhật'}">01.03.2024</td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-</div>
-</body>
-</html>
+</div></body></html>
