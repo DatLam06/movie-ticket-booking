@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <title>Phim tại rạp - CineVerse</title>
+    <style>
+        .movie-card-client {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: #fff;
+            position: relative;
+        }
+        .movie-card-client:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .movie-card-client img {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+        .age-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: #E3B268;
+            color: #0B172A;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 6px;
+            z-index: 2;
+        }
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 6px;
+            z-index: 2;
+            letter-spacing: 0.5px;
+        }
+        /* Custom Input & Select cho giống Figma */
+        .filter-control {
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .filter-control:focus {
+            border-color: #E3B268;
+            box-shadow: 0 0 0 3px rgba(227, 178, 104, 0.2);
+        }
+        .filter-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #94A3B8;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content" class="container py-5">
+
+    <!-- Tiêu đề trang -->
+    <div class="mb-5">
+        <p class="text-warning fw-bold mb-1 text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">RẠP CHIẾU CINEVERSE</p>
+        <h1 class="fw-bold mb-2 display-6">Phim tại rạp</h1>
+        <p class="text-muted">Chọn bộ phim yêu thích và tận hưởng trải nghiệm điện ảnh đỉnh cao.</p>
+    </div>
+
+    <!-- Toolbar: Tìm kiếm & Lọc (Khớp Figma) -->
+    <form th:action="@{/movies}" method="get" class="mb-5">
+        <div class="row g-3 align-items-end">
+            <!-- Ô Tìm kiếm -->
+            <div class="col-lg-6 col-md-12">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 filter-control" style="border-radius: 10px 0 0 10px;">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control border-start-0 filter-control" style="border-radius: 0 10px 10px 0;" placeholder="Tìm kiếm theo tên phim..." th:value="${keyword}">
+                </div>
+            </div>
+
+            <!-- Khoảng trống (Spacer) trên desktop -->
+            <div class="col-lg-1 d-none d-lg-block"></div>
+
+            <!-- Lọc Thể loại -->
+            <div class="col-lg-2 col-md-4 col-12">
+                <div class="filter-label">Thể loại</div>
+                <select name="genreId" class="form-select filter-control" onchange="this.form.submit()">
+                    <option value="">Tất cả thể loại</option>
+                    <option th:each="genre : ${allGenres}"
+                            th:value="${genre.id}"
+                            th:text="${genre.name}"
+                            th:selected="${selectedGenre == genre.id}"></option>
+                </select>
+            </div>
+
+            <!-- Lọc Trạng thái -->
+            <div class="col-lg-2 col-md-4 col-12">
+                <div class="filter-label">Trạng thái</div>
+                <select name="status" class="form-select filter-control" onchange="this.form.submit()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="NOW_SHOWING" th:selected="${selectedStatus == 'NOW_SHOWING'}">Đang chiếu</option>
+                    <option value="COMING_SOON" th:selected="${selectedStatus == 'COMING_SOON'}">Sắp chiếu</option>
+                </select>
+            </div>
+
+            <!-- Sắp xếp -->
+            <div class="col-lg-1 col-md-4 col-12">
+                <div class="filter-label">Sắp xếp</div>
+                <select name="sort" class="form-select filter-control" onchange="this.form.submit()">
+                    <option value="releaseDate" th:selected="${selectedSort == 'releaseDate'}">Mới nhất</option>
+                    <option value="title" th:selected="${selectedSort == 'title'}">Tên A-Z</option>
+                    <option value="duration" th:selected="${selectedSort == 'duration'}">Thời lượng</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    <!-- Grid Danh sách Phim -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-4 col-sm-6" th:each="m : ${movies}">
+            <a th:href="@{/movies/{id}(id=${m.id})}" class="text-decoration-none text-dark">
+                <div class="movie-card-client">
+                    <!-- Phân loại độ tuổi -->
+                    <span class="age-badge shadow-sm" th:text="${m.ageRating}">T16</span>
+
+                    <!-- Trạng thái phim (Sắp chiếu / Đang chiếu) nằm góc phải -->
+                    <span class="status-badge shadow-sm text-dark bg-warning" th:if="${m.status == 'COMING_SOON'}">Sắp chiếu</span>
+                    <span class="status-badge shadow-sm text-dark" style="background-color: #A7F3D0;" th:if="${m.status == 'NOW_SHOWING'}">Đang chiếu</span>
+
+                    <img th:src="@{${m.posterUrl != null ? m.posterUrl : '/images/posters/default.jpg'}}" alt="Poster">
+
+                    <div class="py-3 px-1">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h6 class="fw-bold text-truncate mb-0" style="max-width: 80%;" th:text="${m.title}">Tên phim</h6>
+                            <span class="text-warning fw-bold small"><i class="bi bi-star-fill me-1"></i>8.5</span>
+                        </div>
+                        <p class="small text-muted text-truncate mb-2">
+                            <span th:each="g, stat : ${m.genres}" th:text="${!stat.last ? g.name + ' • ' : g.name}"></span>
+                        </p>
+                        <p class="small text-muted mb-0"><i class="bi bi-clock me-1"></i><span th:text="${m.duration + ' phút'}"></span></p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Thông báo nếu không có kết quả -->
+        <div class="col-12 text-center py-5 text-muted" th:if="${#lists.isEmpty(movies)}">
+            <i class="bi bi-camera-reels fs-1 d-block mb-3 opacity-50"></i>
+            <h5>Không tìm thấy bộ phim nào phù hợp.</h5>
+            <p>Vui lòng thử lại với từ khóa hoặc bộ lọc khác.</p>
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    <div class="d-flex justify-content-between align-items-center border-top pt-4" th:if="${totalPages > 0}">
+        <div class="small text-muted">
+            Trang <span th:text="${currentPage + 1}">1</span>/<span th:text="${totalPages}">2</span>
+        </div>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 shadow-sm rounded-2">
+                <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                    <a class="page-link text-muted" th:href="@{/movies(page=${currentPage - 1}, q=${keyword}, genreId=${selectedGenre}, status=${selectedStatus}, sort=${selectedSort})}">&lsaquo;</a>
+                </li>
+
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                    <a class="page-link" th:style="${currentPage == i ? 'background-color: #0B172A; border-color: #0B172A; color: white;' : 'color: #4A5568;'}"
+                       th:href="@{/movies(page=${i}, q=${keyword}, genreId=${selectedGenre}, status=${selectedStatus}, sort=${selectedSort})}" th:text="${i + 1}">1</a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link text-muted" th:href="@{/movies(page=${currentPage + 1}, q=${keyword}, genreId=${selectedGenre}, status=${selectedStatus}, sort=${selectedSort})}">&rsaquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+</div>
+</body>
+</html>
