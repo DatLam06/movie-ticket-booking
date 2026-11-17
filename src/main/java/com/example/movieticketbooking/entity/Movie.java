@@ -32,7 +32,6 @@ public class Movie {
     @Column(name = "release_date")
     private LocalDate releaseDate;
 
-
     @Column(length = 100)
     private String director;
 
@@ -42,16 +41,18 @@ public class Movie {
     @Column(name = "age_rating", length = 20)
     private String ageRating;
 
-    @Column(length = 30)
+    // Bổ sung nullable = false để khớp với schema[cite: 1]
+    @Column(length = 30, nullable = false)
     private String status = "COMING_SOON";
 
-
-    // Quan hệ N-N tạo ra bảng trung gian Movie_Genre
     @ManyToMany
     @JoinTable(
             name = "Movie_Genre",
             joinColumns = @JoinColumn(name = "movie_id"),
             inverseJoinColumns = @JoinColumn(name = "genre_id")
     )
+    // Chặn vòng lặp vô hạn khi in toString hoặc so sánh
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Genre> genres;
 }

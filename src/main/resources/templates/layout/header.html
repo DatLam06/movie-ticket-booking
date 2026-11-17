@@ -4,72 +4,77 @@
     <meta charset="UTF-8">
 </head>
 <body>
-<nav th:fragment="header" class="navbar navbar-expand-lg navbar-dark bg-premium sticky-top py-0">
-    <div class="container">
-        <!-- Logo -->
-        <a class="navbar-brand fw-bold fs-4 text-white d-flex align-items-center py-3" th:href="@{/}">
-            <i class="bi bi-play-circle text-gold me-2 fs-3"></i>CineVerse
-        </a>
+<!-- Đổi từ sticky-top sang fixed-top và ép z-index cao nhất -->
+<header th:fragment="header">
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm" style="background-color: #0B172A; padding: 1rem 0; z-index: 1050;">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center text-white fw-bold" th:href="@{/}" style="letter-spacing: 1px;">
+                <i class="bi bi-play-circle me-2" style="color: #E3B268;"></i> CineVerse
+            </a>
 
-        <!-- Nút mở menu trên điện thoại -->
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Mở menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="bi bi-list fs-2"></i>
+            </button>
 
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <!-- Menu giữa -->
-            <ul class="navbar-nav mx-lg-auto fw-medium gap-lg-4">
-                <li class="nav-item">
-                    <a class="nav-link text-white" th:classappend="${activeMenu == 'home'} ? 'active'" th:href="@{/}">
-                        <i class="bi bi-house me-1"></i>Trang chủ</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" th:classappend="${activeMenu == 'movies'} ? 'active'" th:href="@{/movies}">
-                        <i class="bi bi-film me-1"></i>Phim</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" th:classappend="${activeMenu == 'cinemas'} ? 'active'" th:href="@{/cinemas}">
-                        <i class="bi bi-building me-1"></i>Rạp chiếu</a>
-                </li>
-            </ul>
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav gap-lg-4 fw-medium">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activeMenu == 'home'} ? 'text-white border-bottom border-warning border-2 pb-1' : 'text-light opacity-75'" th:href="@{/}">
+                            Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activeMenu == 'movies'} ? 'text-white border-bottom border-warning border-2 pb-1' : 'text-light opacity-75'" th:href="@{/movies}">
+                            Phim
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activeMenu == 'cinemas'} ? 'text-white border-bottom border-warning border-2 pb-1' : 'text-light opacity-75'" th:href="@{/cinemas}">
+                            Rạp chiếu
+                        </a>
+                    </li>
+                </ul>
+            </div>
 
-            <div class="d-flex align-items-center gap-3 py-3 py-lg-0">
-                <a th:href="@{/movies}" class="text-white" aria-label="Tìm phim"><i class="bi bi-search"></i></a>
+            <div class="d-none d-lg-flex align-items-center gap-3">
+                <a th:href="@{/movies}" class="text-white me-2"><i class="bi bi-search fs-5"></i></a>
 
-                <!-- Chưa đăng nhập -->
+                <!-- KHI CHƯA ĐĂNG NHẬP -->
                 <th:block th:if="${session.user == null}">
-                    <a th:href="@{/auth/login}" class="btn btn-outline-gold px-4">Đăng nhập</a>
-                    <a th:href="@{/auth/register}" class="btn btn-gold px-4">Đăng ký</a>
+                    <a th:href="@{/auth/login}" class="btn btn-outline-light text-white rounded-pill px-4" style="border-color: #4A5568;">Đăng nhập</a>
+                    <a th:href="@{/auth/register}" class="btn rounded-pill px-4 fw-bold" style="background-color: #E3B268; color: #0B172A;">Đăng ký</a>
                 </th:block>
 
-                <!-- Đã đăng nhập -->
-                <div class="dropdown" th:if="${session.user != null}">
-                    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
-                       id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <span class="avatar-initial me-2"
-              th:text="${#strings.toUpperCase(#strings.substring(session.user.fullName, 0, 1))}">A</span>
-                        <span class="d-none d-lg-inline fw-semibold" th:text="${session.user.fullName}">Tên</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
-                        <li th:if="${session.user.roleName == 'ADMIN'}">
-                            <a class="dropdown-item" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Quản trị hệ thống</a>
-                        </li>
-                        <li th:if="${session.user.roleName == 'CUSTOMER'}">
-                            <a class="dropdown-item" th:href="@{/customer/profile}"><i class="bi bi-person me-2"></i>Hồ sơ cá nhân</a>
-                        </li>
-                        <li th:if="${session.user.roleName == 'CUSTOMER'}">
-                            <a class="dropdown-item" th:href="@{/customer/booking-history}"><i class="bi bi-ticket-perforated me-2"></i>Lịch sử đặt vé</a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item text-danger fw-bold" th:href="@{/auth/logout}"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a>
-                        </li>
-                    </ul>
-                </div>
+                <!-- KHI ĐÃ ĐĂNG NHẬP -->
+                <th:block th:if="${session.user != null}">
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <!-- Kiểm tra Null-Safe tuyệt đối: Chỉ substring khi fullName khác null, nếu không trả về chữ 'U' mặc định -->
+                            <div class="rounded-circle d-flex justify-content-center align-items-center fw-bold shadow-sm me-2"
+                                 style="width: 42px; height: 42px; background-color: #E3B268; color: #0B172A;"
+                                 th:text="${session.user.fullName != null && !session.user.fullName.isEmpty() ? #strings.substring(session.user.fullName, 0, 1) : 'U'}">
+                                U
+                            </div>
+                            <span class="d-none d-lg-inline fw-semibold text-white" th:text="${session.user.fullName != null ? session.user.fullName : 'Người dùng'}">Tên user</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3" aria-labelledby="userDropdown" style="width: 260px; border-radius: 12px;">
+                            <li th:if="${session.user.roleName == 'ADMIN'}">
+                                <a class="dropdown-item py-2 fw-medium" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2 text-muted"></i>Quản trị hệ thống</a>
+                            </li>
+                            <li th:if="${session.user.roleName == 'CUSTOMER'}">
+                                <a class="dropdown-item py-2 fw-medium" th:href="@{/customer/profile}"><i class="bi bi-person me-2 text-muted"></i>Hồ sơ cá nhân</a>
+                            </li>
+                            <li th:if="${session.user.roleName == 'CUSTOMER'}">
+                                <a class="dropdown-item py-2 fw-medium" th:href="@{/customer/booking-history}"><i class="bi bi-ticket-detailed me-2 text-muted"></i>Lịch sử đặt vé</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger fw-bold py-2 mb-1" th:href="@{/auth/logout}"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                </th:block>
             </div>
         </div>
-    </div>
-</nav>
+    </nav>
+</header>
 </body>
 </html>

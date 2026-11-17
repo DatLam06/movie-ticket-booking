@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <title>CineVerse - Hồ sơ cá nhân</title>
+    <style>
+        body { background-color: #F8FAFC; }
+
+        .profile-header {
+            padding: 3rem 0 2rem 0;
+        }
+
+        /* Cột trái (Sidebar con) */
+        .profile-menu .nav-link {
+            color: #4A5568;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 5px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .profile-menu .nav-link:hover {
+            background-color: #F1F5F9;
+        }
+        .profile-menu .nav-link.active {
+            background-color: #F1F5F9;
+            color: #0B172A;
+            font-weight: 700;
+        }
+
+        .avatar-lg {
+            width: 100px;
+            height: 100px;
+            background-color: #0B172A;
+            color: #E3B268;
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin: 0 auto;
+            font-weight: 800;
+        }
+
+        .avatar-md {
+            width: 65px;
+            height: 65px;
+            background-color: #0B172A;
+            color: #E3B268;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 800;
+        }
+
+        /* Cột phải (Form) */
+        .card-custom {
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            background: #fff;
+        }
+        .form-control {
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+        .form-control:focus {
+            border-color: #E3B268;
+            box-shadow: 0 0 0 3px rgba(227, 178, 104, 0.2);
+        }
+        .form-control:disabled, .form-control[readonly] {
+            background-color: #F1F5F9;
+            color: #64748B;
+        }
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #0B172A;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content" class="container pb-5">
+
+    <!-- Tiêu đề trang -->
+    <div class="profile-header">
+        <p class="text-warning fw-bold mb-1 text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">TÀI KHOẢN</p>
+        <h1 class="fw-bold mb-2 display-6">Hồ sơ cá nhân</h1>
+        <p class="text-muted">Cập nhật thông tin và cài đặt tài khoản của bạn.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Cột trái: Avatar và Menu -->
+        <div class="col-lg-3 col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <!-- Avatar động lấy từ session.user.fullName thay vì userProfile để đảm bảo luôn update ngay khi đổi tên -->
+                <div class="avatar-lg mb-4 shadow-sm"
+                     th:text="${#strings.toUpperCase(#strings.substring(session.user.fullName, 0, 1) + #strings.substring(session.user.fullName, session.user.fullName.indexOf(' ') + 1, session.user.fullName.indexOf(' ') + 2))}">
+                    LM
+                </div>
+                <!-- Tên động (sử dụng session) -->
+                <h5 class="fw-bold mb-4 text-dark" th:text="${session.user.fullName}">Tên người dùng</h5>
+
+                <div class="nav flex-column nav-pills profile-menu text-start" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <button class="nav-link active text-start w-100" id="v-pills-info-tab" data-bs-toggle="pill" data-bs-target="#v-pills-info" type="button" role="tab" aria-selected="true">
+                        <i class="bi bi-person me-2"></i> Thông tin cá nhân
+                    </button>
+                    <!-- Tab Đổi mật khẩu -->
+                    <button class="nav-link text-start w-100" id="v-pills-password-tab" data-bs-toggle="pill" data-bs-target="#v-pills-password" type="button" role="tab" aria-selected="false">
+                        <i class="bi bi-gear me-2"></i> Đổi mật khẩu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Form nhập liệu -->
+        <div class="col-lg-9 col-md-8">
+            <div class="tab-content" id="v-pills-tabContent">
+
+                <!-- Tab Thông tin cá nhân -->
+                <div class="tab-pane fade show active" id="v-pills-info" role="tabpanel" aria-labelledby="v-pills-info-tab">
+                    <div class="card-custom p-4 p-lg-5 h-100">
+
+                        <!-- Header của Form & Nút lưu -->
+                        <div class="d-flex justify-content-between align-items-center mb-4 pb-4 border-bottom">
+                            <div>
+                                <h4 class="fw-bold mb-1">Thông tin cá nhân</h4>
+                                <p class="text-muted small mb-0">Thông tin cơ bản được sử dụng cho vé của bạn.</p>
+                            </div>
+                            <button type="submit" form="profileForm" class="btn px-4 py-2 fw-bold text-dark rounded-3" style="background-color: #E3B268;">
+                                Lưu thay đổi
+                            </button>
+                        </div>
+
+                        <!-- Avatar nhỏ trong form -->
+                        <div class="avatar-md mb-4 shadow-sm"
+                             th:text="${#strings.toUpperCase(#strings.substring(session.user.fullName, 0, 1) + #strings.substring(session.user.fullName, session.user.fullName.indexOf(' ') + 1, session.user.fullName.indexOf(' ') + 2))}">
+                            LM
+                        </div>
+
+                        <!-- Form nhập liệu -->
+                        <form id="profileForm" th:action="@{/customer/profile}" method="post">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Họ và tên</label>
+                                    <input type="text" name="fullName" class="form-control" th:value="${userProfile.fullName}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Số điện thoại</label>
+                                    <input type="text" name="phone" class="form-control" th:value="${userProfile.phone}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" th:value="${userProfile.email}" readonly>
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+
+                <!-- Tab Đổi mật khẩu (Form cơ bản) -->
+                <div class="tab-pane fade" id="v-pills-password" role="tabpanel" aria-labelledby="v-pills-password-tab">
+                    <div class="card-custom p-4 p-lg-5 h-100">
+
+                        <div class="mb-4 pb-4 border-bottom">
+                            <h4 class="fw-bold mb-1">Đổi mật khẩu</h4>
+                            <p class="text-muted small mb-0">Cập nhật mật khẩu đăng nhập của tài khoản.</p>
+                        </div>
+
+                        <!-- Căn form theo thiết kế: rộng khoảng 60% và nút bên trái -->
+                        <form id="passwordForm" th:action="@{/customer/profile/password}" method="post" style="max-width: 600px;">
+                            <div class="mb-4">
+                                <label class="form-label text-muted">Mật khẩu hiện tại</label>
+                                <input type="password" name="currentPassword" class="form-control py-3" placeholder="••••••••" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted">Mật khẩu mới</label>
+                                <input type="password" name="newPassword" class="form-control py-3" placeholder="••••••••" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted">Nhập lại mật khẩu mới</label>
+                                <input type="password" name="confirmPassword" class="form-control py-3" placeholder="••••••••" required>
+                            </div>
+
+                            <!-- Nút Lưu thay đổi nằm bên trái -->
+                            <button type="submit" class="btn px-4 py-2 fw-bold text-dark rounded-3" style="background-color: #E3B268;">
+                                Lưu thay đổi
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

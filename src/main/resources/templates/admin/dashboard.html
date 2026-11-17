@@ -3,15 +3,232 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/admin_layout}">
 <head>
-    <meta charset="UTF-8">
-    <title>Thống kê - Admin</title>
+    <title>Tổng quan Hệ thống</title>
+    <!-- Thêm thư viện Chart.js -->
+    <!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+    <script th:src="@{/js/chart.js}"></script>
+    <style layout:fragment="css">
+        .stat-card {
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            background: #fff;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            height: 100%;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 16px;
+        }
+        .bg-gold-light { background-color: #fdf6ec; color: #d6ad76; }
+        .bg-blue-light { background-color: #e6f7ff; color: #1890ff; }
+        .bg-green-light { background-color: #f6ffed; color: #52c41a; }
+        .bg-purple-light { background-color: #f9f0ff; color: #722ed1; }
+
+        .stat-title { font-size: 0.75rem; font-weight: 600; color: #64748b; letter-spacing: 1px; text-transform: uppercase; }
+        .stat-value { font-size: 1.8rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+        .stat-percent { font-size: 0.8rem; color: #10b981; font-weight: 500; }
+
+        .chart-container {
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            background: #fff;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+    </style>
 </head>
 <body>
 <div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="text-gold fw-bold small letter-spacing-1 mb-1">TỔNG QUAN HỆ THỐNG</div>
+            <h2 class="fw-bold m-0" style="color: #0f172a;">Chào buổi sáng, <span th:text="${session.user.fullName}">Admin</span></h2>
+            <p class="text-muted small mt-1">Đây là tình hình hoạt động của CineVerse hôm nay.</p>
+        </div>
+        <div>
+            <select class="form-select border-0 shadow-sm rounded-3 fw-medium">
+                <option>30 ngày qua</option>
+                <option>7 ngày qua</option>
+                <option>Hôm nay</option>
+            </select>
+        </div>
+    </div>
 
-    <h2>Bảng Điều Khiển Admin</h2>
-    <p>Chào mừng Admin đã đăng nhập thành công!</p>
+    <!-- Hàng số liệu -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-gold-light"><i class="bi bi-graph-up"></i></div>
+                <div>
+                    <div class="stat-title">TỔNG DOANH THU</div>
+                    <div class="stat-value">2,48 tỷ ₫</div>
+                    <div class="stat-percent">+12.5% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-blue-light"><i class="bi bi-ticket-detailed"></i></div>
+                <div>
+                    <div class="stat-title">VÉ ĐÃ BÁN</div>
+                    <div class="stat-value">18.420</div>
+                    <div class="stat-percent">+8.2% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-green-light"><i class="bi bi-calendar-event"></i></div>
+                <div>
+                    <div class="stat-title">SUẤT CHIẾU</div>
+                    <div class="stat-value">1.284</div>
+                    <div class="stat-percent">+4.1% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-purple-light"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="stat-title">KHÁCH HÀNG</div>
+                    <div class="stat-value">8.642</div>
+                    <div class="stat-percent">+16.8% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Hàng Biểu đồ -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="chart-container h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-1">Doanh thu</h5>
+                        <div class="small text-muted">Doanh thu theo ngày trong tháng</div>
+                    </div>
+                    <div class="text-end">
+                        <h4 class="fw-bold m-0">684,2 triệu ₫</h4>
+                        <span class="stat-percent">+18.4%</span>
+                    </div>
+                </div>
+                <canvas id="revenueChart" height="100"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container h-100">
+                <h5 class="fw-bold mb-1">Tỷ lệ đặt vé</h5>
+                <div class="small text-muted mb-4">Theo trạng thái</div>
+                <div class="position-relative d-flex justify-content-center">
+                    <canvas id="statusChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng đặt vé gần đây -->
+    <div class="chart-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold m-0">Đặt vé gần đây</h5>
+            <a href="/admin/booking/list" class="text-decoration-none fw-bold text-dark">Xem tất cả &rarr;</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border-bottom">
+                <thead class="text-muted small fw-bold">
+                <tr>
+                    <th class="border-0 pb-3">MÃ ĐẶT VÉ</th>
+                    <th class="border-0 pb-3">KHÁCH HÀNG</th>
+                    <th class="border-0 pb-3">PHIM</th>
+                    <th class="border-0 pb-3">SUẤT CHIẾU</th>
+                    <th class="border-0 pb-3">SỐ TIỀN</th>
+                    <th class="border-0 pb-3">TRẠNG THÁI</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Dữ liệu mẫu (Sẽ được thay thế bằng dữ liệu thật ở Tuần 4) -->
+                <tr>
+                    <td class="fw-medium text-dark">#CN240718A8K2</td>
+                    <td>Mai Linh</td>
+                    <td class="fw-medium">Hành Tinh Cát: Phần Hai</td>
+                    <td class="text-muted">20:00 • 18/07</td>
+                    <td class="fw-bold">300.000 ₫</td>
+                    <td><span class="badge bg-success-subtle text-success px-3 py-2 rounded-1">Đã thanh toán</span></td>
+                </tr>
+                <tr>
+                    <td class="fw-medium text-dark">#CN240718D2J5</td>
+                    <td>Hoàng Nam</td>
+                    <td class="fw-medium">Những Mảnh Ghép Cảm Xúc 2</td>
+                    <td class="text-muted">19:30 • 18/07</td>
+                    <td class="fw-bold">210.000 ₫</td>
+                    <td><span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-1">Chờ thanh toán</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+<th:block layout:fragment="js">
+    <script>
+        // Biểu đồ Doanh thu (Line Chart)
+        const ctxRev = document.getElementById('revenueChart').getContext('2d');
+
+        // Tạo gradient mờ cho vùng dưới đường Line
+        let gradientFill = ctxRev.createLinearGradient(0, 0, 0, 300);
+        gradientFill.addColorStop(0, "rgba(214, 173, 118, 0.4)");
+        gradientFill.addColorStop(1, "rgba(214, 173, 118, 0.0)");
+
+        new Chart(ctxRev, {
+            type: 'line',
+            data: {
+                labels: ['01', '05', '10', '15', '20', '25', '30'],
+                datasets: [{
+                    label: 'Doanh thu',
+                    data: [4, 15, 22, 18, 28, 22, 35],
+                    borderColor: '#d6ad76',
+                    backgroundColor: gradientFill,
+                    borderWidth: 3,
+                    tension: 0.4, // Làm cong đường line
+                    fill: true,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Biểu đồ Trạng thái Đơn (Doughnut Chart)
+        const ctxStat = document.getElementById('statusChart').getContext('2d');
+        new Chart(ctxStat, {
+            type: 'doughnut',
+            data: {
+                labels: ['Đã thanh toán', 'Chờ thanh toán', 'Đã hủy', 'Hết hạn'],
+                datasets: [{
+                    data: [62, 18, 12, 8],
+                    backgroundColor: ['#0f172a', '#d6ad76', '#ef4444', '#94a3b8'],
+                    borderWidth: 0,
+                    cutout: '75%'
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 10, usePointStyle: true, padding: 20 } }
+                }
+            }
+        });
+    </script>
+</th:block>
 </body>
 </html>
