@@ -1,63 +1,142 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/admin_layout}">
-<head><title>Quản lý Đơn đặt vé</title></head>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <title>Quản lý đặt vé</title>
+    <style layout:fragment="css">
+        .badge-pending { background-color: #FDE68A; color: #78350F; }
+        .badge-confirmed { background-color: #D1FAE5; color: #065F46; }
+        .badge-cancelled { background-color: #FEE2E2; color: #B91C1C; }
+        .badge-expired { background-color: #E2E8F0; color: #475569; }
+        .sort-link { color: #64748B; text-decoration: none; font-size: 0.72rem; letter-spacing: 0.5px; }
+        .sort-link:hover { color: #0F172A; }
+    </style>
+</head>
 <body>
 <div layout:fragment="content">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <div class="text-gold fw-bold small letter-spacing-1 mb-1">GIAO DỊCH</div>
-            <h2 class="fw-bold m-0" style="color: #0f172a;">Quản lý đặt vé</h2>
+    <div class="mb-4">
+        <div class="text-gold fw-bold small mb-1" style="letter-spacing: 1.5px;">GIAO DỊCH</div>
+        <h2 class="fw-bold m-0" style="color: #0F172A;">Quản lý đặt vé</h2>
+        <p class="text-muted small mt-1 mb-0">Tra cứu và theo dõi toàn bộ đơn đặt vé.</p>
+    </div>
+
+    <div class="bg-white rounded-4 shadow-sm border border-light overflow-hidden">
+        <!-- Thanh tìm kiếm & lọc trong cùng khung card -->
+        <div class="p-3 p-lg-4 border-bottom">
+            <form th:action="@{/admin/booking/list}" method="get" class="d-flex flex-wrap align-items-center gap-3">
+                <div class="input-group" style="max-width: 340px;">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0 ps-0"
+                           placeholder="Tìm theo mã đơn hoặc tên khách..." th:value="${keyword}">
+                </div>
+
+                <select name="status" class="form-select" style="max-width: 200px;" onchange="this.form.submit()">
+                    <option value="" th:selected="${statusFilter == ''}">Tất cả trạng thái</option>
+                    <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">Chờ thanh toán</option>
+                    <option value="CONFIRMED" th:selected="${statusFilter == 'CONFIRMED'}">Đã thanh toán</option>
+                    <option value="CANCELLED" th:selected="${statusFilter == 'CANCELLED'}">Đã hủy</option>
+                    <option value="EXPIRED" th:selected="${statusFilter == 'EXPIRED'}">Hết hạn</option>
+                </select>
+
+                <button type="submit" class="btn btn-outline-secondary px-3">Lọc</button>
+
+                <div class="ms-auto small text-muted fw-medium">
+                    <span th:text="${totalElements}">0</span> kết quả
+                </div>
+            </form>
         </div>
-    </div>
 
-    <!-- Bộ lọc[cite: 59] -->
-    <div class="bg-white p-3 rounded-3 shadow-sm border border-light mb-4">
-        <form th:action="@{/admin/booking/list}" method="get" class="d-flex gap-3 align-items-center">
-            <div class="input-group" style="max-width: 350px;">
-                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                <input type="text" name="q" class="form-control border-start-0" placeholder="Mã đơn hoặc tên khách..." th:value="${keyword}">
+        <!-- Bảng dữ liệu -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted">
+                <tr>
+                    <th class="py-3 ps-4 border-0">
+                        <a class="sort-link fw-bold"
+                           th:href="@{/admin/booking/list(q=${keyword}, status=${statusFilter}, sortBy='code', sortDir=${sortBy == 'code' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                            MÃ ĐƠN <i class="bi bi-arrow-down-up ms-1"></i>
+                        </a>
+                    </th>
+                    <th class="py-3 border-0">
+                        <a class="sort-link fw-bold"
+                           th:href="@{/admin/booking/list(q=${keyword}, status=${statusFilter}, sortBy='customer', sortDir=${sortBy == 'customer' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                            KHÁCH HÀNG <i class="bi bi-arrow-down-up ms-1"></i>
+                        </a>
+                    </th>
+                    <th class="py-3 border-0">
+                        <a class="sort-link fw-bold"
+                           th:href="@{/admin/booking/list(q=${keyword}, status=${statusFilter}, sortBy='movie', sortDir=${sortBy == 'movie' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                            PHIM <i class="bi bi-arrow-down-up ms-1"></i>
+                        </a>
+                    </th>
+                    <th class="py-3 border-0">
+                        <a class="sort-link fw-bold"
+                           th:href="@{/admin/booking/list(q=${keyword}, status=${statusFilter}, sortBy='amount', sortDir=${sortBy == 'amount' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                            SỐ TIỀN <i class="bi bi-arrow-down-up ms-1"></i>
+                        </a>
+                    </th>
+                    <th class="py-3 border-0">
+                        <a class="sort-link fw-bold"
+                           th:href="@{/admin/booking/list(q=${keyword}, status=${statusFilter}, sortBy='status', sortDir=${sortBy == 'status' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                            TRẠNG THÁI <i class="bi bi-arrow-down-up ms-1"></i>
+                        </a>
+                    </th>
+                    <th class="py-3 pe-4 border-0 text-end">
+                        <span class="sort-link fw-bold">THAO TÁC</span>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td class="ps-4 py-3 fw-medium text-dark" th:text="${b.bookingCode}">CN240718A8K2</td>
+                    <td class="text-dark" th:text="${b.customerName}">Mai Linh</td>
+                    <td class="text-dark" th:text="${b.movieTitle}">Hành Tinh Cát: Phần Hai</td>
+                    <td class="fw-medium text-dark"
+                        th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">300.000 ₫</td>
+                    <td>
+                        <span th:if="${b.status == 'PENDING'}" class="badge badge-pending px-3 py-2 rounded-2 fw-semibold">Chờ thanh toán</span>
+                        <span th:if="${b.status == 'CONFIRMED'}" class="badge badge-confirmed px-3 py-2 rounded-2 fw-semibold">Đã thanh toán</span>
+                        <span th:if="${b.status == 'CANCELLED'}" class="badge badge-cancelled px-3 py-2 rounded-2 fw-semibold">Đã hủy</span>
+                        <span th:if="${b.status == 'EXPIRED'}" class="badge badge-expired px-3 py-2 rounded-2 fw-semibold">Hết hạn</span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <a th:href="@{/admin/booking/{id}(id=${b.id})}"
+                           class="btn btn-sm btn-outline-secondary px-3 rounded-2 fw-semibold text-dark">Chi tiết</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="6" class="text-center py-5 text-muted">Không tìm thấy đơn đặt vé nào phù hợp.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Phân trang -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 px-4 border-top">
+            <div class="small text-muted">
+                Hiển thị <span th:text="${fromIndex}">0</span>–<span th:text="${toIndex}">0</span>
+                trong <span th:text="${totalElements}">0</span>
             </div>
-            <select name="status" class="form-select" style="max-width: 180px;">
-                <option value="">Tất cả trạng thái</option>
-                <option value="CONFIRMED" th:selected="${statusFilter == 'CONFIRMED'}">Đã thanh toán</option>
-                <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">Chờ thanh toán</option>
-                <option value="CANCELLED" th:selected="${statusFilter == 'CANCELLED'}">Đã hủy</option>
-            </select>
-            <button type="submit" class="btn btn-outline-secondary px-4">Lọc</button>
-        </form>
-    </div>
-
-    <!-- Bảng danh sách đơn[cite: 59] -->
-    <div class="bg-white rounded-3 shadow-sm border border-light overflow-hidden">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="bg-light text-muted small fw-bold">
-            <tr>
-                <th class="py-3 ps-4 border-0">MÃ ĐƠN</th>
-                <th class="py-3 border-0">KHÁCH HÀNG</th>
-                <th class="py-3 border-0">THỜI GIAN ĐẶT</th>
-                <th class="py-3 border-0">TỔNG TIỀN</th>
-                <th class="py-3 border-0 text-center">TRẠNG THÁI</th>
-                <th class="py-3 pe-4 border-0 text-end">THAO TÁC</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="b : ${bookings}">
-                <td class="ps-4 fw-bold text-dark" th:text="${b.bookingCode}">#CODE</td>
-                <td th:text="${b.user.fullName}">Tên Khách</td>
-                <td class="text-muted small" th:text="${#temporals.format(b.bookingTime, 'dd/MM/yyyy HH:mm')}">Thời gian</td>
-                <td class="fw-bold text-gold" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
-                <td class="text-center">
-                    <span th:if="${b.status == 'CONFIRMED'}" class="badge bg-success-subtle text-success px-2 py-1">Đã thanh toán</span>
-                    <span th:if="${b.status == 'PENDING'}" class="badge bg-warning-subtle text-warning px-2 py-1">Chờ thanh toán</span>
-                    <span th:if="${b.status == 'CANCELLED'}" class="badge bg-danger-subtle text-danger px-2 py-1">Đã hủy</span>
-                    <span th:if="${b.status == 'EXPIRED'}" class="badge bg-secondary-subtle text-secondary px-2 py-1">Hết hạn</span>
-                </td>
-                <td class="pe-4 text-end">
-                    <a th:href="@{/admin/booking/{id}(id=${b.id})}" class="btn btn-sm btn-outline-dark">Chi tiết</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+            <nav th:if="${totalPages > 1}">
+                <ul class="pagination pagination-sm mb-0 gap-1">
+                    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                        <a class="page-link rounded-2 text-dark"
+                           th:href="@{/admin/booking/list(page=${currentPage - 1}, q=${keyword}, status=${statusFilter}, sortBy=${sortBy}, sortDir=${sortDir})}">&lsaquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                        <a class="page-link rounded-2"
+                           th:href="@{/admin/booking/list(page=${i}, q=${keyword}, status=${statusFilter}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                           th:text="${i + 1}"
+                           th:style="${currentPage == i ? 'background-color:#0F172A;border-color:#0F172A;color:#fff;' : 'color:#0F172A;'}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage >= totalPages - 1 ? 'disabled' : ''}">
+                        <a class="page-link rounded-2 text-dark"
+                           th:href="@{/admin/booking/list(page=${currentPage + 1}, q=${keyword}, status=${statusFilter}, sortBy=${sortBy}, sortDir=${sortDir})}">&rsaquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </div>
 </div>
 </body>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <title>Thống kê doanh thu</title>
+    <script th:src="@{/js/chart.js}"></script>
+    <style layout:fragment="css">
+        .kpi-card {
+            background: #fff;
+            border: 1px solid #EDF2F7;
+            border-radius: 14px;
+            padding: 22px;
+            height: 100%;
+        }
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .kpi-gold { background: #FDF6EC; color: #C9A063; }
+        .kpi-blue { background: #EBF5FF; color: #2563EB; }
+        .kpi-green { background: #ECFDF5; color: #059669; }
+        .kpi-purple { background: #F5F3FF; color: #7C3AED; }
+        .kpi-label { font-size: 0.72rem; font-weight: 700; color: #64748B; letter-spacing: 0.8px; text-transform: uppercase; }
+        .kpi-value { font-size: 1.55rem; font-weight: 800; color: #0F172A; line-height: 1.2; }
+        .cinema-progress {
+            height: 8px;
+            background-color: #EDF2F7;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .cinema-progress-bar {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0B172A 0%, #C9A063 100%);
+        }
+        .tab-mode {
+            color: #64748B;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding-bottom: 6px;
+        }
+        .tab-mode.active {
+            color: #0F172A;
+            border-bottom: 2px solid #C9A063;
+        }
+        .badge-share {
+            background-color: #D1FAE5;
+            color: #065F46;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-4">
+        <div class="text-gold fw-bold small mb-1" style="letter-spacing: 1.5px;">BÁO CÁO &amp; THỐNG KÊ</div>
+        <h2 class="fw-bold m-0" style="color: #0F172A;">Thống kê doanh thu</h2>
+        <p class="text-muted small mt-1 mb-0">Phân tích hiệu quả kinh doanh trên toàn hệ thống.</p>
+    </div>
+
+    <!-- Bộ lọc thời gian, rạp, phim -->
+    <div class="bg-white rounded-4 shadow-sm border border-light p-3 p-lg-4 mb-4">
+        <form th:action="@{/admin/revenue}" method="get" class="row g-3 align-items-end">
+            <input type="hidden" name="groupBy" th:value="${groupBy}">
+            <div class="col-lg-3 col-md-4">
+                <label class="form-label small fw-bold text-dark mb-1">Thời gian</label>
+                <select name="period" class="form-select">
+                    <option value="month" th:selected="${period == 'month'}">Tháng này</option>
+                    <option value="7days" th:selected="${period == '7days'}">7 ngày qua</option>
+                    <option value="30days" th:selected="${period == '30days'}">30 ngày qua</option>
+                    <option value="all" th:selected="${period == 'all'}">Tất cả thời gian</option>
+                </select>
+            </div>
+            <div class="col-lg-4 col-md-4">
+                <label class="form-label small fw-bold text-dark mb-1">Rạp chiếu</label>
+                <select name="cinemaId" class="form-select">
+                    <option value="">Tất cả rạp</option>
+                    <option th:each="c : ${cinemas}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == cinemaId}"></option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <label class="form-label small fw-bold text-dark mb-1">Phim</label>
+                <select name="movieId" class="form-select">
+                    <option value="">Tất cả phim</option>
+                    <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.name}" th:selected="${m.id == movieId}"></option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-12">
+                <button type="submit" class="btn w-100 fw-bold text-dark py-2 rounded-3" style="background-color: #C9A063;">Áp dụng</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 4 thẻ số liệu KPI -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="kpi-card d-flex align-items-center gap-3 shadow-sm">
+                <div class="kpi-icon kpi-gold"><i class="bi bi-bar-chart-line"></i></div>
+                <div>
+                    <div class="kpi-label mb-1">TỔNG DOANH THU</div>
+                    <div class="kpi-value" th:text="${#numbers.formatDecimal(report.totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="small text-muted mt-1">Chỉ tính giao dịch thành công</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="kpi-card d-flex align-items-center gap-3 shadow-sm">
+                <div class="kpi-icon kpi-blue"><i class="bi bi-ticket-perforated"></i></div>
+                <div>
+                    <div class="kpi-label mb-1">TỔNG ĐẶT VÉ</div>
+                    <div class="kpi-value" th:text="${#numbers.formatInteger(report.totalBookings, 1, 'POINT')}">0</div>
+                    <div class="small text-muted mt-1">Đơn đã thanh toán</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="kpi-card d-flex align-items-center gap-3 shadow-sm">
+                <div class="kpi-icon kpi-green"><i class="bi bi-grid-3x3-gap"></i></div>
+                <div>
+                    <div class="kpi-label mb-1">SỐ GHẾ ĐÃ BÁN</div>
+                    <div class="kpi-value" th:text="${#numbers.formatInteger(report.totalTickets, 1, 'POINT')}">0</div>
+                    <div class="small text-success fw-semibold mt-1">
+                        Tỷ lệ lấp đầy: <span th:text="${#numbers.formatDecimal(report.overallOccupancy, 1, 'POINT', 1, 'COMMA')} + '%'">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="kpi-card d-flex align-items-center gap-3 shadow-sm">
+                <div class="kpi-icon kpi-purple"><i class="bi bi-credit-card"></i></div>
+                <div>
+                    <div class="kpi-label mb-1">GIÁ TRỊ TRUNG BÌNH</div>
+                    <div class="kpi-value" th:text="${#numbers.formatDecimal(report.avgOrderValue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="small text-muted mt-1">Doanh thu / đơn thành công</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ cột theo ngày/tháng & Doanh thu theo rạp -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="bg-white rounded-4 shadow-sm border border-light p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-1" style="color: #0F172A;"
+                            th:text="${groupBy == 'month' ? 'Doanh thu theo tháng' : 'Doanh thu theo ngày'}">Doanh thu theo ngày</h5>
+                        <div class="small text-muted" th:text="${report.dateRangeLabel}">01/11/2026 — 30/11/2026</div>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <a class="tab-mode" th:classappend="${groupBy != 'month' ? 'active' : ''}"
+                           th:href="@{/admin/revenue(period=${period}, cinemaId=${cinemaId}, movieId=${movieId}, groupBy='day')}">Ngày</a>
+                        <a class="tab-mode" th:classappend="${groupBy == 'month' ? 'active' : ''}"
+                           th:href="@{/admin/revenue(period=${period}, cinemaId=${cinemaId}, movieId=${movieId}, groupBy='month')}">Tháng</a>
+                    </div>
+                </div>
+                <div style="height: 290px;">
+                    <canvas id="revenueBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bg-white rounded-4 shadow-sm border border-light p-4 h-100">
+                <h5 class="fw-bold mb-1" style="color: #0F172A;">Doanh thu theo rạp</h5>
+                <div class="small text-muted mb-4">Top cụm rạp theo doanh thu</div>
+
+                <div th:if="${#lists.isEmpty(report.cinemaRevenues)}" class="text-center text-muted py-5 small">
+                    Chưa có dữ liệu doanh thu trong khoảng thời gian này.
+                </div>
+
+                <div class="d-flex flex-column gap-4" th:if="${!#lists.isEmpty(report.cinemaRevenues)}">
+                    <div th:each="c : ${report.cinemaRevenues}">
+                        <div class="d-flex justify-content-between align-items-center mb-2 small">
+                            <span class="text-dark fw-medium" th:text="${c.cinemaName}">CineVerse Landmark 81</span>
+                            <span class="fw-bold text-dark"
+                                  th:text="${#numbers.formatDecimal(c.revenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                        </div>
+                        <div class="cinema-progress">
+                            <div class="cinema-progress-bar" th:style="'width: ' + ${c.percentWidth} + '%;'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng Hiệu suất theo phim -->
+    <div class="bg-white rounded-4 shadow-sm border border-light overflow-hidden">
+        <div class="p-4 pb-3">
+            <h5 class="fw-bold mb-1" style="color: #0F172A;">Hiệu suất theo phim</h5>
+            <div class="small text-muted">Doanh thu và số vé bán ra</div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small">
+                <tr>
+                    <th class="py-3 ps-4 border-0">PHIM</th>
+                    <th class="py-3 border-0">SỐ SUẤT</th>
+                    <th class="py-3 border-0">VÉ ĐÃ BÁN</th>
+                    <th class="py-3 border-0">TỶ LỆ LẤP ĐẦY</th>
+                    <th class="py-3 border-0">DOANH THU</th>
+                    <th class="py-3 pe-4 border-0">TỶ TRỌNG</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${report.moviePerformances}">
+                    <td class="ps-4 py-3 fw-medium text-dark" th:text="${m.movieTitle}">Hành Tinh Cát: Phần Hai</td>
+                    <td class="text-dark" th:text="${m.showtimeCount}">12</td>
+                    <td class="text-dark" th:text="${#numbers.formatInteger(m.ticketsSold, 1, 'POINT')} + ' vé'">120 vé</td>
+                    <td class="text-dark" th:text="${#numbers.formatDecimal(m.occupancyRate, 1, 'POINT', 1, 'COMMA')} + '%'">82%</td>
+                    <td class="fw-semibold text-dark"
+                        th:text="${#numbers.formatDecimal(m.revenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    <td class="pe-4">
+                        <span class="badge badge-share px-3 py-2 rounded-2"
+                              th:text="${#numbers.formatDecimal(m.revenueShare, 1, 'POINT', 1, 'COMMA')} + '%'">24,5%</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(report.moviePerformances)}">
+                    <td colspan="6" class="text-center py-5 text-muted">Chưa có dữ liệu hiệu suất phim trong khoảng thời gian đã chọn.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="js">
+    <script th:inline="javascript">
+        const labels = /*[[${report.chartLabels}]]*/ [];
+        const data = /*[[${report.chartData}]]*/ [];
+
+        const ctx = document.getElementById('revenueBarChart').getContext('2d');
+        const barGradient = ctx.createLinearGradient(0, 0, 0, 280);
+        barGradient.addColorStop(0, '#C59A5B');
+        barGradient.addColorStop(1, '#E2C69B');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu (₫)',
+                    data: data,
+                    backgroundColor: barGradient,
+                    borderRadius: { topLeft: 6, topRight: 6 },
+                    borderSkipped: false,
+                    maxBarThickness: 36
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (item) => new Intl.NumberFormat('vi-VN').format(item.raw) + ' ₫'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#F1F5F9' },
+                        ticks: {
+                            callback: (val) => val >= 1000000 ? (val / 1000000) + 'tr' : new Intl.NumberFormat('vi-VN').format(val)
+                        }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

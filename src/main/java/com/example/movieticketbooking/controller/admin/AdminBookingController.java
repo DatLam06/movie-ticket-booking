@@ -1,13 +1,9 @@
 package com.example.movieticketbooking.controller.admin;
 
-import com.example.movieticketbooking.entity.Booking;
-import com.example.movieticketbooking.repository.BookingRepository;
-import com.example.movieticketbooking.service.BookingService; // Của TV4[cite: 59]
+import com.example.movieticketbooking.service.AdminBookingService;
+import com.example.movieticketbooking.service.BookingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -18,29 +14,43 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminBookingController {
 
     @Autowired
+    private AdminBookingService adminBookingService;
+
+    // Gọi sang BookingService.cancel(id) của TV4 mà không cần sửa code của TV4
+    @Autowired
     private BookingService bookingService;
 
-    @Autowired
-    private BookingRepository bookingRepository;
-
     @ModelAttribute("activeMenu")
-    public String activeMenu() { return "bookings"; }
+    public String activeMenu() {
+        return "bookings";
+    }
 
     @GetMapping("/list")
     public String listBookings(
             @RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "") String status,
             @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "time") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
             Model model) {
 
-        Pageable pageable = PageRequest.of(page, 10, Sort.by(Sort.Direction.DESC, "bookingTime"));
-        Page<Booking> bookingPage = bookingRepository.searchAdminBookings(q, status, pageable);
+        Page<AdminBookingService.BookingRow> bookingPage =
+                adminBookingService.searchBookings(q, status, page, sortBy, sortDir);
+
+        long totalElements = bookingPage.getTotalElements();
+        long fromIndex = totalElements == 0 ? 0 : (long) page * bookingPage.getSize() + 1;
+        long toIndex = Math.min((long) (page + 1) * bookingPage.getSize(), totalElements);
 
         model.addAttribute("bookings", bookingPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", bookingPage.getTotalPages());
+        model.addAttribute("totalElements", totalElements);
+        model.addAttribute("fromIndex", fromIndex);
+        model.addAttribute("toIndex", toIndex);
         model.addAttribute("keyword", q);
         model.addAttribute("statusFilter", status);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
 
         return "admin/booking/list";
     }
@@ -48,11 +58,12 @@ public class AdminBookingController {
     @GetMapping("/{id}")
     public String bookingDetail(@PathVariable Integer id, Model model, RedirectAttributes redirectAttributes) {
         try {
-            Booking booking = bookingRepository.findById(id).orElseThrow();
-            model.addAttribute("booking", booking);
+            model.addAttribute("booking", adminBookingService.getBookingHeader(id));
+            model.addAttribute("tickets", adminBookingService.getBookingTickets(id));
+            model.addAttribute("payments", adminBookingService.getBookingPayments(id));
             return "admin/booking/detail";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy đơn đặt vé!");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/admin/booking/list";
         }
     }
@@ -60,10 +71,10 @@ public class AdminBookingController {
     @PostMapping("/{id}/cancel")
     public String cancelBooking(@PathVariable Integer id, RedirectAttributes redirectAttributes) {
         try {
-            bookingService.cancel(id); // Gọi hàm của TV4
-            redirectAttributes.addFlashAttribute("successMessage", "Đã hủy đơn đặt vé thành công!");
+            adminBookingService.cancelByAdmin(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã hủy đơn đặt vé và hoàn tiền thành công!");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Lỗi hủy đơn: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy đơn: " + e.getMessage());
         }
         return "redirect:/admin/booking/" + id;
     }
