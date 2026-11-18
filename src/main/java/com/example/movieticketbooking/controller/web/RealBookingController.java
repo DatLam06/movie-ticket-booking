@@ -73,14 +73,14 @@ public class RealBookingController {
     @PostMapping("/customer/booking/{id}/cancel-pending")
     public String cancelPending(@PathVariable Integer id, Authentication auth, RedirectAttributes flash) {
         try { service.cancelPending(id, currentUser(auth).getId()); flash.addFlashAttribute("message", "Đã hủy giữ ghế"); }
-        catch (IllegalArgumentException ex) { flash.addFlashAttribute("error", ex.getMessage()); }
+        catch (IllegalArgumentException ex) { flash.addFlashAttribute("errorMessage", ex.getMessage()); }
         return "redirect:/customer/booking/" + id;
     }
 
     @PostMapping("/customer/booking/{id}/cancel")
     public String cancel(@PathVariable Integer id, Authentication auth, RedirectAttributes flash) {
-        try { service.cancel(id, currentUser(auth).getId()); flash.addFlashAttribute("message", "Đã hủy vé"); }
-        catch (IllegalArgumentException | UnsupportedOperationException ex) { flash.addFlashAttribute("error", ex.getMessage()); }
+        try { service.cancel(id, currentUser(auth).getId()); flash.addFlashAttribute("successMessage", "Đã hủy vé và hoàn tiền"); }
+        catch (IllegalArgumentException | UnsupportedOperationException ex) { flash.addFlashAttribute("errorMessage", ex.getMessage()); }
         return "redirect:/customer/booking/" + id;
     }
 }
