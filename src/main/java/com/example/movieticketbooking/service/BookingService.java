@@ -19,11 +19,12 @@ public class BookingService {
     private final SeatBookingRepository seats;
     private final BookingRepository bookings;
     private final BookingDetailRepository details;
+    private final PaymentService payments;
 
     public BookingService(ShowtimeLockRepository showtimes, SeatBookingRepository seats,
-                          BookingRepository bookings, BookingDetailRepository details) {
+                          BookingRepository bookings, BookingDetailRepository details, PaymentService payments) {
         this.showtimes = showtimes; this.seats = seats;
-        this.bookings = bookings; this.details = details;
+        this.bookings = bookings; this.details = details; this.payments = payments;
     }
 
     @Transactional(readOnly = true)
@@ -119,8 +120,7 @@ public class BookingService {
         bookings.save(booking);
     }
 
-    /** Confirmed tickets require a verified refund from TV5 before changing status.
-     * No fake refund or silent cancellation is performed. */
+    /** Cancel a confirmed booking and refund its successful payment atomically. */
     @Transactional
     public void cancel(Integer bookingId, Integer userId) {
         Booking current = getOwnedBooking(bookingId, userId);
@@ -129,9 +129,12 @@ public class BookingService {
         Booking booking = getOwnedBooking(bookingId, userId);
         if (!"CONFIRMED".equals(booking.getStatus()))
             throw new IllegalArgumentException("Chỉ có thể hủy vé đã xác nhận");
-        if (!LocalDateTime.now().plusHours(2).isBefore(booking.getShowtime().getStartTime()))
-            throw new IllegalArgumentException("Chỉ được hủy trước giờ chiếu hơn 2 giờ");
-        throw new UnsupportedOperationException("Chưa tích hợp hoàn tiền thật từ TV5; đơn chưa bị hủy");
+        if (LocalDateTime.now().plusHours(2).isAfter(booking.getShowtime().getStartTime()))
+            throw new IllegalArgumentException("Chỉ được hủy trước giờ chiếu ít nhất 2 giờ");
+        // Both operations run in this transaction: if refund fails, cancellation rolls back.
+        payments.refund(bookingId);
+        booking.setStatus("CANCELLED");
+        bookings.save(booking);
     }
 
     @Transactional

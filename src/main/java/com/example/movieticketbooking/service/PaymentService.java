@@ -62,7 +62,7 @@ public class PaymentService {
     @Transactional
     public void refund(Integer bookingId) {
 
-        Payment payment = paymentRepository.findByBookingIdAndStatus(bookingId, PaymentStatus.SUCCESS)
+        Payment payment = paymentRepository.findByBooking_IdAndStatus(bookingId, "SUCCESS")
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giao dịch hợp lệ để hoàn tiền."));
 
 

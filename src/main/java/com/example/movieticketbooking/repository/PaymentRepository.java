@@ -9,15 +9,15 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PaymentRepository extends JpaRepository<Payment, Long> {
+public interface PaymentRepository extends JpaRepository<Payment, Integer> {
 
 
     Optional<Payment> findByTransactionCode(String transactionCode);
 
 
-    Optional<Payment> findByBooking_Id(Long bookingId);
+    Optional<Payment> findByBooking_Id(Integer bookingId);
 
-    Optional<Payment> findByBookingIdAndStatus(Integer bookingId, PaymentStatus status);
+    Optional<Payment> findByBooking_IdAndStatus(Integer bookingId, String status);
 
 
     List<Payment> findByStatus(String status);
