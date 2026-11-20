@@ -3,113 +3,201 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/admin_layout}">
 <head>
-    <title th:text="${isEdit ? 'Cập nhật Phim' : 'Thêm phim'}">Quản lý Phim</title>
+    <title th:text="${isEdit == true ? 'Cập nhật phim' : 'Thêm phim'}">Quản lý phim</title>
+    <th:block layout:fragment="css">
+        <style>
+            .poster-dropzone {
+                width: 200px;
+                height: 290px;
+                border: 2px dashed #CBD5E1;
+                border-radius: 12px;
+                cursor: pointer;
+                overflow: hidden;
+                transition: border-color 0.2s ease, background-color 0.2s ease;
+                background-color: #FAFAFA;
+            }
+            .poster-dropzone:hover {
+                border-color: #C9A063;
+                background-color: #FFFBF4;
+            }
+            .poster-dropzone img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        </style>
+    </th:block>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="mb-4">
-        <a th:href="@{/admin/movie/list}" class="text-decoration-none text-muted fw-bold small"><i class="bi bi-chevron-left me-1"></i> Quay lại danh sách</a>
-        <div class="text-gold fw-bold small letter-spacing-1 mt-3 mb-1">QUẢN TRỊ DỮ LIỆU</div>
-        <h2 class="fw-bold m-0" style="color: #0f172a;" th:text="${isEdit ? 'Cập nhật phim' : 'Thêm phim'}">Thêm phim</h2>
-        <p class="text-muted small mt-1">Nhập thông tin phim và lưu thay đổi.</p>
+        <a th:href="@{/admin/movie/list}" class="text-decoration-none text-muted fw-semibold small d-inline-block mb-3">
+            <i class="bi bi-chevron-left me-1"></i> Quay lại danh sách
+        </a>
+        <div class="text-gold fw-bold small mb-1" style="letter-spacing: 1.5px;">QUẢN TRỊ DỮ LIỆU</div>
+        <h2 class="fw-bold m-0" style="color: #0F172A;"
+            th:text="${isEdit == true ? 'Cập nhật phim' : 'Thêm phim'}">Thêm phim</h2>
+        <p class="text-muted small mt-1 mb-0">Nhập thông tin phim và lưu thay đổi.</p>
     </div>
 
     <div class="bg-white rounded-4 shadow-sm border border-light p-4 p-lg-5 mb-5">
         <form th:action="@{/admin/movie/save}" th:object="${movieDTO}" method="post" enctype="multipart/form-data">
-            <input type="hidden" th:field="*{movieId}" />
+            <input type="hidden" th:field="*{movieId}"/>
 
+            <!-- Hàng 1: Tên phim & Thời lượng -->
             <div class="row g-4 mb-4">
                 <div class="col-md-6">
                     <label class="form-label fw-bold small text-dark">Tên phim <span class="text-danger">*</span></label>
-                    <input type="text" th:field="*{title}" class="form-control form-control-lg fs-6" placeholder="Nhập tên phim" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''">
+                    <input type="text" th:field="*{title}" class="form-control form-control-lg fs-6"
+                           placeholder="Nhập tên phim"
+                           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''">
                     <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-bold small text-dark">Thời lượng (phút) <span class="text-danger">*</span></label>
-                    <input type="number" th:field="*{duration}" class="form-control form-control-lg fs-6" placeholder="120" th:classappend="${#fields.hasErrors('duration')} ? 'is-invalid' : ''">
+                    <input type="number" th:field="*{duration}" min="1" class="form-control form-control-lg fs-6"
+                           placeholder="120"
+                           th:classappend="${#fields.hasErrors('duration')} ? 'is-invalid' : ''">
                     <div class="invalid-feedback" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}"></div>
                 </div>
             </div>
 
+            <!-- Hàng 2: Mô tả -->
             <div class="mb-4">
                 <label class="form-label fw-bold small text-dark">Mô tả</label>
-                <textarea th:field="*{description}" class="form-control" rows="4" placeholder="Nhập mô tả nội dung phim"></textarea>
+                <textarea th:field="*{description}" class="form-control" rows="4"
+                          placeholder="Nhập mô tả nội dung phim"></textarea>
             </div>
 
-            <div class="row g-4 mb-4 border-bottom pb-5">
-                <div class="col-md-4">
+            <!-- Hàng 3: Ngày phát hành & Đạo diễn -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
                     <label class="form-label fw-bold small text-dark">Ngày phát hành</label>
-                    <input type="date" th:field="*{releaseDate}" class="form-control form-control-lg fs-6 text-muted">
+                    <input type="date" th:field="*{releaseDate}" class="form-control form-control-lg fs-6">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <label class="form-label fw-bold small text-dark">Đạo diễn</label>
-                    <input type="text" th:field="*{director}" class="form-control form-control-lg fs-6" placeholder="Tên đạo diễn">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-bold small text-dark">Độ tuổi <span class="text-danger">*</span></label>
-                    <select th:field="*{ageRating}" class="form-select form-select-lg fs-6 text-dark" th:classappend="${#fields.hasErrors('ageRating')} ? 'is-invalid' : ''">
-                        <option value="P">P - Mọi lứa tuổi</option>
-                        <option value="T13">T13 - Trên 13 tuổi</option>
-                        <option value="T16">T16 - Trên 16 tuổi</option>
-                        <option value="T18">T18 - Trên 18 tuổi</option>
-                    </select>
+                    <input type="text" th:field="*{director}" class="form-control form-control-lg fs-6"
+                           placeholder="Tên đạo diễn">
                 </div>
             </div>
 
-            <!-- Diễn viên và Trạng thái -->
-            <div class="row g-4 mb-4 border-bottom pb-5">
-                <div class="col-md-8">
+            <!-- Hàng 4: Diễn viên & Độ tuổi -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
                     <label class="form-label fw-bold small text-dark">Diễn viên</label>
-                    <input type="text" th:field="*{actors}" class="form-control form-control-lg fs-6" placeholder="Danh sách diễn viên">
+                    <input type="text" th:field="*{actors}" class="form-control form-control-lg fs-6"
+                           placeholder="Danh sách diễn viên">
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-bold small text-dark">Trạng thái phát hành <span class="text-danger">*</span></label>
-                    <select th:field="*{status}" class="form-select form-select-lg fs-6 text-dark" th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-dark">Độ tuổi <span class="text-danger">*</span></label>
+                    <select th:field="*{ageRating}" class="form-select form-select-lg fs-6"
+                            th:classappend="${#fields.hasErrors('ageRating')} ? 'is-invalid' : ''">
+                        <option value="">-- Chọn độ tuổi --</option>
+                        <option value="P">P</option>
+                        <option value="T13">T13</option>
+                        <option value="T16">T16</option>
+                        <option value="T18">T18</option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('ageRating')}" th:errors="*{ageRating}"></div>
+                </div>
+            </div>
+
+            <!-- Hàng 5: Trạng thái -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-dark">Trạng thái <span class="text-danger">*</span></label>
+                    <select th:field="*{status}" class="form-select form-select-lg fs-6"
+                            th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''">
                         <option value="COMING_SOON">Sắp chiếu</option>
                         <option value="NOW_SHOWING">Đang chiếu</option>
-                        <option value="ENDED">Đã kết thúc</option>
+                        <option value="ENDED">Ngừng chiếu</option>
                     </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
                 </div>
             </div>
 
-            <!-- Thể loại (Checkbox Grid Khớp Hình) -->
-            <div class="mb-4 border-bottom pb-5">
+            <!-- Hàng 6: Thể loại -->
+            <div class="mb-4">
                 <label class="form-label fw-bold small text-dark d-block">Thể loại <span class="text-danger">*</span></label>
-                <div class="border rounded-3 p-3 bg-light d-flex flex-wrap gap-4" th:classappend="${#fields.hasErrors('genreIds')} ? 'border-danger' : ''">
+                <div class="border rounded-3 p-3 d-flex flex-wrap gap-4"
+                     th:classappend="${#fields.hasErrors('genreIds')} ? 'border-danger' : ''">
                     <div class="form-check" th:each="genre : ${allGenres}">
-                        <input class="form-check-input shadow-sm" type="checkbox" th:field="*{genreIds}" th:value="${genre.id}">
-                        <label class="form-check-label text-muted fw-medium" th:text="${genre.name}">Hành động</label>
+                        <input class="form-check-input" type="checkbox"
+                               th:field="*{genreIds}" th:value="${genre.id}">
+                        <label class="form-check-label text-dark small fw-medium"
+                               th:for="${#ids.prev('genreIds')}"
+                               th:text="${genre.name}">Hành động</label>
                     </div>
                 </div>
-                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('genreIds')}" th:errors="*{genreIds}"></div>
+                <div class="text-danger small mt-1"
+                     th:if="${#fields.hasErrors('genreIds')}" th:errors="*{genreIds}"></div>
             </div>
 
-            <!-- Khung upload ảnh Poster -->
+            <!-- Hàng 7: Poster & Xem trước -->
             <div class="mb-5">
                 <label class="form-label fw-bold small text-dark d-block">Poster</label>
-                <!-- Giả lập UI upload ảnh -->
-                <div class="border rounded-3 p-3 bg-light mb-3 text-muted d-flex align-items-center">
-                    <input type="file" th:field="*{posterFile}" class="form-control bg-transparent border-0" accept="image/png, image/jpeg, image/webp">
-                </div>
+                <input type="file" id="posterFileInput" th:field="*{posterFile}"
+                       class="form-control mb-3"
+                       accept="image/png, image/jpeg, image/webp">
 
-                <!-- Ô hiển thị ảnh Preview nếu đang Sửa -->
-                <div th:if="${isEdit}" class="border border-dashed rounded-3 p-2 text-center" style="width: 200px; height: 300px; border-style: dashed;">
-                    <img th:src="@{${currentPoster != null ? currentPoster : '/images/posters/default.jpg'}}" class="img-fluid rounded" style="width: 100%; height: 100%; object-fit: cover;">
+                <div id="posterDropzone" class="poster-dropzone d-flex flex-column justify-content-center align-items-center text-muted"
+                     title="Nhấn để chọn ảnh poster">
+                    <img id="posterPreviewImg"
+                         th:src="${currentPoster != null ? currentPoster : ''}"
+                         th:classappend="${currentPoster == null ? 'd-none' : ''}"
+                         alt="Xem trước poster">
+                    <div id="posterPlaceholder"
+                         class="text-center px-3"
+                         th:classappend="${currentPoster != null ? 'd-none' : ''}">
+                        <i class="bi bi-plus-lg fs-3 d-block mb-2"></i>
+                        <div class="fw-bold small text-dark">Tải ảnh poster lên</div>
+                        <div class="small text-muted mt-1" style="font-size: 0.75rem;">PNG, JPG hoặc WEBP</div>
+                    </div>
                 </div>
-                <div th:unless="${isEdit}" class="border border-dashed rounded-3 p-2 text-center d-flex flex-column justify-content-center align-items-center text-muted" style="width: 200px; height: 300px; border-style: dashed;">
-                    <i class="bi bi-plus-lg fs-2"></i>
-                    <span class="fw-bold mt-2">Tải ảnh poster lên</span>
-                    <span class="small opacity-75">PNG hoặc JPG</span>
+                <div class="small text-muted mt-2" th:if="${isEdit == true}">
+                    Để trống nếu muốn giữ lại poster hiện tại.
                 </div>
             </div>
 
-            <hr class="mb-4 border-light">
+            <hr class="mb-4">
             <div class="d-flex justify-content-end gap-3">
-                <a th:href="@{/admin/movie/list}" class="btn btn-light fw-bold px-4 py-2 border">Hủy</a>
-                <button type="submit" class="btn text-dark fw-bold px-4 py-2" style="background-color: #d6ad76;">Lưu thay đổi</button>
+                <a th:href="@{/admin/movie/list}" class="btn btn-light fw-semibold px-4 py-2 border rounded-3">Hủy</a>
+                <button type="submit" class="btn text-dark fw-bold px-4 py-2 rounded-3"
+                        style="background-color: #C9A063;">Lưu thay đổi</button>
             </div>
         </form>
     </div>
 </div>
+
+<th:block layout:fragment="js">
+    <script>
+        (function () {
+            const fileInput = document.getElementById('posterFileInput');
+            const dropzone = document.getElementById('posterDropzone');
+            const previewImg = document.getElementById('posterPreviewImg');
+            const placeholder = document.getElementById('posterPlaceholder');
+
+            if (!fileInput || !dropzone) return;
+
+            dropzone.addEventListener('click', function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    previewImg.src = ev.target.result;
+                    previewImg.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                };
+                reader.readAsDataURL(file);
+            });
+        })();
+    </script>
+</th:block>
 </body>
 </html>

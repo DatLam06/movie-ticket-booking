@@ -17,7 +17,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 @Controller
@@ -37,17 +39,13 @@ public class AdminMovieController {
 
     @GetMapping("/list")
     public String listMovies(
-            // SỬA LỖI 500: Đổi required = false thành defaultValue = "" để tránh truyền tham số Null
             @RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "") String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "id") String sortBy,
             Model model) {
 
-        // Phân trang 8 phim mỗi trang[cite: 5]
         Pageable pageable = PageRequest.of(page, 8, Sort.by(Sort.Direction.DESC, sortBy));
-
-        // SỬA LỖI BIÊN DỊCH: Truyền null vào vị trí của genreId vì Admin không lọc theo thể loại
         Page<Movie> moviePage = movieService.searchMovies(q, status, null, pageable);
 
         model.addAttribute("movies", moviePage.getContent());
@@ -61,22 +59,16 @@ public class AdminMovieController {
 
     @GetMapping("/create")
     public String showCreateForm(Model model) {
-        model.addAttribute("movieDTO", new MovieDTO());
-        model.addAttribute("allGenres", genreService.findAll());
-        return "admin/movie/form";
-    }
+        MovieDTO dto = new MovieDTO();
+        dto.setStatus("COMING_SOON");
+        dto.setAgeRating("P");
+        dto.setGenreIds(new ArrayList<>());
 
-    @PostMapping("/delete/{id}")
-    public String deleteMovie(@PathVariable Integer id, RedirectAttributes redirectAttributes) {
-        try {
-            movieService.deleteMovie(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Xóa phim thành công!");
-        } catch (DataIntegrityViolationException e) {
-            // Xóa phim đã có suất chiếu thì báo lỗi và gợi ý chuyển sang ENDED[cite: 5]
-            redirectAttributes.addFlashAttribute("errorMessage",
-                    "Không thể xóa phim vì dữ liệu đang được sử dụng (đã có suất chiếu). Hãy chuyển trạng thái sang ENDED.");
-        }
-        return "redirect:/admin/movie/list";
+        model.addAttribute("movieDTO", dto);
+        model.addAttribute("allGenres", genreService.findAll());
+        model.addAttribute("isEdit", false); // Bắt buộc truyền để không bị null
+        model.addAttribute("currentPoster", null);
+        return "admin/movie/form";
     }
 
     @GetMapping("/edit/{id}")
@@ -84,7 +76,6 @@ public class AdminMovieController {
         try {
             Movie movie = movieService.findById(id);
 
-            // Chuyển đổi Entity sang DTO để hiển thị lên form
             MovieDTO dto = new MovieDTO();
             dto.setMovieId(movie.getId());
             dto.setTitle(movie.getTitle());
@@ -98,12 +89,14 @@ public class AdminMovieController {
 
             if (movie.getGenres() != null) {
                 dto.setGenreIds(movie.getGenres().stream().map(Genre::getId).collect(Collectors.toList()));
+            } else {
+                dto.setGenreIds(new ArrayList<>());
             }
 
             model.addAttribute("movieDTO", dto);
-            model.addAttribute("currentPoster", movie.getPosterUrl()); // Giữ ảnh cũ để hiển thị preview
+            model.addAttribute("currentPoster", movie.getPosterUrl());
             model.addAttribute("allGenres", genreService.findAll());
-            model.addAttribute("isEdit", true); // Báo cho form biết đây là Edit
+            model.addAttribute("isEdit", true);
 
             return "admin/movie/form";
         } catch (IllegalArgumentException e) {
@@ -112,32 +105,51 @@ public class AdminMovieController {
         }
     }
 
-    // Đổi @PostMapping("/create") cũ thành xử lý chung cho cả Create và Edit
     @PostMapping("/save")
     public String saveMovie(@Valid @ModelAttribute("movieDTO") MovieDTO movieDTO,
                             BindingResult result,
                             Model model,
                             RedirectAttributes redirectAttributes) {
 
+        boolean isEdit = (movieDTO.getMovieId() != null);
+
         if (result.hasErrors()) {
-            model.addAttribute("allGenres", genreService.findAll());
-            model.addAttribute("isEdit", movieDTO.getMovieId() != null);
-            if(movieDTO.getMovieId() != null) {
-                Movie movie = movieService.findById(movieDTO.getMovieId());
-                model.addAttribute("currentPoster", movie.getPosterUrl());
-            }
+            populateFormFallback(model, movieDTO, isEdit);
             return "admin/movie/form";
         }
 
         try {
             movieService.saveMovie(movieDTO);
-            redirectAttributes.addFlashAttribute("successMessage", "Lưu thông tin phim thành công!");
+            redirectAttributes.addFlashAttribute("successMessage",
+                    isEdit ? "Cập nhật phim thành công!" : "Thêm phim mới thành công!");
+            return "redirect:/admin/movie/list";
         } catch (IOException e) {
-            model.addAttribute("errorMessage", "Lỗi upload ảnh poster.");
-            model.addAttribute("allGenres", genreService.findAll());
+            model.addAttribute("errorMessage", "Lỗi upload ảnh poster: " + e.getMessage());
+            populateFormFallback(model, movieDTO, isEdit);
             return "admin/movie/form";
         }
+    }
 
+    @PostMapping("/delete/{id}")
+    public String deleteMovie(@PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        try {
+            movieService.deleteMovie(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Xóa phim thành công!");
+        } catch (DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không thể xóa phim vì dữ liệu đang được sử dụng (đã có suất chiếu). Hãy chuyển trạng thái sang ENDED.");
+        }
         return "redirect:/admin/movie/list";
+    }
+
+    private void populateFormFallback(Model model, MovieDTO movieDTO, boolean isEdit) {
+        model.addAttribute("allGenres", genreService.findAll());
+        model.addAttribute("isEdit", isEdit);
+        if (isEdit) {
+            Movie existing = movieService.findById(movieDTO.getMovieId());
+            model.addAttribute("currentPoster", existing.getPosterUrl());
+        } else {
+            model.addAttribute("currentPoster", null);
+        }
     }
 }
