@@ -37,25 +37,19 @@ public class MovieController {
             @RequestParam(defaultValue = "") String q,
             @RequestParam(required = false) Integer genreId,
             @RequestParam(defaultValue = "") String status,
-
             @RequestParam(defaultValue = "releaseDate") String sort,
             @RequestParam(defaultValue = "0") int page,
             Model model) {
 
-        Sort.Direction direction = Sort.Direction.DESC;
-        String sortProperty = "releaseDate";
-
-        if ("name_asc".equals(sort)) {
-            direction = Sort.Direction.ASC;
-            sortProperty = "title";
-        } else if ("duration_desc".equals(sort)) {
-            sortProperty = "duration";
+        Sort sortSpec;
+        switch (sort) {
+            case "title", "name_asc" -> sortSpec = Sort.by(Sort.Direction.ASC, "title");
+            case "duration", "duration_desc" -> sortSpec = Sort.by(Sort.Direction.DESC, "duration");
+            default -> sortSpec = Sort.by(Sort.Direction.DESC, "releaseDate");
         }
 
-        Pageable pageable = PageRequest.of(page, 8, Sort.by(direction, sortProperty));
-
-        // Gọi xuống Service với chuỗi rỗng "" thay vì null
-        Page<Movie> moviePage = movieService.searchMovies(q, status, genreId, pageable);
+        Pageable pageable = PageRequest.of(page, 8, sortSpec);
+        Page<Movie> moviePage = movieService.searchMovies(q.trim(), status.trim(), genreId, pageable);
 
         model.addAttribute("movies", moviePage.getContent());
         model.addAttribute("currentPage", page);

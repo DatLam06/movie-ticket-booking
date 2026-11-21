@@ -4,8 +4,6 @@
       layout:decorate="~{layout/admin_layout}">
 <head>
     <title>Tổng quan Hệ thống</title>
-    <!-- Thêm thư viện Chart.js -->
-    <!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
     <script th:src="@{/js/chart.js}"></script>
     <style layout:fragment="css">
         .stat-card {
@@ -25,16 +23,14 @@
             justify-content: center;
             font-size: 1.5rem;
             margin-right: 16px;
+            flex-shrink: 0;
         }
         .bg-gold-light { background-color: #fdf6ec; color: #d6ad76; }
         .bg-blue-light { background-color: #e6f7ff; color: #1890ff; }
         .bg-green-light { background-color: #f6ffed; color: #52c41a; }
         .bg-purple-light { background-color: #f9f0ff; color: #722ed1; }
-
         .stat-title { font-size: 0.75rem; font-weight: 600; color: #64748b; letter-spacing: 1px; text-transform: uppercase; }
-        .stat-value { font-size: 1.8rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
-        .stat-percent { font-size: 0.8rem; color: #10b981; font-weight: 500; }
-
+        .stat-value { font-size: 1.65rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
         .chart-container {
             border: 1px solid #edf2f7;
             border-radius: 12px;
@@ -42,34 +38,43 @@
             padding: 24px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.02);
         }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .badge-pending { background-color: #FDE68A; color: #78350F; }
+        .badge-confirmed { background-color: #D1FAE5; color: #065F46; }
+        .badge-cancelled { background-color: #FEE2E2; color: #B91C1C; }
+        .badge-expired { background-color: #E2E8F0; color: #475569; }
     </style>
 </head>
 <body>
 <div layout:fragment="content">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <div class="text-gold fw-bold small letter-spacing-1 mb-1">TỔNG QUAN HỆ THỐNG</div>
-            <h2 class="fw-bold m-0" style="color: #0f172a;">Chào buổi sáng, <span th:text="${session.user.fullName}">Admin</span></h2>
-            <p class="text-muted small mt-1">Đây là tình hình hoạt động của CineVerse hôm nay.</p>
+            <div class="text-gold fw-bold small mb-1" style="letter-spacing: 1.5px;">TỔNG QUAN HỆ THỐNG</div>
+            <h2 class="fw-bold m-0" style="color: #0f172a;">
+                Xin chào, <span th:text="${session.user != null ? session.user.fullName : 'Admin'}">Admin</span>
+            </h2>
+            <p class="text-muted small mt-1 mb-0">Số liệu hoạt động thực tế của CineVerse.</p>
         </div>
-        <div>
-            <select class="form-select border-0 shadow-sm rounded-3 fw-medium">
-                <option>30 ngày qua</option>
-                <option>7 ngày qua</option>
-                <option>Hôm nay</option>
+        <form th:action="@{/admin/dashboard}" method="get">
+            <select name="period" class="form-select border-0 shadow-sm rounded-3 fw-medium" onchange="this.form.submit()">
+                <option value="30days" th:selected="${period == '30days'}">30 ngày qua</option>
+                <option value="7days" th:selected="${period == '7days'}">7 ngày qua</option>
+                <option value="today" th:selected="${period == 'today'}">Hôm nay</option>
+                <option value="all" th:selected="${period == 'all'}">Toàn thời gian</option>
             </select>
-        </div>
+        </form>
     </div>
 
-    <!-- Hàng số liệu -->
+    <!-- 4 thẻ số liệu từ MySQL -->
     <div class="row g-4 mb-4">
         <div class="col-xl-3 col-md-6">
             <div class="stat-card d-flex align-items-center">
                 <div class="stat-icon bg-gold-light"><i class="bi bi-graph-up"></i></div>
                 <div>
                     <div class="stat-title">TỔNG DOANH THU</div>
-                    <div class="stat-value">2,48 tỷ ₫</div>
-                    <div class="stat-percent">+12.5% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatDecimal(dashboard.totalRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="small text-muted" th:text="${dashboard.periodLabel}">30 ngày qua</div>
                 </div>
             </div>
         </div>
@@ -78,8 +83,9 @@
                 <div class="stat-icon bg-blue-light"><i class="bi bi-ticket-detailed"></i></div>
                 <div>
                     <div class="stat-title">VÉ ĐÃ BÁN</div>
-                    <div class="stat-value">18.420</div>
-                    <div class="stat-percent">+8.2% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatInteger(dashboard.totalTicketsSold, 1, 'POINT')}">0</div>
+                    <div class="small text-muted">Đơn đã thanh toán</div>
                 </div>
             </div>
         </div>
@@ -88,8 +94,9 @@
                 <div class="stat-icon bg-green-light"><i class="bi bi-calendar-event"></i></div>
                 <div>
                     <div class="stat-title">SUẤT CHIẾU</div>
-                    <div class="stat-value">1.284</div>
-                    <div class="stat-percent">+4.1% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatInteger(dashboard.totalShowtimes, 1, 'POINT')}">0</div>
+                    <div class="small text-muted" th:text="${dashboard.periodLabel}">30 ngày qua</div>
                 </div>
             </div>
         </div>
@@ -98,36 +105,59 @@
                 <div class="stat-icon bg-purple-light"><i class="bi bi-people"></i></div>
                 <div>
                     <div class="stat-title">KHÁCH HÀNG</div>
-                    <div class="stat-value">8.642</div>
-                    <div class="stat-percent">+16.8% <span class="text-muted fw-normal">so với kỳ trước</span></div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatInteger(dashboard.totalCustomers, 1, 'POINT')}">0</div>
+                    <div class="small text-muted">Tổng tài khoản khách</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Hàng Biểu đồ -->
+    <!-- Biểu đồ doanh thu & 4 trạng thái đơn -->
     <div class="row g-4 mb-4">
         <div class="col-lg-8">
             <div class="chart-container h-100">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
                         <h5 class="fw-bold mb-1">Doanh thu</h5>
-                        <div class="small text-muted">Doanh thu theo ngày trong tháng</div>
+                        <div class="small text-muted">Doanh thu theo ngày (<span th:text="${dashboard.periodLabel}">30 ngày qua</span>)</div>
                     </div>
                     <div class="text-end">
-                        <h4 class="fw-bold m-0">684,2 triệu ₫</h4>
-                        <span class="stat-percent">+18.4%</span>
+                        <h4 class="fw-bold m-0"
+                            th:text="${#numbers.formatDecimal(dashboard.totalRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</h4>
                     </div>
                 </div>
-                <canvas id="revenueChart" height="100"></canvas>
+                <div style="height: 260px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
             </div>
         </div>
         <div class="col-lg-4">
             <div class="chart-container h-100">
                 <h5 class="fw-bold mb-1">Tỷ lệ đặt vé</h5>
-                <div class="small text-muted mb-4">Theo trạng thái</div>
-                <div class="position-relative d-flex justify-content-center">
-                    <canvas id="statusChart" height="250"></canvas>
+                <div class="small text-muted mb-3">
+                    Theo 4 trạng thái (<span th:text="${dashboard.totalBookingsAllStatus}">0</span> đơn)
+                </div>
+                <div class="d-flex justify-content-center mb-3" style="height: 185px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="small d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#0f172a;"></span>Đã thanh toán</span>
+                        <span class="fw-bold"><span th:text="${dashboard.confirmedCount}">0</span> (<span th:text="${dashboard.confirmedPercent}">0</span>%)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#d6ad76;"></span>Chờ thanh toán</span>
+                        <span class="fw-bold"><span th:text="${dashboard.pendingCount}">0</span> (<span th:text="${dashboard.pendingPercent}">0</span>%)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#ef4444;"></span>Đã hủy</span>
+                        <span class="fw-bold"><span th:text="${dashboard.cancelledCount}">0</span> (<span th:text="${dashboard.cancelledPercent}">0</span>%)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#94a3b8;"></span>Hết hạn</span>
+                        <span class="fw-bold"><span th:text="${dashboard.expiredCount}">0</span> (<span th:text="${dashboard.expiredPercent}">0</span>%)</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -137,10 +167,10 @@
     <div class="chart-container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h5 class="fw-bold m-0">Đặt vé gần đây</h5>
-            <a href="/admin/booking/list" class="text-decoration-none fw-bold text-dark">Xem tất cả &rarr;</a>
+            <a th:href="@{/admin/booking/list}" class="text-decoration-none fw-bold text-dark">Xem tất cả &rarr;</a>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle border-bottom">
+            <table class="table table-hover align-middle mb-0">
                 <thead class="text-muted small fw-bold">
                 <tr>
                     <th class="border-0 pb-3">MÃ ĐẶT VÉ</th>
@@ -152,22 +182,26 @@
                 </tr>
                 </thead>
                 <tbody>
-                <!-- Dữ liệu mẫu (Sẽ được thay thế bằng dữ liệu thật ở Tuần 4) -->
-                <tr>
-                    <td class="fw-medium text-dark">#CN240718A8K2</td>
-                    <td>Mai Linh</td>
-                    <td class="fw-medium">Hành Tinh Cát: Phần Hai</td>
-                    <td class="text-muted">20:00 • 18/07</td>
-                    <td class="fw-bold">300.000 ₫</td>
-                    <td><span class="badge bg-success-subtle text-success px-3 py-2 rounded-1">Đã thanh toán</span></td>
+                <tr th:each="b : ${dashboard.recentBookings}">
+                    <td class="fw-medium">
+                        <a th:href="@{/admin/booking/{id}(id=${b.id})}" class="text-decoration-none text-dark fw-semibold"
+                           th:text="'#' + ${b.bookingCode}">#CN...</a>
+                    </td>
+                    <td th:text="${b.customerName}">Khách hàng</td>
+                    <td class="fw-medium" th:text="${b.movieTitle}">Phim</td>
+                    <td class="text-muted"
+                        th:text="${b.showtimeStart != null ? #temporals.format(b.showtimeStart, 'HH:mm • dd/MM') : '--'}">--</td>
+                    <td class="fw-bold"
+                        th:text="${#numbers.formatDecimal(b.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    <td>
+                        <span th:if="${b.status == 'CONFIRMED'}" class="badge badge-confirmed px-3 py-2 rounded-2">Đã thanh toán</span>
+                        <span th:if="${b.status == 'PENDING'}" class="badge badge-pending px-3 py-2 rounded-2">Chờ thanh toán</span>
+                        <span th:if="${b.status == 'CANCELLED'}" class="badge badge-cancelled px-3 py-2 rounded-2">Đã hủy</span>
+                        <span th:if="${b.status == 'EXPIRED'}" class="badge badge-expired px-3 py-2 rounded-2">Hết hạn</span>
+                    </td>
                 </tr>
-                <tr>
-                    <td class="fw-medium text-dark">#CN240718D2J5</td>
-                    <td>Hoàng Nam</td>
-                    <td class="fw-medium">Những Mảnh Ghép Cảm Xúc 2</td>
-                    <td class="text-muted">19:30 • 18/07</td>
-                    <td class="fw-bold">210.000 ₫</td>
-                    <td><span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-1">Chờ thanh toán</span></td>
+                <tr th:if="${#lists.isEmpty(dashboard.recentBookings)}">
+                    <td colspan="6" class="text-center py-4 text-muted">Chưa có đơn đặt vé nào.</td>
                 </tr>
                 </tbody>
             </table>
@@ -176,56 +210,77 @@
 </div>
 
 <th:block layout:fragment="js">
-    <script>
-        // Biểu đồ Doanh thu (Line Chart)
-        const ctxRev = document.getElementById('revenueChart').getContext('2d');
+    <script th:inline="javascript">
+        const revLabels = /*[[${dashboard.revenueLabels}]]*/ [];
+        const revValues = /*[[${dashboard.revenueValues}]]*/ [];
+        const statusValues = [
+            /*[[${dashboard.confirmedCount}]]*/ 0,
+            /*[[${dashboard.pendingCount}]]*/ 0,
+            /*[[${dashboard.cancelledCount}]]*/ 0,
+            /*[[${dashboard.expiredCount}]]*/ 0
+        ];
 
-        // Tạo gradient mờ cho vùng dưới đường Line
-        let gradientFill = ctxRev.createLinearGradient(0, 0, 0, 300);
+        // 1. Biểu đồ doanh thu theo ngày
+        const ctxRev = document.getElementById('revenueChart').getContext('2d');
+        const gradientFill = ctxRev.createLinearGradient(0, 0, 0, 260);
         gradientFill.addColorStop(0, "rgba(214, 173, 118, 0.4)");
         gradientFill.addColorStop(1, "rgba(214, 173, 118, 0.0)");
 
         new Chart(ctxRev, {
             type: 'line',
             data: {
-                labels: ['01', '05', '10', '15', '20', '25', '30'],
+                labels: revLabels,
                 datasets: [{
-                    label: 'Doanh thu',
-                    data: [4, 15, 22, 18, 28, 22, 35],
+                    label: 'Doanh thu (₫)',
+                    data: revValues,
                     borderColor: '#d6ad76',
                     backgroundColor: gradientFill,
                     borderWidth: 3,
-                    tension: 0.4, // Làm cong đường line
+                    tension: 0.35,
                     fill: true,
-                    pointRadius: 0
+                    pointRadius: 3
                 }]
             },
             options: {
-                plugins: { legend: { display: false } },
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (item) => new Intl.NumberFormat('vi-VN').format(item.raw) + ' ₫'
+                        }
+                    }
+                },
                 scales: {
-                    y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: (val) => val >= 1000000 ? (val / 1000000) + 'tr' : new Intl.NumberFormat('vi-VN').format(val)
+                        }
+                    },
                     x: { grid: { display: false } }
                 }
             }
         });
 
-        // Biểu đồ Trạng thái Đơn (Doughnut Chart)
+        // 2. Biểu đồ tròn 4 trạng thái đơn
         const ctxStat = document.getElementById('statusChart').getContext('2d');
         new Chart(ctxStat, {
             type: 'doughnut',
             data: {
                 labels: ['Đã thanh toán', 'Chờ thanh toán', 'Đã hủy', 'Hết hạn'],
                 datasets: [{
-                    data: [62, 18, 12, 8],
+                    data: statusValues,
                     backgroundColor: ['#0f172a', '#d6ad76', '#ef4444', '#94a3b8'],
                     borderWidth: 0,
-                    cutout: '75%'
+                    cutout: '72%'
                 }]
             },
             options: {
-                plugins: {
-                    legend: { position: 'right', labels: { boxWidth: 10, usePointStyle: true, padding: 20 } }
-                }
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
             }
         });
     </script>

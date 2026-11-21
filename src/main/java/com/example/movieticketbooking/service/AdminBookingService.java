@@ -26,7 +26,7 @@ public class AdminBookingService {
     private BookingRepository bookingRepository;
 
     @Autowired
-    private BookingService bookingService;
+    private PaymentService paymentService;
 
     // DTO Record Java 17 gọn nhẹ, tránh lỗi Lazy Loading ở Thymeleaf
     public record BookingRow(
@@ -156,13 +156,15 @@ public class AdminBookingService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn đặt vé #" + bookingId));
 
-        // Lấy userId của chủ đơn để vượt qua kiểm tra getOwnedBooking() trong BookingService của TV4
-        Integer ownerUserId = booking.getUser().getId();
-
         if ("CONFIRMED".equalsIgnoreCase(booking.getStatus())) {
-            bookingService.cancel(bookingId, ownerUserId);
+            // Hoàn tiền giao dịch SUCCESS -> REFUNDED trước khi hủy đơn
+            paymentService.refund(bookingId);
+            booking.setStatus("CANCELLED");
+            bookingRepository.save(booking);
         } else if ("PENDING".equalsIgnoreCase(booking.getStatus())) {
-            bookingService.cancelPending(bookingId, ownerUserId);
+            // Đơn chưa thanh toán chỉ cần chuyển sang CANCELLED để nhả ghế
+            booking.setStatus("CANCELLED");
+            bookingRepository.save(booking);
         } else {
             throw new IllegalArgumentException("Chỉ có thể hủy đơn đang chờ thanh toán hoặc đã thanh toán.");
         }

@@ -190,4 +190,53 @@ public interface StatisticsRepository extends JpaRepository<Movie, Integer> {
                                        @Param("toDate") LocalDateTime toDate,
                                        @Param("cinemaId") Integer cinemaId,
                                        @Param("movieId") Integer movieId);
+
+    // Tổng số suất chiếu (không tính suất đã hủy)
+    @Query(value = """
+            SELECT COUNT(*)
+            FROM Showtime s
+            WHERE s.status <> 'CANCELLED'
+              AND (:fromDate IS NULL OR s.start_time >= :fromDate)
+              AND (:toDate IS NULL OR s.start_time <= :toDate)
+            """, nativeQuery = true)
+    Long getTotalShowtimes(@Param("fromDate") LocalDateTime fromDate,
+                           @Param("toDate") LocalDateTime toDate);
+
+    // Tổng số khách hàng (vai trò CUSTOMER)
+    @Query(value = """
+            SELECT COUNT(*)
+            FROM Users u
+            JOIN Role r ON u.role_id = r.role_id
+            WHERE r.role_name = 'CUSTOMER'
+            """, nativeQuery = true)
+    Long getTotalCustomers();
+
+    // Đếm số lượng đơn theo 4 trạng thái (CONFIRMED, PENDING, CANCELLED, EXPIRED)
+    @Query(value = """
+            SELECT b.status, COUNT(*)
+            FROM Booking b
+            WHERE (:fromDate IS NULL OR b.booking_time >= :fromDate)
+              AND (:toDate IS NULL OR b.booking_time <= :toDate)
+            GROUP BY b.status
+            """, nativeQuery = true)
+    List<Object[]> getBookingStatusCounts(@Param("fromDate") LocalDateTime fromDate,
+                                          @Param("toDate") LocalDateTime toDate);
+
+    // 5 đơn đặt vé gần nhất cho bảng Dashboard
+    @Query(value = """
+            SELECT b.booking_id,
+                   b.booking_code,
+                   u.full_name,
+                   m.title,
+                   s.start_time,
+                   b.total_amount,
+                   b.status
+            FROM Booking b
+            JOIN Users u ON b.user_id = u.user_id
+            JOIN Showtime s ON b.showtime_id = s.showtime_id
+            JOIN Movie m ON s.movie_id = m.movie_id
+            ORDER BY b.booking_time DESC
+            LIMIT 5
+            """, nativeQuery = true)
+    List<Object[]> getRecentBookings();
 }

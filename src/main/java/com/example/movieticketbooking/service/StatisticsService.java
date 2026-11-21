@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.sql.Timestamp;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class StatisticsService {
@@ -146,5 +149,107 @@ public class StatisticsService {
 
     private long toLong(Object obj) {
         return obj == null ? 0L : ((Number) obj).longValue();
+    }
+
+    public record RecentBookingItem(
+            Integer id,
+            String bookingCode,
+            String customerName,
+            String movieTitle,
+            LocalDateTime showtimeStart,
+            Double totalAmount,
+            String status
+    ) {}
+
+    public record DashboardData(
+            Double totalRevenue,
+            long totalTicketsSold,
+            long totalShowtimes,
+            long totalCustomers,
+            long confirmedCount,
+            long pendingCount,
+            long cancelledCount,
+            long expiredCount,
+            long totalBookingsAllStatus,
+            int confirmedPercent,
+            int pendingPercent,
+            int cancelledPercent,
+            int expiredPercent,
+            String periodLabel,
+            List<String> revenueLabels,
+            List<Double> revenueValues,
+            List<RecentBookingItem> recentBookings
+    ) {}
+
+    public DashboardData getDashboardData(String period) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime fromDate = null;
+        LocalDateTime toDate = null;
+        String periodLabel;
+
+        switch (period) {
+            case "today" -> {
+                fromDate = today.atStartOfDay();
+                toDate = today.atTime(LocalTime.MAX);
+                periodLabel = "Hôm nay";
+            }
+            case "7days" -> {
+                fromDate = today.minusDays(6).atStartOfDay();
+                toDate = today.atTime(LocalTime.MAX);
+                periodLabel = "7 ngày qua";
+            }
+            case "all" -> periodLabel = "Toàn thời gian";
+            default -> { // "30days"
+                fromDate = today.minusDays(29).atStartOfDay();
+                toDate = today.atTime(LocalTime.MAX);
+                periodLabel = "30 ngày qua";
+            }
+        }
+
+        double totalRevenue = toDouble(statsRepo.getTotalRevenue(fromDate, toDate, null, null));
+        long totalTickets = toLong(statsRepo.getTotalTicketsSold(fromDate, toDate, null, null));
+        long totalShowtimes = toLong(statsRepo.getTotalShowtimes(fromDate, toDate));
+        long totalCustomers = toLong(statsRepo.getTotalCustomers());
+
+        // Đếm 4 trạng thái đơn
+        Map<String, Long> statusMap = new HashMap<>();
+        for (Object[] row : statsRepo.getBookingStatusCounts(fromDate, toDate)) {
+            statusMap.put(row[0].toString(), toLong(row[1]));
+        }
+        long confirmed = statusMap.getOrDefault("CONFIRMED", 0L);
+        long pending = statusMap.getOrDefault("PENDING", 0L);
+        long cancelled = statusMap.getOrDefault("CANCELLED", 0L);
+        long expired = statusMap.getOrDefault("EXPIRED", 0L);
+        long totalOrders = confirmed + pending + cancelled + expired;
+
+        int confirmedPct = totalOrders > 0 ? (int) Math.round(confirmed * 100.0 / totalOrders) : 0;
+        int pendingPct = totalOrders > 0 ? (int) Math.round(pending * 100.0 / totalOrders) : 0;
+        int cancelledPct = totalOrders > 0 ? (int) Math.round(cancelled * 100.0 / totalOrders) : 0;
+        int expiredPct = totalOrders > 0 ? (int) Math.round(expired * 100.0 / totalOrders) : 0;
+
+        // Biểu đồ doanh thu theo ngày
+        List<Object[]> revRows = statsRepo.getRevenueByDate(fromDate, toDate, null, null);
+        List<String> revLabels = revRows.stream().map(r -> r[0].toString()).toList();
+        List<Double> revValues = revRows.stream().map(r -> toDouble(r[2])).toList();
+
+        // 5 đơn đặt vé gần nhất
+        List<RecentBookingItem> recentBookings = statsRepo.getRecentBookings().stream()
+                .map(r -> new RecentBookingItem(
+                        ((Number) r[0]).intValue(),
+                        r[1] == null ? "" : r[1].toString(),
+                        r[2] == null ? "" : r[2].toString(),
+                        r[3] == null ? "" : r[3].toString(),
+                        r[4] instanceof LocalDateTime ldt ? ldt : (r[4] instanceof Timestamp ts ? ts.toLocalDateTime() : null),
+                        toDouble(r[5]),
+                        r[6] == null ? "" : r[6].toString()
+                ))
+                .toList();
+
+        return new DashboardData(
+                totalRevenue, totalTickets, totalShowtimes, totalCustomers,
+                confirmed, pending, cancelled, expired, totalOrders,
+                confirmedPct, pendingPct, cancelledPct, expiredPct,
+                periodLabel, revLabels, revValues, recentBookings
+        );
     }
 }
