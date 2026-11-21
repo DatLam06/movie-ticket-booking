@@ -4,16 +4,17 @@
     <meta charset="UTF-8">
 </head>
 <body>
-<footer th:fragment="footer" class="site-footer bg-premium text-white py-4 mt-5">
+<!-- Đã xóa class mt-auto, thêm class position-relative và z-10 -->
+<footer th:fragment="footer" class="py-5 position-relative w-100" style="background-color: #0B172A; color: #A0AEC0; z-index: 10; margin-top: 3rem;">
     <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
-        <a th:href="@{/}" class="d-flex align-items-center text-white fw-bold fs-5">
-            <i class="bi bi-play-circle text-gold me-2 fs-4"></i>CineVerse
+        <a th:href="@{/}" class="d-flex align-items-center text-white text-decoration-none fw-bold fs-5">
+            <i class="bi bi-play-circle me-2 fs-4" style="color: #E3B268;"></i>CineVerse
         </a>
-        <div class="small text-white-50">&copy; 2026 CineVerse. Trải nghiệm điện ảnh xứng tầm.</div>
-        <div class="small d-flex gap-3">
-            <a href="#">Điều khoản</a>
-            <a href="#">Quyền riêng tư</a>
-            <a href="#">Hỗ trợ</a>
+        <div class="small" style="color: rgba(255, 255, 255, 0.5);">&copy; 2026 CineVerse. Trải nghiệm điện ảnh xứng tầm.</div>
+        <div class="small d-flex gap-4">
+            <a href="#" class="text-decoration-none text-light opacity-50 hover-opacity-100">Điều khoản</a>
+            <a href="#" class="text-decoration-none text-light opacity-50 hover-opacity-100">Quyền riêng tư</a>
+            <a href="#" class="text-decoration-none text-light opacity-50 hover-opacity-100">Hỗ trợ</a>
         </div>
     </div>
 </footer>

@@ -3,15 +3,287 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/admin_layout}">
 <head>
-    <meta charset="UTF-8">
-    <title>Thống kê - Admin</title>
+    <title>Tổng quan Hệ thống</title>
+    <script th:src="@{/js/chart.js}"></script>
+    <style layout:fragment="css">
+        .stat-card {
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            background: #fff;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            height: 100%;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        .bg-gold-light { background-color: #fdf6ec; color: #d6ad76; }
+        .bg-blue-light { background-color: #e6f7ff; color: #1890ff; }
+        .bg-green-light { background-color: #f6ffed; color: #52c41a; }
+        .bg-purple-light { background-color: #f9f0ff; color: #722ed1; }
+        .stat-title { font-size: 0.75rem; font-weight: 600; color: #64748b; letter-spacing: 1px; text-transform: uppercase; }
+        .stat-value { font-size: 1.65rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+        .chart-container {
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            background: #fff;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .badge-pending { background-color: #FDE68A; color: #78350F; }
+        .badge-confirmed { background-color: #D1FAE5; color: #065F46; }
+        .badge-cancelled { background-color: #FEE2E2; color: #B91C1C; }
+        .badge-expired { background-color: #E2E8F0; color: #475569; }
+    </style>
 </head>
 <body>
 <div layout:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="text-gold fw-bold small mb-1" style="letter-spacing: 1.5px;">TỔNG QUAN HỆ THỐNG</div>
+            <h2 class="fw-bold m-0" style="color: #0f172a;">
+                Xin chào, <span th:text="${session.user != null ? session.user.fullName : 'Admin'}">Admin</span>
+            </h2>
+            <p class="text-muted small mt-1 mb-0">Số liệu hoạt động thực tế của CineVerse.</p>
+        </div>
+        <form th:action="@{/admin/dashboard}" method="get">
+            <select name="period" class="form-select border-0 shadow-sm rounded-3 fw-medium" onchange="this.form.submit()">
+                <option value="30days" th:selected="${period == '30days'}">30 ngày qua</option>
+                <option value="7days" th:selected="${period == '7days'}">7 ngày qua</option>
+                <option value="today" th:selected="${period == 'today'}">Hôm nay</option>
+                <option value="all" th:selected="${period == 'all'}">Toàn thời gian</option>
+            </select>
+        </form>
+    </div>
 
-    <h2>Bảng Điều Khiển Admin</h2>
-    <p>Chào mừng Admin đã đăng nhập thành công!</p>
+    <!-- 4 thẻ số liệu từ MySQL -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-gold-light"><i class="bi bi-graph-up"></i></div>
+                <div>
+                    <div class="stat-title">TỔNG DOANH THU</div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatDecimal(dashboard.totalRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="small text-muted" th:text="${dashboard.periodLabel}">30 ngày qua</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-blue-light"><i class="bi bi-ticket-detailed"></i></div>
+                <div>
+                    <div class="stat-title">VÉ ĐÃ BÁN</div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatInteger(dashboard.totalTicketsSold, 1, 'POINT')}">0</div>
+                    <div class="small text-muted">Đơn đã thanh toán</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-green-light"><i class="bi bi-calendar-event"></i></div>
+                <div>
+                    <div class="stat-title">SUẤT CHIẾU</div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatInteger(dashboard.totalShowtimes, 1, 'POINT')}">0</div>
+                    <div class="small text-muted" th:text="${dashboard.periodLabel}">30 ngày qua</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card d-flex align-items-center">
+                <div class="stat-icon bg-purple-light"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="stat-title">KHÁCH HÀNG</div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatInteger(dashboard.totalCustomers, 1, 'POINT')}">0</div>
+                    <div class="small text-muted">Tổng tài khoản khách</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Biểu đồ doanh thu & 4 trạng thái đơn -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="chart-container h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-1">Doanh thu</h5>
+                        <div class="small text-muted">Doanh thu theo ngày (<span th:text="${dashboard.periodLabel}">30 ngày qua</span>)</div>
+                    </div>
+                    <div class="text-end">
+                        <h4 class="fw-bold m-0"
+                            th:text="${#numbers.formatDecimal(dashboard.totalRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</h4>
+                    </div>
+                </div>
+                <div style="height: 260px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container h-100">
+                <h5 class="fw-bold mb-1">Tỷ lệ đặt vé</h5>
+                <div class="small text-muted mb-3">
+                    Theo 4 trạng thái (<span th:text="${dashboard.totalBookingsAllStatus}">0</span> đơn)
+                </div>
+                <div class="d-flex justify-content-center mb-3" style="height: 185px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="small d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#0f172a;"></span>Đã thanh toán</span>
+                        <span class="fw-bold"><span th:text="${dashboard.confirmedCount}">0</span> (<span th:text="${dashboard.confirmedPercent}">0</span>%)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#d6ad76;"></span>Chờ thanh toán</span>
+                        <span class="fw-bold"><span th:text="${dashboard.pendingCount}">0</span> (<span th:text="${dashboard.pendingPercent}">0</span>%)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#ef4444;"></span>Đã hủy</span>
+                        <span class="fw-bold"><span th:text="${dashboard.cancelledCount}">0</span> (<span th:text="${dashboard.cancelledPercent}">0</span>%)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><span class="dot" style="background:#94a3b8;"></span>Hết hạn</span>
+                        <span class="fw-bold"><span th:text="${dashboard.expiredCount}">0</span> (<span th:text="${dashboard.expiredPercent}">0</span>%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng đặt vé gần đây -->
+    <div class="chart-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold m-0">Đặt vé gần đây</h5>
+            <a th:href="@{/admin/booking/list}" class="text-decoration-none fw-bold text-dark">Xem tất cả &rarr;</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="text-muted small fw-bold">
+                <tr>
+                    <th class="border-0 pb-3">MÃ ĐẶT VÉ</th>
+                    <th class="border-0 pb-3">KHÁCH HÀNG</th>
+                    <th class="border-0 pb-3">PHIM</th>
+                    <th class="border-0 pb-3">SUẤT CHIẾU</th>
+                    <th class="border-0 pb-3">SỐ TIỀN</th>
+                    <th class="border-0 pb-3">TRẠNG THÁI</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${dashboard.recentBookings}">
+                    <td class="fw-medium">
+                        <a th:href="@{/admin/booking/{id}(id=${b.id})}" class="text-decoration-none text-dark fw-semibold"
+                           th:text="'#' + ${b.bookingCode}">#CN...</a>
+                    </td>
+                    <td th:text="${b.customerName}">Khách hàng</td>
+                    <td class="fw-medium" th:text="${b.movieTitle}">Phim</td>
+                    <td class="text-muted"
+                        th:text="${b.showtimeStart != null ? #temporals.format(b.showtimeStart, 'HH:mm • dd/MM') : '--'}">--</td>
+                    <td class="fw-bold"
+                        th:text="${#numbers.formatDecimal(b.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    <td>
+                        <span th:if="${b.status == 'CONFIRMED'}" class="badge badge-confirmed px-3 py-2 rounded-2">Đã thanh toán</span>
+                        <span th:if="${b.status == 'PENDING'}" class="badge badge-pending px-3 py-2 rounded-2">Chờ thanh toán</span>
+                        <span th:if="${b.status == 'CANCELLED'}" class="badge badge-cancelled px-3 py-2 rounded-2">Đã hủy</span>
+                        <span th:if="${b.status == 'EXPIRED'}" class="badge badge-expired px-3 py-2 rounded-2">Hết hạn</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(dashboard.recentBookings)}">
+                    <td colspan="6" class="text-center py-4 text-muted">Chưa có đơn đặt vé nào.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+<th:block layout:fragment="js">
+    <script th:inline="javascript">
+        const revLabels = /*[[${dashboard.revenueLabels}]]*/ [];
+        const revValues = /*[[${dashboard.revenueValues}]]*/ [];
+        const statusValues = [
+            /*[[${dashboard.confirmedCount}]]*/ 0,
+            /*[[${dashboard.pendingCount}]]*/ 0,
+            /*[[${dashboard.cancelledCount}]]*/ 0,
+            /*[[${dashboard.expiredCount}]]*/ 0
+        ];
+
+        // 1. Biểu đồ doanh thu theo ngày
+        const ctxRev = document.getElementById('revenueChart').getContext('2d');
+        const gradientFill = ctxRev.createLinearGradient(0, 0, 0, 260);
+        gradientFill.addColorStop(0, "rgba(214, 173, 118, 0.4)");
+        gradientFill.addColorStop(1, "rgba(214, 173, 118, 0.0)");
+
+        new Chart(ctxRev, {
+            type: 'line',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    label: 'Doanh thu (₫)',
+                    data: revValues,
+                    borderColor: '#d6ad76',
+                    backgroundColor: gradientFill,
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (item) => new Intl.NumberFormat('vi-VN').format(item.raw) + ' ₫'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: (val) => val >= 1000000 ? (val / 1000000) + 'tr' : new Intl.NumberFormat('vi-VN').format(val)
+                        }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 2. Biểu đồ tròn 4 trạng thái đơn
+        const ctxStat = document.getElementById('statusChart').getContext('2d');
+        new Chart(ctxStat, {
+            type: 'doughnut',
+            data: {
+                labels: ['Đã thanh toán', 'Chờ thanh toán', 'Đã hủy', 'Hết hạn'],
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: ['#0f172a', '#d6ad76', '#ef4444', '#94a3b8'],
+                    borderWidth: 0,
+                    cutout: '72%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+</th:block>
 </body>
 </html>

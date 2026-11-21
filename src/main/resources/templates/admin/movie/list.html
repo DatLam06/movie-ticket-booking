@@ -1,10 +1,115 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Quản lý Phim</title>
 </head>
 <body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="text-gold fw-bold small letter-spacing-1 mb-1">NỘI DUNG</div>
+            <h2 class="fw-bold m-0" style="color: #0f172a;">Quản lý phim</h2>
+            <p class="text-muted small mt-1">Quản lý danh sách phim và thông tin phát hành.</p>
+        </div>
+        <a th:href="@{/admin/movie/create}" class="btn text-dark fw-bold px-4" style="background-color: #d6ad76; border-radius: 8px;">
+            <i class="bi bi-plus-lg me-1"></i> Thêm mới
+        </a>
+    </div>
 
+    <!-- Bộ lọc -->
+    <div class="bg-white p-3 rounded-3 shadow-sm border border-light mb-4">
+        <form th:action="@{/admin/movie/list}" method="get" class="d-flex gap-3 align-items-center">
+            <div class="input-group" style="max-width: 350px;">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-start-0 ps-0" placeholder="Tìm kiếm quản lý phim..." th:value="${keyword}">
+            </div>
+            <select name="status" class="form-select text-muted fw-medium" style="max-width: 150px;">
+                <option value="">Trạng thái</option>
+                <option value="NOW_SHOWING" th:selected="${statusFilter == 'NOW_SHOWING'}">Đang chiếu</option>
+                <option value="COMING_SOON" th:selected="${statusFilter == 'COMING_SOON'}">Sắp chiếu</option>
+                <option value="ENDED" th:selected="${statusFilter == 'ENDED'}">Đã kết thúc</option>
+            </select>
+            <button type="submit" class="btn btn-outline-secondary px-4 fw-medium">Bộ lọc</button>
+
+            <div class="ms-auto small text-muted"><span th:text="${movies.size()}">4</span> kết quả</div>
+        </form>
+    </div>
+
+    <!-- Bảng Dữ Liệu -->
+    <div class="bg-white rounded-3 shadow-sm border border-light overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small fw-bold" style="font-size: 0.75rem;">
+                <tr>
+                    <th class="py-3 ps-4 border-0">PHIM <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th class="py-3 border-0">THỜI LƯỢNG <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th class="py-3 border-0">KHỞI CHIẾU <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th class="py-3 border-0">ĐẠO DIỄN <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th class="py-3 border-0">THỂ LOẠI <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th class="py-3 border-0 text-center">TRẠNG THÁI <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th class="py-3 pe-4 border-0 text-end">THAO TÁC</th>
+                </tr>
+                </thead>
+                <tbody class="border-top-0">
+                <tr th:each="m : ${movies}">
+                    <td class="ps-4 py-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img th:src="@{${m.posterUrl != null ? m.posterUrl : '/images/posters/default.jpg'}}" class="rounded-2" style="width: 45px; height: 65px; object-fit: cover;">
+                            <div>
+                                <div class="fw-bold text-dark mb-1" th:text="${m.title}">Tên phim</div>
+                                <div class="small text-muted" th:text="${m.director}">Tên đạo diễn</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-muted small" th:text="${m.duration + ' phút'}">120 phút</td>
+                    <td class="text-muted small" th:text="${m.releaseDate != null ? #temporals.format(m.releaseDate, 'dd/MM/yyyy') : '--'}">01/01/2024</td>
+                    <td class="text-muted small" th:text="${m.director}">Denis</td>
+                    <td>
+                        <!-- Lấy 1 thể loại đầu tiên in badge xanh (Khớp hình) -->
+                        <span th:if="${m.genres != null and !m.genres.isEmpty()}"
+                              class="badge bg-info-subtle text-info-emphasis px-3 py-2 rounded-1 fw-bold"
+                              th:text="${m.genres[0].name}">Khoa học</span>
+                    </td>
+                    <td class="text-center">
+                        <span th:if="${m.status == 'NOW_SHOWING'}" class="badge bg-success-subtle text-success px-3 py-2 rounded-1 fw-bold">Đang chiếu</span>
+                        <span th:if="${m.status == 'COMING_SOON'}" class="badge bg-warning-subtle text-warning px-3 py-2 rounded-1 fw-bold">Sắp chiếu</span>
+                        <span th:if="${m.status == 'ENDED'}" class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-1 fw-bold">Đã kết thúc</span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <a th:href="@{/admin/movie/edit/{id}(id=${m.id})}" class="btn btn-sm btn-link text-muted text-decoration-none px-1 d-inline-flex flex-column align-items-center">
+                            <i class="bi bi-pencil mb-1"></i> <span style="font-size: 0.65rem;">Sửa</span>
+                        </a>
+                        <form th:action="@{/admin/movie/delete/{id}(id=${m.id})}" method="post" class="d-inline" data-confirm="Xóa bộ phim này?">
+                            <button type="submit" class="btn btn-sm btn-link text-muted text-decoration-none px-1 d-inline-flex flex-column align-items-center">
+                                <i class="bi bi-trash mb-1"></i> <span style="font-size: 0.65rem;">Xóa</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Phân trang -->
+        <div class="d-flex justify-content-between align-items-center p-3 border-top bg-light" th:if="${totalPages > 0}">
+            <div class="small text-muted">Hiển thị trang <span th:text="${currentPage + 1}">1</span>/<span th:text="${totalPages}">2</span></div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                        <a class="page-link text-dark" th:href="@{/admin/movie/list(page=${currentPage - 1}, q=${keyword}, status=${statusFilter})}">&lsaquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/admin/movie/list(page=${i}, q=${keyword}, status=${statusFilter})}" th:text="${i + 1}" th:style="${currentPage == i ? 'background-color: #0f172a; border-color: #0f172a;' : 'color: #0f172a;'}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                        <a class="page-link text-dark" th:href="@{/admin/movie/list(page=${currentPage + 1}, q=${keyword}, status=${statusFilter})}">&rsaquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
 </body>
 </html>

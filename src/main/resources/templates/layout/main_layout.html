@@ -5,26 +5,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title layout:title-pattern="$CONTENT_TITLE - CineVerse">CineVerse</title>
+
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/bootstrap-icons.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <th:block layout:fragment="css"></th:block>
 </head>
-<body class="d-flex flex-column min-vh-100">
+
+<!-- BỔ SUNG height: auto !important; để nội dung dài tự động đẩy Footer xuống -->
+<body class="d-flex flex-column bg-light" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding-top: 76px; min-height: 100vh; height: auto !important; overflow-x: hidden;">
 
 <div th:replace="~{layout/header :: header}"></div>
 
-<main class="flex-grow-1">
-    <div class="container mt-3">
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+<!-- Class flex-grow-1 giúp thẻ main tự co giãn đẩy footer xuống đáy nếu trang ngắn -->
+<main class="flex-grow-1 d-flex flex-column w-100">
+    <div class="container mt-4">
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">
             <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}"></span>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
         </div>
-        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm" role="alert">
             <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
         </div>
     </div>
+
     <th:block layout:fragment="content"></th:block>
 </main>
 
