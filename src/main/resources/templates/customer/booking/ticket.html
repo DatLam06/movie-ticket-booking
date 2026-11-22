@@ -18,23 +18,93 @@
             }
 
             .ticket-card {
-                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                transition: transform 0.35s ease, box-shadow 0.35s ease, background-color 0.4s ease, filter 0.4s ease;
                 border-radius: 1.25rem;
-                background-color: #ffffff;
-                border: 1px solid #e9ecef !important;
                 width: 100%;
                 max-width: 380px;
                 margin: 0 auto;
             }
-            .ticket-card:hover {
+
+
+            .ticket-card.ticket-valid {
+                background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+                border: 2px solid #22c55e !important;
+                box-shadow: 0 10px 24px rgba(34, 197, 94, 0.14) !important;
+            }
+            .ticket-card.ticket-valid:hover {
                 transform: translateY(-8px);
-                box-shadow: 0 15px 30px rgba(196, 154, 108, 0.2) !important;
+                box-shadow: 0 16px 32px rgba(22, 163, 74, 0.24) !important;
+            }
+            .ticket-valid .ticket-header {
+                background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+                color: #ffffff;
+            }
+            .ticket-valid .seat-highlight {
+                color: #15803d;
+            }
+            .ticket-valid .info-box {
+                background-color: #ffffff;
+                border-color: #bbf7d0 !important;
+            }
+
+
+            .ticket-card.ticket-used {
+                background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
+                border: 1.5px solid #cbd5e1 !important;
+                opacity: 0.78;
+                filter: grayscale(85%);
+                box-shadow: none !important;
+            }
+            .ticket-card.ticket-used:hover {
+                transform: none;
+            }
+            .ticket-used .ticket-header {
+                background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
+                color: #e5e7eb;
+            }
+            .ticket-used .seat-highlight {
+                color: #6b7280;
+            }
+            .ticket-used .info-box {
+                background-color: #e5e7eb;
+                border-color: #d1d5db !important;
+            }
+
+
+            .qr-wrapper {
+                position: relative;
+                display: inline-block;
+            }
+            .ticket-used .qr-image {
+                opacity: 0.32;
+                filter: blur(0.6px);
+            }
+            .used-stamp {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(-14deg);
+                border: 2.5px solid #475569;
+                background-color: rgba(248, 250, 252, 0.92);
+                color: #334155;
+                font-weight: 800;
+                font-size: 0.85rem;
+                letter-spacing: 1.5px;
+                padding: 4px 12px;
+                border-radius: 6px;
+                text-transform: uppercase;
+                white-space: nowrap;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+                pointer-events: none;
             }
 
             .ticket-divider {
-                border-top: 2px dashed #dee2e6;
+                border-top: 2px dashed #cbd5e1;
                 margin: 1.5rem -1.5rem;
                 position: relative;
+            }
+            .ticket-valid .ticket-divider {
+                border-top-color: #86efac;
             }
             .ticket-divider::before, .ticket-divider::after {
                 content: '';
@@ -47,11 +117,6 @@
             }
             .ticket-divider::before { left: -12px; }
             .ticket-divider::after { right: -12px; }
-
-            .bg-premium-gold {
-                background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
-                color: #ffc107;
-            }
         </style>
     </th:block>
 </head>
@@ -70,27 +135,33 @@
             </span>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4" id="tickets-container">
             <th:block th:each="detail : ${booking.bookingDetails}">
                 <div class="col-md-6 col-xl-4">
-                    <div class="card shadow-sm h-100 overflow-hidden ticket-card">
+                    <div class="card h-100 overflow-hidden ticket-card"
+                         th:classappend="${detail.checkedInAt == null} ? 'ticket-valid' : 'ticket-used'"
+                         th:data-ticket-code="${detail.ticketCode}"
+                         th:data-checked-in="${detail.checkedInAt != null}">
 
-                        <div class="p-3 text-center bg-premium-gold">
-                            <h5 class="fw-bold mb-0" style="letter-spacing: 1px; color: #ffc107;">CINEVERSE TICKET</h5>
+
+                        <div class="p-3 text-center ticket-header">
+                            <h5 class="fw-bold mb-0" style="letter-spacing: 1px;">CINEVERSE TICKET</h5>
                         </div>
 
                         <div class="card-body p-4 text-center position-relative">
                             <h4 class="card-title fw-bold text-uppercase mb-3 text-dark"
                                 th:text="${booking.showtime.movie.title}">Tên Phim</h4>
 
-                            <div class="bg-light rounded-3 p-3 mb-4 text-start text-dark border">
+                            <div class="rounded-3 p-3 mb-4 text-start text-dark border info-box">
                                 <p class="mb-2">
-                                    <i class="bi bi-geo-alt-fill me-2" style="color: #c49a6c;"></i>
+                                    <i class="bi bi-geo-alt-fill me-2"
+                                       th:style="${detail.checkedInAt == null} ? 'color: #16a34a;' : 'color: #6b7280;'"></i>
                                     <span th:text="${booking.showtime.room.cinema != null ? booking.showtime.room.cinema.cinemaName : 'CineVerse Cinema'}">CineVerse</span>
                                     - <span th:text="${booking.showtime.room.roomName}">Phòng chiếu</span>
                                 </p>
                                 <p class="mb-0">
-                                    <i class="bi bi-clock-fill me-2" style="color: #c49a6c;"></i>
+                                    <i class="bi bi-clock-fill me-2"
+                                       th:style="${detail.checkedInAt == null} ? 'color: #16a34a;' : 'color: #6b7280;'"></i>
                                     <span th:text="${#temporals.format(booking.showtime.startTime, 'HH:mm')}">19:00</span>
                                     <span th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy')}">26/10/2026</span>
                                 </p>
@@ -100,18 +171,34 @@
 
                             <div class="d-flex justify-content-center align-items-center mb-3">
                                 <span class="text-muted me-3">Ghế ngồi:</span>
-                                <span class="fs-1 fw-bold" style="color: #c49a6c;" th:text="${detail.seat.seatNumber}">E6</span>
+                                <span class="fs-1 fw-bold seat-highlight" th:text="${detail.seat.seatNumber}">E6</span>
                             </div>
+
 
                             <div class="mb-3">
-                                <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=' + ${detail.ticketCode}"
-                                     alt="QR Code" class="img-fluid border p-2 rounded-3 bg-white shadow-sm">
+                                <div class="qr-wrapper">
+                                    <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=' + ${detail.ticketCode}"
+                                         alt="QR Code" class="img-fluid border p-2 rounded-3 bg-white shadow-sm qr-image">
+                                    <div class="used-stamp" th:if="${detail.checkedInAt != null}">
+                                        ĐÃ XỬ LÝ
+                                    </div>
+                                </div>
                             </div>
 
-                            <p class="text-muted small mb-3">Mã vé: <span th:text="${detail.ticketCode}">TK-01</span></p>
+                            <p class="text-muted small mb-3">Mã vé: <strong th:text="${detail.ticketCode}">TK-01</strong></p>
 
-                            <div class="badge w-100 py-2 fs-6 text-success bg-success-subtle border border-success-subtle fw-semibold">
-                                <i class="bi bi-check-circle-fill me-1"></i> Đã thanh toán / Chưa sử dụng
+
+                            <div th:if="${detail.checkedInAt == null}"
+                                 class="badge w-100 py-2 fs-6 text-white fw-semibold shadow-sm"
+                                 style="background-color: #16a34a;">
+                                <i class="bi bi-qr-code-scan me-1"></i> Sẵn sàng soát vé • Chưa sử dụng
+                            </div>
+
+
+                            <div th:if="${detail.checkedInAt != null}"
+                                 class="badge w-100 py-2 fs-6 text-secondary bg-secondary-subtle border border-secondary-subtle fw-semibold">
+                                <i class="bi bi-check2-all me-1"></i> Đã xử lý lúc
+                                <span th:text="${#temporals.format(detail.checkedInAt, 'HH:mm dd/MM')}">19:05 26/10</span>
                             </div>
                         </div>
                     </div>
@@ -129,6 +216,38 @@
 </div>
 
 <th:block layout:fragment="js">
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            function syncTicketStatus() {
+                const validTickets = document.querySelectorAll('.ticket-card[data-checked-in="false"]');
+
+                if (validTickets.length === 0) return;
+
+                fetch(window.location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(res => res.text())
+                    .then(html => {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        const newContainer = doc.getElementById('tickets-container');
+                        const currentContainer = document.getElementById('tickets-container');
+
+                        if (newContainer && currentContainer) {
+                            const updatedUsedCount = newContainer.querySelectorAll('.ticket-card[data-checked-in="true"]').length;
+                            const currentUsedCount = currentContainer.querySelectorAll('.ticket-card[data-checked-in="true"]').length;
+
+
+                            if (updatedUsedCount > currentUsedCount) {
+                                currentContainer.innerHTML = newContainer.innerHTML;
+                            }
+                        }
+                    })
+                    .catch(err => console.debug('Sync ticket status:', err));
+            }
+
+            setInterval(syncTicketStatus, 3000);
+        });
+    </script>
 </th:block>
 </body>
 </html>
