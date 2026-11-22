@@ -53,18 +53,16 @@
                 text-align: center;
                 padding: 10px;
             }
-            .qr-placeholder {
-                width: 160px;
-                height: 160px;
-                background: #fff;
-                border: 1px dashed #ccc;
+            .qr-real-img {
+                width: 165px;
+                height: 165px;
+                background: #ffffff;
+                border: 1px solid #dee2e6;
+                padding: 8px;
+                border-radius: 10px;
                 margin: 0 auto 12px auto;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 8px;
-                font-size: 0.85em;
-                color: #666;
+                display: block;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             }
         </style>
     </th:block>
@@ -111,41 +109,40 @@
                 </div>
             </main>
 
-
             <aside class="booking-card booking-card-pad">
                 <h2 class="booking-section-title">Phương thức thanh toán</h2>
 
                 <form th:action="@{/booking/payment/{id}(id=${booking.id})}" th:object="${paymentRequestDTO}" method="post" id="paymentForm">
-
 
                     <label class="payment-method-card">
                         <input type="radio" name="paymentMethod" id="methodCard" value="CARD" checked onclick="togglePaymentMethod('card')">
                         <span class="payment-method-info">💳 Thẻ ngân hàng quốc tế (Visa / Mastercard / JCB)</span>
                     </label>
 
-
                     <div id="cardDetails" class="payment-details-box">
                         <div style="margin-bottom: 12px;">
-                            <label style="display: block; font-size: 0.85em; margin-bottom: 4px; color: #495057; font-weight: 500;">Số thẻ (Đuôi 0000 để mô phỏng lỗi)</label>
-                            <input type="text" th:field="*{cardNumber}" placeholder="4000 1234 5678 9010" style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
+                            <input type="tel" id="cardNumberInput" th:field="*{cardNumber}" placeholder="4000 1234 5678 9010" inputmode="numeric" maxlength="19" autocomplete="off" required
+                                   style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em; letter-spacing: 0.5px;">
                             <div th:if="${#fields.hasErrors('cardNumber')}" th:errors="*{cardNumber}" style="color: #dc3545; font-size: 0.8em; margin-top: 4px;"></div>
                         </div>
                         <div style="margin-bottom: 12px;">
                             <label style="display: block; font-size: 0.85em; margin-bottom: 4px; color: #495057; font-weight: 500;">Tên chủ thẻ</label>
-                            <input type="text" th:field="*{cardHolderName}" placeholder="NGUYEN VAN A" style="text-transform: uppercase; width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
+                            <input type="text" id="cardHolderInput" th:field="*{cardHolderName}" placeholder="NGUYEN VAN A" maxlength="50" autocomplete="off" required
+                                   style="text-transform: uppercase; width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
                         </div>
                         <div style="display: flex; gap: 12px;">
                             <div style="flex: 1;">
                                 <label style="display: block; font-size: 0.85em; margin-bottom: 4px; color: #495057; font-weight: 500;">Ngày hết hạn</label>
-                                <input type="text" th:field="*{expiryDate}" placeholder="MM/YY" style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
+                                <input type="tel" id="expiryDateInput" th:field="*{expiryDate}" placeholder="MM/YY" inputmode="numeric" maxlength="5" autocomplete="off" required
+                                       style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
                             </div>
                             <div style="flex: 1;">
                                 <label style="display: block; font-size: 0.85em; margin-bottom: 4px; color: #495057; font-weight: 500;">CVV</label>
-                                <input type="password" th:field="*{cvv}" placeholder="123" maxlength="4" style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
+                                <input type="password" id="cvvInput" th:field="*{cvv}" placeholder="123" inputmode="numeric" maxlength="4" autocomplete="off" required
+                                       style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em;">
                             </div>
                         </div>
                     </div>
-
 
                     <label class="payment-method-card">
                         <input type="radio" name="paymentMethod" id="methodMomo" value="MOMO" onclick="togglePaymentMethod('momo')">
@@ -153,11 +150,11 @@
                     </label>
                     <div id="momoDetails" class="payment-details-box" style="display: none;">
                         <div class="qr-box">
-                            <div class="qr-placeholder">[Mã QR MoMo / ZaloPay]</div>
+                            <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=165x165&data=CINEVERSE_MOMO_' + ${booking.bookingCode}"
+                                 alt="QR MoMo" class="qr-real-img">
                             <p style="font-size: 0.85em; color: #666; margin: 0;">Mở ứng dụng MoMo hoặc ZaloPay để quét mã QR thanh toán nhanh.</p>
                         </div>
                     </div>
-
 
                     <label class="payment-method-card">
                         <input type="radio" name="paymentMethod" id="methodQR" value="BANK_QR" onclick="togglePaymentMethod('qr')">
@@ -165,13 +162,13 @@
                     </label>
                     <div id="qrDetails" class="payment-details-box" style="display: none;">
                         <div class="qr-box">
-                            <div class="qr-placeholder">[Mã VietQR Ngân hàng]</div>
+                            <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=165x165&data=CINEVERSE_VIETQR_' + ${booking.bookingCode}"
+                                 alt="VietQR" class="qr-real-img">
                             <p style="font-size: 0.85em; color: #666; margin: 0;">Sử dụng app Ngân hàng bất kỳ để quét mã chuyển khoản tự động.</p>
                         </div>
                     </div>
 
                     <button type="submit" class="booking-btn booking-btn-full" style="margin-top: 10px; padding: 12px; font-size: 1em; font-weight: bold;">Xác nhận thanh toán →</button>
-                    <p class="booking-note text-center mt-3" style="color: #6c757d; font-size: 0.85em;">Mẹo: Nhập số thẻ kết thúc bằng 0000 để kiểm tra giao dịch thất bại.</p>
                 </form>
             </aside>
         </div>
@@ -181,10 +178,121 @@
 <th:block layout:fragment="js">
     <script>
         function togglePaymentMethod(type) {
-            document.getElementById('cardDetails').style.display = (type === 'card') ? 'block' : 'none';
+            const isCard = (type === 'card');
+            document.getElementById('cardDetails').style.display = isCard ? 'block' : 'none';
             document.getElementById('momoDetails').style.display = (type === 'momo') ? 'block' : 'none';
             document.getElementById('qrDetails').style.display = (type === 'qr') ? 'block' : 'none';
+
+            ['cardNumberInput', 'cardHolderInput', 'expiryDateInput', 'cvvInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.required = isCard;
+            });
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const cardNumberInput = document.getElementById('cardNumberInput');
+            const cardHolderInput = document.getElementById('cardHolderInput');
+            const expiryDateInput = document.getElementById('expiryDateInput');
+            const cvvInput = document.getElementById('cvvInput');
+            const paymentForm = document.getElementById('paymentForm');
+
+
+            function allowOnlyDigits(e) {
+                if (e.isComposing || e.keyCode === 229 || e.key === 'Unidentified') return;
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key.length > 1) return; // Backspace, Delete, Tab, Arrow...
+                if (!/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                }
+            }
+
+
+            function applyFormatted(input, formatted) {
+                const oldValue = input.value;
+                const caret = input.selectionStart;
+                const wasAtEnd = caret === null || caret >= oldValue.length;
+                const digitsBeforeCaret = oldValue.slice(0, caret).replace(/\D/g, '').length;
+
+                if (oldValue === formatted) return;
+                input.value = formatted;
+
+                if (wasAtEnd) {
+                    input.setSelectionRange(formatted.length, formatted.length);
+                    return;
+                }
+                let pos = 0, count = 0;
+                while (pos < formatted.length && count < digitsBeforeCaret) {
+                    if (/\d/.test(formatted[pos])) count++;
+                    pos++;
+                }
+                input.setSelectionRange(pos, pos);
+            }
+
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('keydown', allowOnlyDigits);
+                cardNumberInput.addEventListener('input', function () {
+                    const digits = this.value.replace(/\D/g, '').slice(0, 16);
+                    const groups = digits.match(/.{1,4}/g);
+                    applyFormatted(this, groups ? groups.join(' ') : '');
+                });
+            }
+
+            if (cardHolderInput) {
+                cardHolderInput.addEventListener('keydown', function (e) {
+                    if (e.isComposing || e.keyCode === 229 || e.key === 'Unidentified') return;
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (e.key.length > 1 || e.key === ' ') return;
+                    if (!/^[a-zA-Z]$/.test(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+                cardHolderInput.addEventListener('input', function () {
+                    const cleaned = this.value
+                        .replace(/[^a-zA-Z\s]/g, '')
+                        .replace(/\s{2,}/g, ' ')
+                        .toUpperCase();
+                    applyFormatted(this, cleaned);
+                });
+            }
+
+            if (expiryDateInput) {
+                expiryDateInput.addEventListener('keydown', allowOnlyDigits);
+                expiryDateInput.addEventListener('input', function () {
+                    let digits = this.value.replace(/\D/g, '').slice(0, 4);
+                    if (digits.length >= 1 && parseInt(digits[0], 10) > 1) {
+                        digits = '0' + digits;
+                    }
+                    if (digits.length >= 2) {
+                        const month = parseInt(digits.slice(0, 2), 10);
+                        if (month === 0) digits = '01' + digits.slice(2);
+                        else if (month > 12) digits = '12' + digits.slice(2);
+                    }
+                    digits = digits.slice(0, 4);
+                    applyFormatted(this, digits.length > 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits);
+                });
+            }
+
+            if (cvvInput) {
+                cvvInput.addEventListener('keydown', allowOnlyDigits);
+                cvvInput.addEventListener('input', function () {
+                    applyFormatted(this, this.value.replace(/\D/g, '').slice(0, 4));
+                });
+            }
+
+            if (paymentForm) {
+                paymentForm.addEventListener('submit', function (e) {
+                    if (!document.getElementById('methodCard').checked) return;
+                    const rawCard = cardNumberInput.value.replace(/\s/g, '');
+                    const holder = cardHolderInput.value.trim();
+                    const expiry = expiryDateInput.value;
+                    const cvv = cvvInput.value;
+
+                    if (rawCard.length < 16 || !holder || expiry.length < 5 || cvv.length < 3) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        });
     </script>
 </th:block>
 </body>
