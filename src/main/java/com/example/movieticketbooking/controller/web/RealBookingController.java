@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class RealBookingController {
@@ -53,7 +54,9 @@ public class RealBookingController {
     }
     @GetMapping("/booking/confirm/{bookingId}")
     public String confirm(@PathVariable Integer bookingId, Authentication auth, Model model) {
-        model.addAttribute("booking", service.getOwnedBooking(bookingId, currentUser(auth).getId()));
+        Booking booking = service.getOwnedBooking(bookingId, currentUser(auth).getId());
+        model.addAttribute("booking", booking);
+        addDetailDisplay(model, booking);
         model.addAttribute("bookingSeats", service.getBookingSeatNumbers(bookingId));
         return "customer/booking/real_confirm";
     }
@@ -62,17 +65,33 @@ public class RealBookingController {
         model.addAttribute("bookings", service.getHistory(currentUser(auth).getId(), tab));
         model.addAttribute("tab", tab);
         model.addAttribute("tabs", List.of("ALL", "PENDING", "CONFIRMED", "CANCELLED", "EXPIRED"));
+        model.addAttribute("tabLabels", Map.of(
+                "ALL", "Tất cả", "PENDING", "Chờ thanh toán",
+                "CONFIRMED", "Đã xác nhận", "CANCELLED", "Đã hủy",
+                "EXPIRED", "Hết hạn"));
         return "customer/booking/history";
     }
     @GetMapping("/customer/booking/{id}")
     public String detail(@PathVariable Integer id, Authentication auth, Model model) {
-        model.addAttribute("booking", service.getOwnedBooking(id, currentUser(auth).getId()));
+        Booking booking = service.getOwnedBooking(id, currentUser(auth).getId());
+        model.addAttribute("booking", booking);
+        addDetailDisplay(model, booking);
         model.addAttribute("bookingSeats", service.getBookingSeatNumbers(id));
         return "customer/booking/real_confirm";
     }
+    private void addDetailDisplay(Model model, Booking booking) {
+        model.addAttribute("canCancelConfirmed", "CONFIRMED".equals(booking.getStatus())
+                && !LocalDateTime.now().plusHours(2).isAfter(booking.getShowtime().getStartTime()));
+        model.addAttribute("canPayPending", "PENDING".equals(booking.getStatus())
+                && booking.getExpiresAt() != null && LocalDateTime.now().isBefore(booking.getExpiresAt()));
+        model.addAttribute("statusLabels", Map.of(
+                "PENDING", "Chờ thanh toán", "CONFIRMED", "Đã xác nhận",
+                "CANCELLED", "Đã hủy", "EXPIRED", "Hết hạn"));
+    }
+
     @PostMapping("/customer/booking/{id}/cancel-pending")
     public String cancelPending(@PathVariable Integer id, Authentication auth, RedirectAttributes flash) {
-        try { service.cancelPending(id, currentUser(auth).getId()); flash.addFlashAttribute("message", "Đã hủy giữ ghế"); }
+        try { service.cancelPending(id, currentUser(auth).getId()); flash.addFlashAttribute("successMessage", "Đã hủy giữ ghế"); }
         catch (IllegalArgumentException ex) { flash.addFlashAttribute("errorMessage", ex.getMessage()); }
         return "redirect:/customer/booking/" + id;
     }
