@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** TV3 - Hai trang công khai: danh sách rạp (/cinemas) và chọn suất chiếu (/booking/showtimes). */
 @Controller
 public class CinemaController {
     private static final int PAGE_SIZE = 6;

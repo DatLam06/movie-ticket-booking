@@ -9,7 +9,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** TV3 - Lưới ghế của phòng: /admin/seat/list?roomId=, đổi loại và trạng thái ghế. */
 @Controller
 @RequestMapping("/admin/seat")
 public class AdminSeatController {
