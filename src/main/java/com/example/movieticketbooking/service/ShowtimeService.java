@@ -105,7 +105,7 @@ public class ShowtimeService {
         if (!isNew && (movieChanged || roomChanged || startChanged) && showtimes.countBookings(id) > 0) {
             throw new BusinessRuleException("startTime",
                     "Suất chiếu đã có đơn đặt vé nên không được đổi phim, phòng hoặc giờ chiếu. "
-                            + "Hãy chuyển suất này sang CANCELLED rồi tạo suất mới.");
+                            );
         }
 
         if ("AVAILABLE".equals(dto.getStatus())) {
@@ -138,7 +138,7 @@ public class ShowtimeService {
         long bookingCount = showtimes.countBookings(id);
         if (bookingCount > 0) {
             throw new BusinessRuleException("Không thể xóa vì suất chiếu đã có " + bookingCount
-                    + " đơn đặt vé. Hãy chuyển sang trạng thái CANCELLED.");
+                    + " đơn đặt vé.");
         }
         showtimes.delete(st);
     }
