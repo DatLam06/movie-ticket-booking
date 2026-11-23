@@ -9,15 +9,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Các lớp hiển thị cho trang "Chọn suất chiếu" (TV3): ngày -> rạp -> loại phòng -> giờ chiếu.
- * Dùng class thường có getter (thay vì record) để Thymeleaf/SpEL đọc thuộc tính chắc chắn.
- */
+
 public class ShowtimeScheduleDTO {
     private ShowtimeScheduleDTO() {
     }
 
-    /** Một ô ngày trong dải 5 ngày. */
     @Getter
     @AllArgsConstructor
     public static class DayTab {
@@ -28,7 +24,6 @@ public class ShowtimeScheduleDTO {
         private boolean active;
     }
 
-    /** Một nút giờ chiếu. started = true thì làm mờ, không bấm được. */
     @Getter
     @AllArgsConstructor
     public static class Slot {
@@ -39,7 +34,6 @@ public class ShowtimeScheduleDTO {
         private boolean started;
     }
 
-    /** Nhóm các giờ chiếu cùng loại phòng (2D/3D/IMAX) trong một rạp. */
     @Getter
     @AllArgsConstructor
     public static class FormatGroup {
@@ -47,7 +41,6 @@ public class ShowtimeScheduleDTO {
         private List<Slot> slots;
     }
 
-    /** Một rạp và các nhóm loại phòng của nó. */
     @Getter
     @AllArgsConstructor
     public static class CinemaSchedule {

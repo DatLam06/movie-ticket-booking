@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
-/** TV3 - Nghiệp vụ Phòng chiếu và sinh ghế tự động. */
 @Service
 public class RoomService {
     private final RoomRepository rooms;

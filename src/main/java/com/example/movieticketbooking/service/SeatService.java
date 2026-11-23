@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** TV3 - Xem lưới ghế của phòng, đổi loại ghế và trạng thái (ghế hỏng). Ghế do RoomService sinh khi tạo phòng. */
 @Service
 public class SeatService {
     private static final Set<String> TYPES = Set.of("NORMAL", "VIP", "COUPLE");

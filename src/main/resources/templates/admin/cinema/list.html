@@ -64,7 +64,7 @@
                         <span th:if="${c.status != 'ACTIVE'}" class="badge text-bg-secondary">Ngừng</span>
                     </td>
                     <td class="text-end text-nowrap">
-                        <a th:href="@{/admin/room/create(cinemaId=${c.id})}" class="btn btn-sm btn-outline-secondary" title="Thêm phòng cho rạp này"><i class="bi bi-door-open"></i></a>
+                        <a th:href="@{/admin/room/create(cinemaId=${c.id})}" class="btn btn-sm btn-outline-secondary" title="Thêm phòng cho rạp này"><i class="bi bi-door-open"></i>Thêm phòng cho rạp này</a>
                         <a th:href="@{/admin/cinema/edit/{id}(id=${c.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
                         <form th:action="@{/admin/cinema/delete/{id}(id=${c.id})}" method="post" class="d-inline"
                               th:attr="data-confirm='Bạn có chắc muốn xóa rạp ' + ${c.cinemaName} + '?'">

@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** TV3 - Truy vấn ghế vật lý của phòng. (Sơ đồ ghế theo suất chiếu do TV4 làm trong SeatBookingRepository.) */
 public interface SeatRepository extends JpaRepository<Seat, Integer> {
 
     List<Seat> findByRoom_IdOrderByRowLabelAscColNumberAsc(Integer roomId);

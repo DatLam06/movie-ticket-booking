@@ -74,7 +74,9 @@
                     <form th:action="@{/admin/seat/row-type}" method="post" class="ms-2 d-flex gap-1">
                         <input type="hidden" name="roomId" th:value="${roomId}">
                         <input type="hidden" name="rowLabel" th:value="${entry.key}">
-                        <select name="seatType" class="form-select form-select-sm" style="width:100px" aria-label="Loại cả hàng">
+                        <select name="seatType" class="form-select form-select-sm" style="width:130px"
+                                aria-label="Loại cả hàng" required>
+                            <option value="" selected disabled>Đổi cả hàng...</option>
                             <option value="NORMAL">Thường</option>
                             <option value="VIP">VIP</option>
                             <option value="COUPLE">Đôi</option>

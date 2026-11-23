@@ -11,7 +11,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Dữ liệu form Suất chiếu (TV3). Giờ kết thúc không nhập: end = start + thời lượng phim. */
 @Data
 public class ShowtimeDTO {
     private Integer id;
