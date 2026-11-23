@@ -10,16 +10,8 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * TV3 - Truy vấn suất chiếu. (TV4 có ShowtimeLockRepository riêng để khóa dòng PESSIMISTIC_WRITE.)
- * Tham số rỗng ("") hoặc 0 nghĩa là không lọc theo tham số đó.
- */
-public interface ShowtimeRepository extends JpaRepository<Showtime, Integer> {
 
-    /**
-     * Kiểm tra chồng giờ: hai khoảng [s1,e1] và [s2,e2] giao nhau khi s1 < e2 và e1 > s2.
-     * Ở đây: start_cũ < end_mới VÀ end_cũ > start_mới. excludeId = 0 khi tạo mới, = id đang sửa khi cập nhật.
-     */
+public interface ShowtimeRepository extends JpaRepository<Showtime, Integer> {
     @Query("select count(s) from Showtime s where s.room.id = :roomId and s.status = 'AVAILABLE' " +
            "and s.startTime < :newEnd and s.endTime > :newStart " +
            "and (:excludeId = 0 or s.id <> :excludeId)")

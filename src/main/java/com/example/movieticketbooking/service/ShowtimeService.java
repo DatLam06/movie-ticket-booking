@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** TV3 - Nghiệp vụ Suất chiếu (quản trị) và dữ liệu cho trang "Chọn suất chiếu" (khách). */
 @Service
 public class ShowtimeService {
     private static final DateTimeFormatter FULL = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
@@ -78,10 +77,9 @@ public class ShowtimeService {
         return dto;
     }
 
-    /** Phim cho ô chọn ở form: phim chưa ENDED, cộng thêm phim hiện tại của suất đang sửa (nếu đã ENDED). */
     @Transactional(readOnly = true)
     public List<Movie> movieOptions(Integer currentMovieId) {
-        List<Movie> list = new ArrayList<>(movies.findByStatusInOrderByTitleAsc(List.of("NOW_SHOWING", "COMING_SOON")));
+        List<Movie> list = new ArrayList<>(movies.findByStatusInOrderByTitleAsc(List.of("NOW_SHOWING")));
         if (currentMovieId != null && list.stream().noneMatch(m -> m.getId().equals(currentMovieId))) {
             movies.findById(currentMovieId).ifPresent(list::add);
         }
