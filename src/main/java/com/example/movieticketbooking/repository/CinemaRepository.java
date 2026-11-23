@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-/** TV3 - Truy vấn rạp chiếu. Tham số tìm kiếm rỗng ("") nghĩa là không lọc. */
 public interface CinemaRepository extends JpaRepository<Cinema, Integer> {
 
     @Query("select c from Cinema c where " +

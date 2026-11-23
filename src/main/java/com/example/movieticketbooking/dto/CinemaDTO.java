@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/** Dữ liệu form Rạp chiếu (TV3). */
 @Data
 public class CinemaDTO {
     private Integer id;

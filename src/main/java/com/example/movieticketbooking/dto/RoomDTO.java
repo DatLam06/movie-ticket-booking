@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/** Dữ liệu form Phòng chiếu (TV3). Sức chứa không nhập tay: capacity = totalRows x seatsPerRow. */
 @Data
 public class RoomDTO {
     private Integer id;

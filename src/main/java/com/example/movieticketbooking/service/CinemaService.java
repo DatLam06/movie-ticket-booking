@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** TV3 - Nghiệp vụ Rạp chiếu. */
 @Service
 public class CinemaService {
     private final CinemaRepository cinemas;
@@ -43,7 +42,6 @@ public class CinemaService {
         return cinemas.findAll();
     }
 
-    /** cinemaId -> số phòng, gom bằng 1 câu GROUP BY thay vì đếm từng rạp (tránh N+1). */
     @Transactional(readOnly = true)
     public Map<Integer, Long> roomCounts(Collection<Cinema> list) {
         Map<Integer, Long> result = new HashMap<>();
@@ -91,14 +89,13 @@ public class CinemaService {
         return cinemas.save(c);
     }
 
-    /** Không xóa rạp đã có phòng: báo lỗi thân thiện và gợi ý chuyển sang INACTIVE. */
     @Transactional
     public void delete(Integer id) {
         Cinema c = get(id);
         long roomCount = rooms.countByCinema_Id(id);
         if (roomCount > 0) {
             throw new BusinessRuleException("Không thể xóa vì rạp \"" + c.getCinemaName() + "\" đang có "
-                    + roomCount + " phòng chiếu. Hãy chuyển rạp sang trạng thái ngừng hoạt động (INACTIVE).");
+                    + roomCount + " phòng chiếu.");
         }
         cinemas.delete(c);
     }
