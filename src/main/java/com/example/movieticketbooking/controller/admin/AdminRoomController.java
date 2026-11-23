@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** TV3 - CRUD Phòng chiếu (tạo phòng thì tự sinh ghế): /admin/room/list, /create, /edit/{id}, /delete/{id}. */
 @Controller
 @RequestMapping("/admin/room")
 public class AdminRoomController {

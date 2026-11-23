@@ -16,7 +16,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** TV3 - CRUD Rạp chiếu: /admin/cinema/list, /create, /edit/{id}, /delete/{id}. */
 @Controller
 @RequestMapping("/admin/cinema")
 public class AdminCinemaController {

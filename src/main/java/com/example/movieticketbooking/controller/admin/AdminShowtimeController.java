@@ -20,7 +20,6 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** TV3 - CRUD Suất chiếu: /admin/showtime (và /create, /edit/{id}, /delete/{id}). */
 @Controller
 @RequestMapping("/admin/showtime")
 public class AdminShowtimeController {
