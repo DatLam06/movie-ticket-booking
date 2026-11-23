@@ -60,4 +60,9 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Integer> {
     /** Số đơn đặt vé đã phát sinh trên suất chiếu (mọi trạng thái). */
     @Query("select count(b) from Booking b where b.showtime.id = :showtimeId")
     long countBookings(@Param("showtimeId") Integer showtimeId);
+
+    /** Số suất đang chiếu của phòng: đã bắt đầu nhưng chưa kết thúc. */
+    @Query("select count(s) from Showtime s where s.room.id = :roomId and s.status = 'AVAILABLE' " +
+            "and s.startTime <= :now and s.endTime > :now")
+    long countRunning(@Param("roomId") Integer roomId, @Param("now") LocalDateTime now);
 }

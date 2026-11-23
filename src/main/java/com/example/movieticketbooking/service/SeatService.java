@@ -4,6 +4,7 @@ import com.example.movieticketbooking.entity.Seat;
 import com.example.movieticketbooking.exception.BusinessRuleException;
 import com.example.movieticketbooking.exception.ResourceNotFoundException;
 import com.example.movieticketbooking.repository.SeatRepository;
+import com.example.movieticketbooking.repository.ShowtimeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,9 +20,18 @@ public class SeatService {
     private static final Set<String> STATUSES = Set.of("ACTIVE", "INACTIVE");
 
     private final SeatRepository seats;
+    private final ShowtimeRepository showtimes;
 
-    public SeatService(SeatRepository seats) {
+    public SeatService(SeatRepository seats, ShowtimeRepository showtimes) {
         this.seats = seats;
+        this.showtimes = showtimes;
+    }
+
+    private void ensureRoomNotRunning(Integer roomId) {
+        if (showtimes.countRunning(roomId, LocalDateTime.now()) > 0) {
+            throw new BusinessRuleException(
+                    "Phòng đang có suất chiếu diễn ra nên chưa thể chỉnh sửa ghế. Hãy thử lại khi suất kết thúc.");
+        }
     }
 
     /** Hàng -> danh sách ghế (đã sắp theo cột), giữ đúng thứ tự A, B, C... */
@@ -39,6 +49,9 @@ public class SeatService {
         validate(type, status);
         Seat seat = seats.findById(seatId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ghế có mã " + seatId));
+
+        ensureRoomNotRunning(seat.getRoom().getId());
+
         if ("INACTIVE".equals(status) && "ACTIVE".equals(seat.getStatus())
                 && seats.countLiveTickets(seatId, LocalDateTime.now()) > 0) {
             throw new BusinessRuleException("Ghế " + seat.getSeatNumber()
@@ -53,6 +66,7 @@ public class SeatService {
     @Transactional
     public int updateRowType(Integer roomId, String rowLabel, String type) {
         validate(type, "ACTIVE");
+        ensureRoomNotRunning(roomId);
         List<Seat> row = seats.findByRoom_IdAndRowLabel(roomId, rowLabel);
         if (row.isEmpty()) {
             throw new ResourceNotFoundException("Không tìm thấy hàng ghế " + rowLabel);

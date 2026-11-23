@@ -59,7 +59,6 @@
                         <select id="status" th:field="*{status}" class="form-select" th:errorclass="is-invalid">
                             <option value="AVAILABLE">Đang mở bán (AVAILABLE)</option>
                             <option value="CANCELLED">Đã hủy (CANCELLED)</option>
-                            <option value="ENDED">Đã kết thúc (ENDED)</option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{status}"></div>
                     </div>

@@ -139,7 +139,7 @@ public class RoomService {
         long showtimeCount = showtimes.countByRoom_Id(id);
         if (showtimeCount > 0) {
             throw new BusinessRuleException("Không thể xóa vì phòng \"" + room.getRoomName() + "\" đã có "
-                    + showtimeCount + " suất chiếu. Hãy hủy các suất chiếu (CANCELLED) và ngừng dùng phòng này.");
+                    + showtimeCount + " suất chiếu.");
         }
         seats.deleteAllByRoomId(id);
         rooms.deleteById(id);
