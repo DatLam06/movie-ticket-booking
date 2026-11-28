@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Hóa đơn - ' + ${booking.bookingCode}">Hóa đơn CineVerse</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px 15px;
+            color: #111827;
+        }
+        .actions {
+            max-width: 680px;
+            margin: 0 auto 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn {
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .btn-back { background: #e5e7eb; color: #374151; }
+        .btn-print { background: #b45309; color: #fff; }
+        .invoice-box {
+            max-width: 680px;
+            margin: auto;
+            background: #fff;
+            padding: 35px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px dashed #d1d5db;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        .brand h1 { margin: 0; font-size: 26px; color: #b45309; letter-spacing: 1px; }
+        .brand p { margin: 4px 0 0; font-size: 13px; color: #6b7280; }
+        .meta { text-align: right; font-size: 13px; line-height: 1.6; }
+        .title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 15px 0 20px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 24px;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .info-grid div span { color: #6b7280; display: block; font-size: 12px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        th {
+            background: #f9fafb;
+            text-align: left;
+            padding: 10px 12px;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .text-right { text-align: right; }
+        .total-row td {
+            border-top: 2px solid #111827;
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 16px;
+            padding-top: 14px;
+        }
+        .footer-note {
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 1px dashed #d1d5db;
+            text-align: center;
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .actions { display: none !important; }
+            .invoice-box { box-shadow: none; padding: 10px; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="actions">
+    <a href="javascript:history.back()" class="btn btn-back">&larr; Quay lại</a>
+    <button onclick="window.print()" class="btn btn-print">In hóa đơn / Lưu PDF</button>
+</div>
+
+<div class="invoice-box">
+    <div class="header">
+        <div class="brand">
+            <h1>CINEVERSE</h1>
+            <p>Hệ thống rạp chiếu phim CineVerse Việt Nam</p>
+            <p th:text="${booking.showtime.room.cinema.cinemaName}">CineVerse Landmark 81</p>
+        </div>
+        <div class="meta">
+            <div><strong>Mã đơn:</strong> <span th:text="${booking.bookingCode}">CN2026...</span></div>
+            <div><strong>Mã giao dịch:</strong> <span th:text="${payment.transactionCode}">TXN-...</span></div>
+            <div th:if="${payment.paymentTime != null}">
+                <strong>Ngày thanh toán:</strong>
+                <span th:text="${#temporals.format(payment.paymentTime, 'dd/MM/yyyy HH:mm')}">28/11/2026 21:00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="title">Hóa đơn thanh toán vé xem phim</div>
+
+    <div class="info-grid">
+        <div>
+            <span>Khách hàng</span>
+            <strong th:text="${booking.user.fullName}">Lâm Tấn Đạt</strong>
+        </div>
+        <div>
+            <span>Email</span>
+            <strong th:text="${booking.user.email}">dat@gmail.com</strong>
+        </div>
+        <div>
+            <span>Phim chiếu</span>
+            <strong th:text="${booking.showtime.movie.title}">Lật mặt 7: Một điều ước</strong>
+        </div>
+        <div>
+            <span>Suất chiếu & Phòng</span>
+            <strong th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')} + ' — ' + ${booking.showtime.room.roomName}">
+                28/11/2026 19:00 — IMAX 01
+            </strong>
+        </div>
+        <div>
+            <span>Phương thức thanh toán</span>
+            <strong th:text="${payment.paymentMethod}">CARD</strong>
+        </div>
+        <div>
+            <span>Trạng thái</span>
+            <strong style="color: #059669;">ĐÃ THANH TOÁN</strong>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Vị trí ghế</th>
+            <th>Loại ghế</th>
+            <th>Mã vé soát cổng</th>
+            <th class="text-right">Đơn giá</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="detail, stat : ${booking.bookingDetails}">
+            <td th:text="${stat.count}">1</td>
+            <td><strong th:text="${detail.seat.seatNumber}">A1</strong></td>
+            <td th:text="${detail.seat.seatType}">STANDARD</td>
+            <td style="font-family: monospace;" th:text="${detail.ticketCode}">TK123456</td>
+            <td class="text-right" th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">95,000 đ</td>
+        </tr>
+        <tr class="total-row">
+            <td colspan="4">TỔNG TIỀN THANH TOÁN</td>
+            <td class="text-right" th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">95,000 đ</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="footer-note">
+        Vui lòng xuất trình <strong>Mã vé soát cổng</strong> tại quầy kiểm soát trước giờ chiếu 15 phút.<br>
+        Hóa đơn được xuất tự động từ hệ thống CineVerse. Cảm ơn quý khách!
+    </div>
+</div>
+
+</body>
+</html>

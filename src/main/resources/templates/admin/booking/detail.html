@@ -30,13 +30,23 @@
             <p class="text-muted small mt-1 mb-0">Thông tin ghế, vé và lịch sử thanh toán.</p>
         </div>
 
-        <!-- Chỉ hiện nút Hủy đơn khi đơn đang CONFIRMED -->
-        <form th:if="${booking.status == 'CONFIRMED' or booking.status == 'PENDING'}"
-              th:action="@{/admin/booking/{id}/cancel(id=${booking.id})}"
-              method="post"
-              data-confirm="Bạn có chắc muốn hủy đơn đặt vé này?">
-            <button type="submit" class="btn btn-danger px-4 py-2 fw-bold rounded-3">Hủy đơn</button>
-        </form>
+        <div class="d-flex gap-2">
+            <!-- Nút In hóa đơn cho đơn đã thanh toán -->
+            <a th:if="${booking.status == 'CONFIRMED'}"
+               th:href="@{/booking/{id}/invoice(id=${booking.id})}"
+               target="_blank"
+               class="btn btn-warning px-4 py-2 fw-bold rounded-3 text-white">
+                <i class="bi bi-printer me-1"></i> In hóa đơn
+            </a>
+
+            <!-- Nút Hủy đơn có sẵn -->
+            <form th:if="${booking.status == 'CONFIRMED' or booking.status == 'PENDING'}"
+                  th:action="@{/admin/booking/{id}/cancel(id=${booking.id})}"
+                  method="post"
+                  data-confirm="Bạn có chắc muốn hủy đơn đặt vé này?">
+                <button type="submit" class="btn btn-danger px-4 py-2 fw-bold rounded-3">Hủy đơn</button>
+            </form>
+        </div>
     </div>
 
     <!-- Thanh tóm tắt 4 cột -->

@@ -96,7 +96,20 @@ public class PaymentService {
                 }
             }
         }
+
+        if (booking.getUser() != null) {
+            booking.getUser().getFullName();
+            booking.getUser().getEmail();
+        }
+
         return booking;
+    }
+
+
+    @Transactional(readOnly = true)
+    public Payment getSuccessfulPayment(Integer bookingId) {
+        return paymentRepository.findByBooking_IdAndStatus(bookingId, "SUCCESS")
+                .orElseThrow(() -> new IllegalStateException("Đơn hàng chưa thanh toán thành công nên không thể xuất hóa đơn."));
     }
 
 }
