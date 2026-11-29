@@ -42,6 +42,8 @@ public class PaymentService {
         payment.setAmount(booking.getTotalAmount());
         payment.setPaymentMethod(dto.getPaymentMethod() != null ? dto.getPaymentMethod() : "CARD");
         payment.setTransactionCode("TXN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        payment.setPaymentTime(LocalDateTime.now());
+
 
         if (isSuccess) {
             payment.setStatus("SUCCESS");

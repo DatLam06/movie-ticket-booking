@@ -1,5 +1,6 @@
 package com.example.movieticketbooking.config;
 
+import com.example.movieticketbooking.security.AccountStatusFilter;
 import com.example.movieticketbooking.security.CustomAuthenticationFailureHandler;
 import com.example.movieticketbooking.security.CustomAuthenticationSuccessHandler;
 import org.springframework.context.annotation.Bean;
@@ -9,18 +10,22 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final CustomAuthenticationSuccessHandler successHandler;
-    private final CustomAuthenticationFailureHandler failureHandler;      // THÊM
+    private final CustomAuthenticationFailureHandler failureHandler;
+    private final AccountStatusFilter accountStatusFilter;
 
     public SecurityConfig(CustomAuthenticationSuccessHandler successHandler,
-                          CustomAuthenticationFailureHandler failureHandler) {   // THÊM tham số
+                          CustomAuthenticationFailureHandler failureHandler,
+                          AccountStatusFilter accountStatusFilter) {
         this.successHandler = successHandler;
-        this.failureHandler = failureHandler;                              // THÊM
+        this.failureHandler = failureHandler;
+        this.accountStatusFilter = accountStatusFilter;
     }
 
     @Bean
@@ -59,7 +64,8 @@ public class SecurityConfig {
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID", "remember-me")
                         .permitAll()
-                );
+                )
+                .addFilterAfter(accountStatusFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
