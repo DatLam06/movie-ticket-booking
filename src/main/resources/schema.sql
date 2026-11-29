@@ -1,26 +1,27 @@
     -- ========================================================
     -- 0. TẠO CƠ SỞ DỮ LIỆU
     -- ========================================================
-    CREATE
-    DATABASE IF NOT EXISTS movie_ticket_booking CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-    USE
-    movie_ticket_booking;
+    CREATE DATABASE IF NOT EXISTS movie_ticket_booking
+		CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+	USE movie_ticket_booking;
 
     -- ========================================================
     -- 1. XÓA BẢNG CŨ THEO THỨ TỰ
     -- ========================================================
-    DROP TABLE IF EXISTS Payment;
-    DROP TABLE IF EXISTS BookingDetail;
-    DROP TABLE IF EXISTS Booking;
-    DROP TABLE IF EXISTS Showtime;
-    DROP TABLE IF EXISTS Seat;
-    DROP TABLE IF EXISTS Room;
-    DROP TABLE IF EXISTS Cinema;
-    DROP TABLE IF EXISTS Movie_Genre;
-    DROP TABLE IF EXISTS Genre;
-    DROP TABLE IF EXISTS Movie;
-    DROP TABLE IF EXISTS Users;
-    DROP TABLE IF EXISTS Role;
+    DROP TABLE IF EXISTS BookingCombo;
+	DROP TABLE IF EXISTS Combo;
+	DROP TABLE IF EXISTS Payment;
+	DROP TABLE IF EXISTS BookingDetail;
+	DROP TABLE IF EXISTS Booking;
+	DROP TABLE IF EXISTS Showtime;
+	DROP TABLE IF EXISTS Seat;
+	DROP TABLE IF EXISTS Room;
+	DROP TABLE IF EXISTS Cinema;
+	DROP TABLE IF EXISTS Movie_Genre;
+	DROP TABLE IF EXISTS Genre;
+	DROP TABLE IF EXISTS Movie;
+	DROP TABLE IF EXISTS Users;
+	DROP TABLE IF EXISTS Role;
 
     -- ========================================================
     -- 2. TẠO BẢNG (ENGINE=InnoDB CẦN THIẾT CHO TRANSACTION)
@@ -179,6 +180,34 @@
         CHECK (status IN ('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED')),
         FOREIGN KEY (booking_id) REFERENCES Booking (booking_id)
     ) ENGINE=InnoDB;
+    
+    CREATE TABLE Combo
+	(
+		combo_id    INT AUTO_INCREMENT PRIMARY KEY,
+		name        VARCHAR(120)   NOT NULL,
+		description VARCHAR(255)   NULL,
+		price       DECIMAL(12, 0) NOT NULL,
+		CHECK (price >= 0),
+		image_url   VARCHAR(255)   NULL,
+		status      VARCHAR(20)    NOT NULL DEFAULT 'ACTIVE',
+		CHECK (status IN ('ACTIVE', 'INACTIVE'))
+	) ENGINE=InnoDB;
+
+	CREATE TABLE BookingCombo
+	(
+		booking_combo_id INT AUTO_INCREMENT PRIMARY KEY,
+		booking_id       INT            NOT NULL,
+		combo_id         INT            NOT NULL,
+		quantity         INT            NOT NULL,
+		CHECK (quantity > 0),
+		unit_price       DECIMAL(12, 0) NOT NULL,
+		CHECK (unit_price >= 0),
+		subtotal         DECIMAL(12, 0) NOT NULL,
+		CHECK (subtotal >= 0),
+		CONSTRAINT fk_bc_booking FOREIGN KEY (booking_id) REFERENCES Booking (booking_id) ON DELETE CASCADE,
+		CONSTRAINT fk_bc_combo FOREIGN KEY (combo_id) REFERENCES Combo (combo_id),
+		CONSTRAINT uq_booking_combo UNIQUE (booking_id, combo_id)
+	) ENGINE=InnoDB;
 
     -- ========================================================
     -- 3. TẠO CÁC CHỈ MỤC (INDEX) TỐI ƯU TRUY VẤN
@@ -190,3 +219,4 @@
     CREATE INDEX idx_booking_user ON Booking (user_id);
     CREATE INDEX idx_bookingdetail_seat ON BookingDetail (seat_id);
     CREATE INDEX idx_payment_booking ON Payment (booking_id);
+    CREATE INDEX idx_bookingcombo_combo ON BookingCombo (combo_id);

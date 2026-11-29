@@ -4,100 +4,113 @@
       layout:decorate="~{layout/main_layout}">
 <head>
     <title>CineVerse - Trang chủ</title>
+    <!-- Thêm vào trong thẻ <style> của home.html -->
     <style>
-        .hero-section {
-            background-color: #0B172A;
-            color: white;
-            padding: 5rem 0 7rem 0;
+        .hero-wrapper {
             position: relative;
             overflow: hidden;
-            width: 100%;
-        }
-        .hero-bg {
-            position: absolute;
-            top: 0; right: 0; bottom: 0; left: 0;
-            background-size: cover;
-            background-position: top center;
-            opacity: 0.5;
-            mask-image: linear-gradient(to right, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
-            -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
-            z-index: 1;
-        }
-        .hero-content {
-            position: relative;
-            z-index: 10;
+            background-color: #0B172A;
+            min-height: 460px;
+            display: flex;
+            align-items: center;
         }
 
-        .movie-card-client {
-            border: none;
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            background: #fff;
-            position: relative;
-            display: block;
-            height: 100%;
-        }
-        .movie-card-client:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
-        }
-        .movie-card-client img {
-            width: 100%;
-            height: 400px;
-            object-fit: cover;
-        }
-        .age-badge {
+        /* Lớp ảnh nền cố tình làm mờ để tạo hiệu ứng ánh sáng theo màu phim */
+        .hero-backdrop {
             position: absolute;
-            top: 15px;
-            left: 15px;
-            background-color: #E3B268;
-            color: #0B172A;
-            font-size: 0.75rem;
-            font-weight: 800;
-            padding: 4px 8px;
-            border-radius: 6px;
+            inset: -24px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(22px) brightness(0.45) saturate(1.2);
+            transform: scale(1.08);
+            z-index: 1;
+        }
+
+        /* Lớp phủ gradient đậm dần về bên trái để chữ nổi bật tuyệt đối */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(11, 23, 42, 0.92) 0%, rgba(11, 23, 42, 0.65) 55%, rgba(11, 23, 42, 0.85) 100%);
             z-index: 2;
         }
 
-        .cta-banner {
-            background-color: #152238;
-            border-radius: 20px;
-            padding: 4rem;
-            color: white;
-            margin: 5rem 0;
+        .hero-content {
+            position: relative;
+            z-index: 3;
+        }
+
+        /* Poster chính giữ nguyên tỷ lệ 2:3 nên luôn sắc nét */
+        .hero-poster-card {
+            width: 240px;
+            aspect-ratio: 2 / 3;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid rgba(227, 178, 104, 0.45);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+            transition: transform 0.3s ease;
+        }
+
+        .hero-poster-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .hero-poster-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
     </style>
 </head>
 <body>
 <section layout:fragment="content" class="p-0">
-    <!-- Hero Section -->
-    <div class="hero-section" th:if="${heroMovie != null}">
-        <div class="hero-bg" th:style="'background-image: url(' + @{${heroMovie.posterUrl != null ? heroMovie.posterUrl : '/images/posters/default.jpg'}} + ');'"></div>
+    <!-- Hero Banner -->
+    <div class="hero-wrapper py-5" th:if="${heroMovie != null}">
+        <!-- Nền mờ tự động theo poster phim -->
+        <div class="hero-backdrop"
+             th:style="'background-image: url(' + (${heroMovie.posterUrl != null ? heroMovie.posterUrl : '/images/posters/default.jpg'}) + ');'">
+        </div>
+        <div class="hero-overlay"></div>
 
-        <div class="container hero-content pt-4">
-            <div class="row">
-                <div class="col-lg-7 col-md-9">
-                    <span class="badge mb-4 px-3 py-2 rounded-2 text-dark" style="background-color: #E3B268; font-weight: 700; letter-spacing: 1px; font-size: 0.7rem;">ĐANG CHIẾU</span>
-
-                    <h1 class="display-4 fw-bold mb-3 text-white lh-sm" th:text="${heroMovie.title}">HÀNH TINH CÁT<br>PHẦN HAI</h1>
-
-                    <p class="lead mb-4 text-light opacity-75" style="max-width: 90%; font-size: 1.1rem;" th:text="${heroMovie.description}">
-                        Cuộc chiến định mệnh bắt đầu. Trải nghiệm siêu phẩm điện ảnh trên màn hình lớn.
+        <div class="container hero-content py-3">
+            <div class="row align-items-center g-4">
+                <!-- Cột trái: Thông tin phim -->
+                <div class="col-lg-8 text-white">
+                <span class="badge px-3 py-2 mb-3 fw-bold"
+                      style="background-color: #E3B268; color: #0B172A; letter-spacing: 1px;">
+                    ĐANG CHIẾU
+                </span>
+                    <h1 class="display-5 fw-bold mb-3" th:text="${heroMovie.title}">Kẻ Đánh Cắp Ánh Trăng 4</h1>
+                    <p class="lead fs-6 text-white-50 mb-3" style="max-width: 600px;"
+                       th:text="${heroMovie.description}">
+                        Mô tả ngắn về nội dung bộ phim...
                     </p>
-
-                    <div class="d-flex align-items-center gap-3 text-white fw-bold mb-5 small">
-                        <span th:text="${heroMovie.releaseDate != null ? #temporals.format(heroMovie.releaseDate, 'yyyy') : '2024'}">2024</span>
-                        <span class="opacity-50">•</span>
-                        <span th:text="${heroMovie.duration + ' phút'}">166 phút</span>
-                        <span class="opacity-50">•</span>
-                        <span th:text="${heroMovie.ageRating}">T16</span>
+                    <div class="d-flex flex-wrap align-items-center gap-3 small fw-semibold text-white-50 mb-4">
+                    <span th:if="${heroMovie.releaseDate != null}"
+                          th:text="${#temporals.format(heroMovie.releaseDate, 'yyyy')}">2024</span>
+                        <span>•</span>
+                        <span th:text="${heroMovie.duration + ' phút'}">95 phút</span>
+                        <span>•</span>
+                        <span class="badge border border-light text-white" th:text="${heroMovie.ageRating}">P</span>
                     </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a th:href="@{/booking/showtimes(movieId=${heroMovie.id})}"
+                           class="btn fw-bold px-4 py-2 rounded-3"
+                           style="background-color: #E3B268; color: #0B172A;">
+                            <i class="bi bi-ticket-perforated me-2"></i>Đặt vé ngay
+                        </a>
+                        <a th:href="@{/movies/{id}(id=${heroMovie.id})}"
+                           class="btn btn-outline-light fw-semibold px-4 py-2 rounded-3">
+                            Xem chi tiết
+                        </a>
+                    </div>
+                </div>
 
-                    <a th:href="@{/booking/showtimes(movieId=${heroMovie.id})}" class="btn px-4 py-2 fw-bold text-dark rounded-3" style="background-color: #E3B268; font-size: 0.95rem;">
-                        <i class="bi bi-ticket-perforated me-2"></i> Đặt vé ngay
-                    </a>
+                <!-- Cột phải: Poster sắc nét -->
+                <div class="col-lg-4 d-none d-lg-flex justify-content-end">
+                    <div class="hero-poster-card">
+                        <img th:src="@{${heroMovie.posterUrl != null ? heroMovie.posterUrl : '/images/posters/default.jpg'}}"
+                             th:alt="${heroMovie.title}">
+                    </div>
                 </div>
             </div>
         </div>

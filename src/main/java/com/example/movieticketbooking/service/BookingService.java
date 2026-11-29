@@ -131,6 +131,11 @@ public class BookingService {
             throw new IllegalArgumentException("Chỉ có thể hủy vé đã xác nhận");
         if (LocalDateTime.now().plusHours(2).isAfter(booking.getShowtime().getStartTime()))
             throw new IllegalArgumentException("Chỉ được hủy trước giờ chiếu ít nhất 2 giờ");
+        boolean anyCheckedIn = details.findByBooking_Id(bookingId).stream()
+                .anyMatch(d -> d.getCheckedInAt() != null);
+        if (anyCheckedIn) {
+            throw new IllegalArgumentException("Không thể hủy đơn vì đã có vé được soát vào rạp");
+        }
         // Both operations run in this transaction: if refund fails, cancellation rolls back.
         payments.refund(bookingId);
         booking.setStatus("CANCELLED");
