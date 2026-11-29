@@ -27,6 +27,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 class BookingConcurrencyTest {
+    private static final java.util.Map<String, String[]> report = new java.util.LinkedHashMap<>();
+
+    @org.junit.jupiter.api.AfterAll
+    static void exportReport() throws java.io.IOException {
+        ConcurrencyReport.write(report);
+    }
+
+
+    @Autowired private javax.sql.DataSource qaDataSource;
+    @org.junit.jupiter.api.BeforeEach
+    void verifyDatabase() throws java.sql.SQLException {
+        try (var connection = qaDataSource.getConnection()) {
+            String catalog = connection.getCatalog();
+            ConcurrencyReport.database = catalog == null ? "Không xác định" : catalog;
+            if ("true".equalsIgnoreCase(System.getenv("QA_CONCURRENCY_REQUIRE_TEST_DB")) && !"movie_ticket_booking_test".equalsIgnoreCase(catalog)) {
+                throw new IllegalStateException("Kiểm thử từ web chỉ được chạy trên movie_ticket_booking_test");
+            }
+        }
+    }
 
     @Autowired
     private BookingService bookingService;
@@ -109,6 +128,7 @@ class BookingConcurrencyTest {
         System.out.println("Số luồng đặt thành công : " + successCount.get());
         System.out.println("Số luồng bị từ chối    : " + conflictCount.get());
 
+        report.put("same", new String[]{String.valueOf(targetShowtime.getId()), targetSeat.number(), String.valueOf(successCount.get()), String.valueOf(conflictCount.get())});
         try {
             assertEquals(1, successCount.get(), "Phải có đúng 1 luồng đặt ghế thành công");
             assertEquals(threadCount - 1, conflictCount.get(), "19 luồng còn lại phải nhận SeatAlreadyBookedException");
@@ -187,6 +207,7 @@ class BookingConcurrencyTest {
             System.out.println("Số luồng đặt thành công : " + successCount.get());
             System.out.println("Số luồng thất bại      : " + (2 - successCount.get()));
 
+            report.put("different", new String[]{String.valueOf(targetShowtime.getId()), seats.get(0).number() + " / " + seats.get(1).number(), String.valueOf(successCount.get()), String.valueOf(2 - successCount.get())});
             assertEquals(2, successCount.get(),
                     "Hai luồng đặt hai ghế khác nhau đều phải thành công");
         } finally {
