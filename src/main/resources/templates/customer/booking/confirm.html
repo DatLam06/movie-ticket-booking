@@ -1,1 +1,55 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xác nhận đặt vé | CineVerse</title><th:block layout:fragment="css"><link rel="stylesheet" th:href="@{/css/seat.css}"></th:block></head><body><div layout:fragment="content" class="booking-page"><div class="booking-wrap"><div class="booking-steps" aria-label="Các bước đặt vé"><div class="step-connector"></div><div class="booking-step is-done"><span class="step-number">1</span><span>Suất chiếu</span></div><div class="step-connector"></div><div class="booking-step is-done"><span class="step-number">2</span><span>Chọn ghế</span></div><div class="step-connector"></div><div class="booking-step is-active"><span class="step-number">3</span><span>Xác nhận</span></div><div class="step-connector"></div><div class="booking-step "><span class="step-number">4</span><span>Thanh toán</span></div></div><div class="booking-kicker">Bước 3/4</div><div class="booking-title-row"><a class="booking-back" th:href="@{/booking/demo/seats}" aria-label="Quay lại">‹</a><h1 class="booking-heading">Xác nhận đặt vé</h1></div><p class="booking-subtitle">Kiểm tra thông tin trước khi tiếp tục</p><div class="booking-layout"><main class="booking-card booking-card-pad"><h2 class="booking-section-title">Chi tiết đặt vé</h2><div class="booking-film"><img class="booking-poster" th:src="@{/images/posters/dune-part-two.jpg}" alt="Poster phim"><div><strong>Hành Tinh Cát: Phần Hai</strong><small>166 phút · T16</small></div></div><hr class="booking-divider"><div class="booking-info-row"><span class="booking-muted">Rạp chiếu</span><strong>CineVerse Landmark 81</strong></div><div class="booking-info-row"><span class="booking-muted">Phòng</span><strong>IMAX 01</strong></div><div class="booking-info-row"><span class="booking-muted">Giờ chiếu</span><strong>19:30</strong></div><div class="booking-info-row"><span class="booking-muted">Ghế</span><strong id="chosen">Chưa chọn</strong></div><div class="booking-info-row"><span class="booking-muted">Số vé</span><strong id="count">0</strong></div><hr class="booking-divider"><div class="booking-info-row"><span>Tổng cộng</span><strong class="booking-total" id="total">0 đ</strong></div><a class="booking-btn booking-btn-outline" th:href="@{/booking/demo/seats}">← Chọn lại ghế</a></main><aside class="booking-card booking-card-pad"><h2 class="booking-section-title">Xác nhận thông tin</h2><span class="booking-summary-tag">Chưa thanh toán</span><p class="booking-small booking-muted" style="margin-top:18px">Thời gian còn lại (mô phỏng)</p><div class="booking-countdown"><span>Đếm ngược</span><strong id="timer" role="timer">10:00</strong></div><p class="booking-note" id="notice">Tuần 1: chưa tạo booking hay giữ ghế thực tế.</p><button id="demo-pay" class="booking-btn booking-btn-full">Đến thanh toán →</button><p class="booking-note">Thanh toán thật chưa triển khai trong bản demo.</p></aside></div></div></div><th:block layout:fragment="js"><script th:src="@{/js/confirm.js}"></script></th:block></body></html>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Xác nhận đặt vé | CineVerse</title>
+    <th:block layout:fragment="css">
+    <link rel="stylesheet" th:href="@{/css/seat.css}">
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content" class="booking-page">
+    <div class="booking-wrap">
+        <div class="booking-steps" aria-label="Các bước đặt vé">
+            <div class="step-connector"></div>
+            <div class="booking-step is-done"><span class="step-number">1</span><span>Suất chiếu</span></div>
+            <div class="step-connector"></div>
+            <div class="booking-step is-done"><span class="step-number">2</span><span>Chọn ghế</span></div>
+            <div class="step-connector"></div>
+            <div class="booking-step is-done"><span class="step-number">3</span><span>Bắp &amp; Nước</span></div>
+            <div class="step-connector"></div>
+            <div class="booking-step is-active"><span class="step-number">4</span><span>Xác nhận</span></div>
+            <div class="step-connector"></div>
+            <div class="booking-step"><span class="step-number">5</span><span>Thanh toán</span></div>
+        </div>
+        <div class="booking-kicker">Bước 4/5</div>
+        <div class="booking-title-row">
+            <a class="booking-back" th:href="@{/booking/demo/seats}" aria-label="Quay lại">‹</a>
+            <h1 class="booking-heading">Xác nhận đặt vé</h1>
+        </div>
+        <p class="booking-subtitle">Kiểm tra thông tin trước khi tiếp tục</p>
+        <div class="booking-layout">
+            <main class="booking-card booking-card-pad">
+                <h2 class="booking-section-title">Chi tiết đặt vé</h2>
+                <div class="booking-film">
+                    <img class="booking-poster" th:src="@{/images/posters/dune-part-two.jpg}" alt="Poster phim">
+                    <div>
+                        <strong>Hành Tinh Cát: Phần Hai</strong>
+                        <small>166 phút · T16</small>
+                    </div>
+                </div>
+                <hr class="booking-divider">
+                <div class="booking-info-row">
+                    <span class="booking-muted">Rạp chiếu</span>
+                    <strong>CineVerse Landmark 81</strong>
+                </div>
+                <div class="booking-info-row">
+                    <span class="booking-muted">Phòng</span>
+                    <strong>IMAX 01</strong>
+                </div>
+                <div class="booking-info-row">
+                    <span class="booking-muted">Giờ chiếu</span>
+                    <strong>19:30</strong>
+                </div>
+                <div class="booking-info-row"><span class="booking-muted">Ghế</span><strong id="chosen">Chưa chọn</strong></div><div class="booking-info-row"><span class="booking-muted">Số vé</span><strong id="count">0</strong></div><hr class="booking-divider"><div class="booking-info-row"><span>Tổng cộng</span><strong class="booking-total" id="total">0 đ</strong></div><a class="booking-btn booking-btn-outline" th:href="@{/booking/demo/seats}">← Chọn lại ghế</a></main><aside class="booking-card booking-card-pad"><h2 class="booking-section-title">Xác nhận thông tin</h2><span class="booking-summary-tag">Chưa thanh toán</span><p class="booking-small booking-muted" style="margin-top:18px">Thời gian còn lại (mô phỏng)</p><div class="booking-countdown"><span>Đếm ngược</span><strong id="timer" role="timer">10:00</strong></div><p class="booking-note" id="notice">Tuần 1: chưa tạo booking hay giữ ghế thực tế.</p><button id="demo-pay" class="booking-btn booking-btn-full">Đến thanh toán →</button><p class="booking-note">Thanh toán thật chưa triển khai trong bản demo.</p></aside></div></div></div><th:block layout:fragment="js"><script th:src="@{/js/confirm.js}"></script></th:block></body></html>

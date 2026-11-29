@@ -30,6 +30,57 @@
             <p class="text-muted small mt-1 mb-0">Thông tin ghế, vé và lịch sử thanh toán.</p>
         </div>
 
+        <div class="bg-white rounded-4 shadow-sm border border-light mb-4 overflow-hidden">
+            <div class="p-4 pb-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-1" style="color: #0F172A;">Bắp &amp; Nước đi kèm (F&amp;B)</h5>
+                    <div class="small text-muted">Danh sách combo đã đặt và đối soát tổng hóa đơn</div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="bg-light text-muted small">
+                    <tr>
+                        <th class="py-3 ps-4 border-0">TÊN COMBO</th>
+                        <th class="py-3 border-0 text-center">SỐ LƯỢNG</th>
+                        <th class="py-3 border-0 text-end">ĐƠN GIÁ</th>
+                        <th class="py-3 pe-4 border-0 text-end">THÀNH TIỀN</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${combos}">
+                        <td class="ps-4 py-3 fw-medium text-dark" th:text="${c.combo.name}">Combo Solo</td>
+                        <td class="text-center text-dark" th:text="${c.quantity}">1</td>
+                        <td class="text-end text-muted"
+                            th:text="${#numbers.formatDecimal(c.unitPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">85.000 ₫</td>
+                        <td class="pe-4 text-end fw-semibold text-dark"
+                            th:text="${#numbers.formatDecimal(c.subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">85.000 ₫</td>
+                    </tr>
+                    <tr th:if="${combos == null or #lists.isEmpty(combos)}">
+                        <td colspan="4" class="text-center py-3 text-muted small fst-italic">Đơn hàng không kèm combo bắp nước.</td>
+                    </tr>
+                    </tbody>
+                    <tfoot class="border-top bg-light">
+                    <tr class="small text-muted">
+                        <td colspan="3" class="ps-4 py-2 text-end">Tiền vé:</td>
+                        <td class="pe-4 py-2 text-end fw-semibold text-dark"
+                            th:text="${#numbers.formatDecimal(ticketSubtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    </tr>
+                    <tr class="small text-muted">
+                        <td colspan="3" class="ps-4 py-2 text-end border-0">Tiền bắp &amp; nước:</td>
+                        <td class="pe-4 py-2 text-end fw-semibold text-dark border-0"
+                            th:text="${#numbers.formatDecimal(comboSubtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="ps-4 py-3 text-end fw-bold text-dark">Tổng cộng đơn hàng (total_amount):</td>
+                        <td class="pe-4 py-3 text-end fw-bold fs-6" style="color: #B8863B;"
+                            th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
         <div class="d-flex gap-2">
             <!-- Nút In hóa đơn cho đơn đã thanh toán -->
             <a th:if="${booking.status == 'CONFIRMED'}"

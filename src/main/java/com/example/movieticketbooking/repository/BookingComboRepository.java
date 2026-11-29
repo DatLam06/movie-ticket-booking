@@ -16,4 +16,6 @@ public interface BookingComboRepository extends JpaRepository<BookingCombo, Inte
     @Modifying
     @Query("delete from BookingCombo bc where bc.booking.id = :bookingId")
     void deleteByBookingId(@Param("bookingId") Integer bookingId);
+
+    boolean existsByCombo_Id(Integer comboId);
 }

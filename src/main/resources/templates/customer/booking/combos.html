@@ -6,14 +6,32 @@
     <title>Chọn Bắp &amp; Nước</title>
     <th:block layout:fragment="css">
         <style>
-            .step-circle {
-                width: 30px; height: 30px; border-radius: 50%;
-                display: inline-flex; align-items: center; justify-content: center;
-                font-size: 0.85rem; font-weight: 700;
+            .cv-steps {
+                display: flex; align-items: center; justify-content: center;
+                gap: 10px; margin: 4px auto 36px; flex-wrap: wrap;
             }
-            .step-done { background: #E3B268; color: #0B172A; }
-            .step-active { background: #0B172A; color: #fff; }
-            .step-pending { border: 1px solid #CBD5E1; color: #94A3B8; background: #fff; }
+            .cv-step {
+                display: flex; align-items: center; gap: 8px;
+                font-size: 12px; color: #a1a8b1; white-space: nowrap;
+            }
+            .cv-step b {
+                display: grid; place-items: center; width: 25px; height: 25px;
+                border: 1px solid #d6dbe1; border-radius: 50%; font-weight: 600;
+            }
+            .cv-step.done { color: #263346; }
+            .cv-step.done b { background: #e3b268; color: #182941; border-color: #e3b268; }
+            .cv-step.active { color: #182941; font-weight: 600; }
+            .cv-step.active b { background: #182941; color: #fff; border-color: #182941; }
+            .cv-line { width: 48px; height: 1px; background: #e1e4e8; }
+            .cv-eyebrow {
+                font-size: 11px; letter-spacing: 2px;
+                color: #ad8954; font-weight: 700; margin-bottom: 8px;
+            }
+            @media (max-width: 600px) {
+                .cv-line { width: 14px; }
+                .cv-step { font-size: 10px; gap: 4px; }
+                .cv-step b { width: 20px; height: 20px; }
+            }
             .combo-card {
                 border: 1px solid #E2E8F0; border-radius: 14px;
                 background: #fff; transition: box-shadow 0.2s ease, border-color 0.2s ease;
@@ -41,37 +59,20 @@
 <body>
 <section layout:fragment="content" class="container py-4 py-lg-5">
 
-    <!-- Thanh tiến trình 5 bước -->
-    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-5 small">
-        <div class="d-flex align-items-center gap-2 text-muted">
-            <span class="step-circle step-done"><i class="bi bi-check-lg"></i></span> Suất chiếu
-        </div>
-        <span class="text-muted">—</span>
-        <div class="d-flex align-items-center gap-2 text-muted">
-            <span class="step-circle step-done"><i class="bi bi-check-lg"></i></span> Chọn ghế
-        </div>
-        <span class="text-muted">—</span>
-        <div class="d-flex align-items-center gap-2 fw-bold text-dark">
-            <span class="step-circle step-active">3</span> Bắp &amp; Nước
-        </div>
-        <span class="text-muted">—</span>
-        <div class="d-flex align-items-center gap-2 text-muted">
-            <span class="step-circle step-pending">4</span> Xác nhận
-        </div>
-        <span class="text-muted">—</span>
-        <div class="d-flex align-items-center gap-2 text-muted">
-            <span class="step-circle step-pending">5</span> Thanh toán
-        </div>
-    </div>
+    <!-- Thanh tiến trình 5 bước đồng bộ kích thước -->
+    <nav class="cv-steps" aria-label="Các bước đặt vé">
+        <div class="cv-step done"><b>1</b> Suất chiếu</div><div class="cv-line"></div>
+        <div class="cv-step done"><b>2</b> Chọn ghế</div><div class="cv-line"></div>
+        <div class="cv-step active"><b>3</b> Bắp &amp; Nước</div><div class="cv-line"></div>
+        <div class="cv-step"><b>4</b> Xác nhận</div><div class="cv-line"></div>
+        <div class="cv-step"><b>5</b> Thanh toán</div>
+    </nav>
 
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
-            <div class="fw-bold small mb-1" style="color: #C9A063; letter-spacing: 1.5px;">BƯỚC 3/5 • DỊCH VỤ F&amp;B</div>
+            <div class="cv-eyebrow">BƯỚC 3/5 • DỊCH VỤ F&amp;B</div>
             <h1 class="fw-bold m-0" style="color: #0B172A;">Chọn Combo Bắp &amp; Nước</h1>
             <p class="text-muted mb-0 mt-1">Thêm bắp nước để thưởng thức trọn vẹn cùng bộ phim (không bắt buộc).</p>
-        </div>
-        <div class="badge rounded-pill px-3 py-2 fs-6" style="background-color: #FEF3C7; color: #92400E;">
-            <i class="bi bi-clock me-1"></i> Giữ ghế còn: <span id="countdownTimer">--:--</span>
         </div>
     </div>
 
@@ -171,9 +172,6 @@
     <script th:inline="javascript">
         (function () {
             const ticketSubtotal = Number(/*[[${ticketSubtotal}]]*/ 0);
-            let remaining = Number(/*[[${remainingSeconds}]]*/ 0);
-            const confirmUrl = /*[[@{/booking/confirm/{id}(id=${booking.id})}]]*/ '/booking/confirm/0';
-
             const fmtVnd = (n) => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
 
             function recalc() {
@@ -225,20 +223,6 @@
                 });
             });
 
-            // Đồng hồ đếm ngược chung với thời hạn giữ ghế 10 phút
-            const timerEl = document.getElementById('countdownTimer');
-            function tick() {
-                const m = String(Math.floor(remaining / 60)).padStart(2, '0');
-                const s = String(remaining % 60).padStart(2, '0');
-                if (timerEl) timerEl.textContent = m + ':' + s;
-                if (remaining <= 0) {
-                    window.location.href = confirmUrl;
-                    return;
-                }
-                remaining--;
-            }
-            tick();
-            setInterval(tick, 1000);
             recalc();
         })();
     </script>

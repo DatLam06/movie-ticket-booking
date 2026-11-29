@@ -32,8 +32,20 @@ public class StatisticsService {
             double revenueShare
     ) {}
 
+    public record ComboPerformanceItem(
+            String comboName,
+            long quantitySold,
+            Double revenue,
+            double revenueShare
+    ) {}
+
     public record RevenueReport(
             Double totalRevenue,
+            Double ticketRevenue,
+            Double comboRevenue,
+            double ticketRevenuePercent,
+            double comboRevenuePercent,
+            long totalCombosSold,
             long totalBookings,
             long totalTickets,
             Double avgOrderValue,
@@ -42,7 +54,8 @@ public class StatisticsService {
             List<String> chartLabels,
             List<Double> chartData,
             List<CinemaRevenueItem> cinemaRevenues,
-            List<MoviePerformanceItem> moviePerformances
+            List<MoviePerformanceItem> moviePerformances,
+            List<ComboPerformanceItem> comboPerformances
     ) {}
 
     public List<OptionItem> getCinemaOptions() {
@@ -129,8 +142,33 @@ public class StatisticsService {
                 })
                 .toList();
 
+        int cId = (cinemaId != null) ? cinemaId : 0;
+        int mId = (movieId != null) ? movieId : 0;
+
+        double comboRevenue = toDouble(statsRepo.getComboRevenue(fromDate, toDate, cId, mId));
+        long totalCombosSold = toLong(statsRepo.getTotalCombosSold(fromDate, toDate, cId, mId));
+        double ticketRevenue = Math.max(0.0, totalRevenue - comboRevenue);
+
+        double comboRevenuePercent = totalRevenue > 0 ? (comboRevenue * 100.0) / totalRevenue : 0.0;
+        double ticketRevenuePercent = totalRevenue > 0 ? Math.max(0.0, 100.0 - comboRevenuePercent) : 0.0;
+
+        List<ComboPerformanceItem> comboPerformances = statsRepo.getComboPerformance(fromDate, toDate, cId, mId)
+                .stream()
+                .map(r -> {
+                    long qty = toLong(r[1]);
+                    double rev = toDouble(r[2]);
+                    double share = comboRevenue > 0 ? (rev * 100.0) / comboRevenue : 0.0;
+                    return new ComboPerformanceItem(r[0] != null ? r[0].toString() : "N/A", qty, rev, share);
+                })
+                .toList();
+
         return new RevenueReport(
                 totalRevenue,
+                ticketRevenue,
+                comboRevenue,
+                ticketRevenuePercent,
+                comboRevenuePercent,
+                totalCombosSold,
                 totalBookings,
                 totalTickets,
                 avgOrderValue,
@@ -139,7 +177,8 @@ public class StatisticsService {
                 chartLabels,
                 chartData,
                 cinemaRevenues,
-                moviePerformances
+                moviePerformances,
+                comboPerformances
         );
     }
 

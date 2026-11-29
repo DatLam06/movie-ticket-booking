@@ -2,6 +2,7 @@ package com.example.movieticketbooking.controller.admin;
 
 import com.example.movieticketbooking.service.AdminBookingService;
 import com.example.movieticketbooking.service.BookingService;
+import com.example.movieticketbooking.service.ComboBookingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -19,6 +20,9 @@ public class AdminBookingController {
     // Gọi sang BookingService.cancel(id) của TV4 mà không cần sửa code của TV4
     @Autowired
     private BookingService bookingService;
+
+    @Autowired
+    private ComboBookingService comboBookingService;
 
     @ModelAttribute("activeMenu")
     public String activeMenu() {
@@ -61,6 +65,10 @@ public class AdminBookingController {
             model.addAttribute("booking", adminBookingService.getBookingHeader(id));
             model.addAttribute("tickets", adminBookingService.getBookingTickets(id));
             model.addAttribute("payments", adminBookingService.getBookingPayments(id));
+            // Bổ sung Bắp & Nước + tách tổng tiền
+            model.addAttribute("combos", comboBookingService.getBookingCombos(id));
+            model.addAttribute("ticketSubtotal", comboBookingService.getTicketSubtotal(id));
+            model.addAttribute("comboSubtotal", comboBookingService.getComboSubtotal(id));
             return "admin/booking/detail";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());

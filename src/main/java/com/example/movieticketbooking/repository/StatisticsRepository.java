@@ -239,4 +239,66 @@ public interface StatisticsRepository extends JpaRepository<Movie, Integer> {
             LIMIT 5
             """, nativeQuery = true)
     List<Object[]> getRecentBookings();
+
+    // 13. Doanh thu riêng từ Bắp & Nước (chỉ tính đơn CONFIRMED có Payment SUCCESS)
+    @Query(value = """
+            SELECT COALESCE(SUM(bc.subtotal), 0)
+            FROM BookingCombo bc
+            JOIN Booking b ON bc.booking_id = b.booking_id
+            JOIN Showtime s ON b.showtime_id = s.showtime_id
+            JOIN Room r ON s.room_id = r.room_id
+            JOIN Payment p ON p.booking_id = b.booking_id AND p.status = 'SUCCESS'
+            WHERE b.status = 'CONFIRMED'
+              AND COALESCE(p.payment_time, b.booking_time) >= :fromDate
+              AND COALESCE(p.payment_time, b.booking_time) < :toDate
+              AND (:cinemaId = 0 OR r.cinema_id = :cinemaId)
+              AND (:movieId = 0 OR s.movie_id = :movieId)
+            """, nativeQuery = true)
+    Double getComboRevenue(@Param("fromDate") LocalDateTime fromDate,
+                           @Param("toDate") LocalDateTime toDate,
+                           @Param("cinemaId") int cinemaId,
+                           @Param("movieId") int movieId);
+
+    // 14. Tổng số lượng combo bắp nước đã bán
+    @Query(value = """
+            SELECT COALESCE(SUM(bc.quantity), 0)
+            FROM BookingCombo bc
+            JOIN Booking b ON bc.booking_id = b.booking_id
+            JOIN Showtime s ON b.showtime_id = s.showtime_id
+            JOIN Room r ON s.room_id = r.room_id
+            JOIN Payment p ON p.booking_id = b.booking_id AND p.status = 'SUCCESS'
+            WHERE b.status = 'CONFIRMED'
+              AND COALESCE(p.payment_time, b.booking_time) >= :fromDate
+              AND COALESCE(p.payment_time, b.booking_time) < :toDate
+              AND (:cinemaId = 0 OR r.cinema_id = :cinemaId)
+              AND (:movieId = 0 OR s.movie_id = :movieId)
+            """, nativeQuery = true)
+    Long getTotalCombosSold(@Param("fromDate") LocalDateTime fromDate,
+                            @Param("toDate") LocalDateTime toDate,
+                            @Param("cinemaId") int cinemaId,
+                            @Param("movieId") int movieId);
+
+    // 15. Hiệu suất theo từng Combo Bắp & Nước (GROUP BY Combo)
+    @Query(value = """
+            SELECT c.name,
+                   COALESCE(SUM(bc.quantity), 0) AS qty_sold,
+                   COALESCE(SUM(bc.subtotal), 0) AS revenue
+            FROM BookingCombo bc
+            JOIN Combo c ON bc.combo_id = c.combo_id
+            JOIN Booking b ON bc.booking_id = b.booking_id
+            JOIN Showtime s ON b.showtime_id = s.showtime_id
+            JOIN Room r ON s.room_id = r.room_id
+            JOIN Payment p ON p.booking_id = b.booking_id AND p.status = 'SUCCESS'
+            WHERE b.status = 'CONFIRMED'
+              AND COALESCE(p.payment_time, b.booking_time) >= :fromDate
+              AND COALESCE(p.payment_time, b.booking_time) < :toDate
+              AND (:cinemaId = 0 OR r.cinema_id = :cinemaId)
+              AND (:movieId = 0 OR s.movie_id = :movieId)
+            GROUP BY c.combo_id, c.name
+            ORDER BY revenue DESC
+            """, nativeQuery = true)
+    List<Object[]> getComboPerformance(@Param("fromDate") LocalDateTime fromDate,
+                                       @Param("toDate") LocalDateTime toDate,
+                                       @Param("cinemaId") int cinemaId,
+                                       @Param("movieId") int movieId);
 }
