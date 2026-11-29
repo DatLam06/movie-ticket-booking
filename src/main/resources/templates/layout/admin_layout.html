@@ -47,6 +47,7 @@
                 <a class="nav-link" th:href="@{/admin/booking/list}" th:classappend="${activeMenu == 'bookings'} ? 'active'"><i class="bi bi-ticket-perforated me-2"></i>Đặt vé</a>
                 <a class="nav-link" th:href="@{/admin/user}" th:classappend="${activeMenu == 'users'} ? 'active'"><i class="bi bi-people me-2"></i>Tài khoản</a>
                 <a class="nav-link" th:href="@{/admin/revenue}" th:classappend="${activeMenu == 'revenue'} ? 'active'"><i class="bi bi-graph-up-arrow me-2"></i>Doanh thu</a>
+                <a class="nav-link" th:href="@{/admin/concurrency}" th:classappend="${activeMenu == 'concurrency'} ? 'active'"><i class="bi bi-shield-check me-2"></i>Kiểm thử hệ thống</a>
             </nav>
 
             <div class="admin-user mt-auto d-flex align-items-center" th:if="${session.user != null}">

@@ -89,6 +89,14 @@
 
         <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}" style="margin-bottom: 20px; border-radius: 8px;"></div>
 
+        <div id="bookingExpiryNotice" class="alert alert-warning" role="status"
+             th:if="${booking.expiresAt != null}"
+             th:attr="data-expires-at=${#temporals.format(booking.expiresAt, 'yyyy-MM-dd HH:mm:ss')}"
+             style="margin-bottom:16px;border-radius:8px;">
+            Thời gian giữ ghế còn lại: <strong id="bookingCountdown">Đang tính...</strong>
+            <span id="bookingExpiredText" style="display:none;color:#b91c1c;font-weight:bold;">Đơn đã hết hạn giữ ghế. Vui lòng đặt lại.</span>
+        </div>
+
         <div class="booking-layout">
 
             <main class="booking-card booking-card-pad">
@@ -188,6 +196,32 @@
                 if (el) el.required = isCard;
             });
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const notice = document.getElementById('bookingExpiryNotice');
+            if (!notice) return;
+            const raw = notice.dataset.expiresAt;
+            if (!raw) return;
+            // LocalDateTime của máy chủ được hiển thị theo giờ địa phương.
+            const expiry = new Date(raw.replace(' ', 'T'));
+            if (Number.isNaN(expiry.getTime())) return;
+            const display = document.getElementById('bookingCountdown');
+            const expiredText = document.getElementById('bookingExpiredText');
+            const payButton = document.querySelector('#paymentForm button[type="submit"]');
+            function tick() {
+                const seconds = Math.max(0, Math.ceil((expiry.getTime() - Date.now()) / 1000));
+                const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+                const ss = String(seconds % 60).padStart(2, '0');
+                display.textContent = mm + ':' + ss;
+                if (seconds === 0) {
+                    expiredText.style.display = 'inline';
+                    if (payButton) payButton.disabled = true;
+                    clearInterval(timer);
+                }
+            }
+            const timer = setInterval(tick, 1000);
+            tick();
+        });
 
         document.addEventListener('DOMContentLoaded', function () {
             const cardNumberInput = document.getElementById('cardNumberInput');
