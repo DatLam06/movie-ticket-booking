@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/admin_layout}">
+<head>
+    <title th:text="${isEdit == true ? 'Cập nhật Combo' : 'Thêm Combo'}">Quản lý Bắp &amp; Nước</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-4">
+        <a th:href="@{/admin/combo/list}" class="text-decoration-none text-muted fw-semibold small d-inline-block mb-3">
+            <i class="bi bi-chevron-left me-1"></i> Quay lại danh sách
+        </a>
+        <div class="text-gold fw-bold small mb-1" style="letter-spacing: 1.5px;">QUẢN TRỊ DỮ LIỆU</div>
+        <h2 class="fw-bold m-0" style="color: #0F172A;"
+            th:text="${isEdit == true ? 'Cập nhật combo bắp nước' : 'Thêm combo bắp nước'}">Thêm combo</h2>
+        <p class="text-muted small mt-1 mb-0">Nhập thông tin combo và lưu thay đổi.</p>
+    </div>
+
+    <div class="bg-white rounded-4 shadow-sm border border-light p-4 p-lg-5 mb-5" style="max-width: 820px;">
+        <form th:action="@{/admin/combo/save}" th:object="${comboDTO}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:field="*{comboId}"/>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-7">
+                    <label class="form-label fw-bold small text-dark">Tên combo <span class="text-danger">*</span></label>
+                    <input type="text" th:field="*{name}" class="form-control form-control-lg fs-6"
+                           placeholder="Ví dụ: Combo Couple"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-bold small text-dark">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                    <input type="number" min="0" step="1000" th:field="*{price}" class="form-control form-control-lg fs-6"
+                           placeholder="85000"
+                           th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold small text-dark">Mô tả thành phần</label>
+                <textarea th:field="*{description}" class="form-control" rows="3"
+                          placeholder="Ví dụ: 1 Bắp rang bơ (L) + 2 Nước ngọt (L)"></textarea>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-dark">Trạng thái <span class="text-danger">*</span></label>
+                    <select th:field="*{status}" class="form-select form-select-lg fs-6">
+                        <option value="ACTIVE">Đang bán (ACTIVE)</option>
+                        <option value="INACTIVE">Ngừng bán (INACTIVE)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-dark">Ảnh minh họa (JPG/PNG/WEBP ≤ 2MB)</label>
+                    <input type="file" id="comboImgInput" th:field="*{imageFile}" class="form-control"
+                           accept="image/png, image/jpeg, image/webp">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="border rounded-3 d-flex align-items-center justify-content-center overflow-hidden bg-light"
+                     style="width: 140px; height: 140px; border-style: dashed !important;">
+                    <img id="comboImgPreview"
+                         th:src="${currentImage != null ? currentImage : ''}"
+                         th:classappend="${currentImage == null ? 'd-none' : ''}"
+                         style="width: 100%; height: 100%; object-fit: cover;" alt="Preview">
+                    <div id="comboImgPlaceholder" class="text-center text-muted small"
+                         th:classappend="${currentImage != null ? 'd-none' : ''}">
+                        <i class="bi bi-cup-straw fs-2 d-block"></i>
+                        <span>Chưa có ảnh</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="mb-4">
+            <div class="d-flex justify-content-end gap-3">
+                <a th:href="@{/admin/combo/list}" class="btn btn-light fw-semibold px-4 py-2 border rounded-3">Hủy</a>
+                <button type="submit" class="btn text-dark fw-bold px-4 py-2 rounded-3"
+                        style="background-color: #C9A063;">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block layout:fragment="js">
+    <script>
+        const input = document.getElementById('comboImgInput');
+        const img = document.getElementById('comboImgPreview');
+        const holder = document.getElementById('comboImgPlaceholder');
+        if (input) {
+            input.addEventListener('change', (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    img.src = ev.target.result;
+                    img.classList.remove('d-none');
+                    holder.classList.add('d-none');
+                };
+                reader.readAsDataURL(f);
+            });
+        }
+    </script>
+</th:block>
+</body>
+</html>

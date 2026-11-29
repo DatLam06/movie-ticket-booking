@@ -1617,6 +1617,13 @@ VALUES (1, 1, 'CARD', DATE_ADD(DATE_SUB(NOW(), INTERVAL 5 HOUR), INTERVAL 5 MINU
        (37, 36, 'MOMO', DATE_ADD(DATE_SUB(NOW(), INTERVAL 14 HOUR), INTERVAL 5 MINUTE), 240000, 'TXN261000037',
         'SUCCESS');
 
+-- ---------- 13. Combo (4 bản ghi) ----------
+INSERT INTO Combo (combo_id, name, description, price, image_url, status)
+VALUES (1, 'Combo Solo', '1 Bắp rang bơ (L) + 1 Nước ngọt (L)', 85000, '/images/combos/combo-solo.jpg', 'ACTIVE'),
+       (2, 'Combo Couple', '1 Bắp rang bơ (XL) + 2 Nước ngọt (L)', 115000, '/images/combos/combo-couple.jpg', 'ACTIVE'),
+       (3, 'Combo Family', '2 Bắp rang bơ (XL) + 4 Nước ngọt (L)', 210000, '/images/combos/combo-family.jpg', 'ACTIVE'),
+       (4, 'Bắp Phô Mai Đặc Biệt', '1 Bắp vị phô mai béo ngậy cỡ lớn', 65000, '/images/combos/bap-phomai.jpg', 'ACTIVE');
+
 SET
 FOREIGN_KEY_CHECKS = 1;
 

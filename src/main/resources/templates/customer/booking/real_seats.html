@@ -1,9 +1,111 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
-<head><meta charset="UTF-8"><title>Chọn ghế - CineVerse</title><th:block layout:fragment="css"><style>
-.tv4-seat{max-width:980px;margin:32px auto 70px;padding:0 20px;color:#182941}.tv4-seat .screen{background:#182941;color:white;text-align:center;border-radius:50% 50% 6px 6px;padding:9px;margin:22px auto;max-width:600px;letter-spacing:3px;font-size:12px}.tv4-seat .seat-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin:20px 0}.tv4-seat .seat{border:1px solid #dbe0e8;border-radius:6px;text-align:center;padding:8px 1px;font-size:11px;cursor:pointer;min-width:0}.tv4-seat .seat input{position:absolute;opacity:0}.tv4-seat .seat:has(input:checked){background:#c49a68;color:white;border-color:#c49a68}.tv4-seat .seat.vip{border-color:#c49a68}.tv4-seat .seat.blocked{background:#e5e8ed;color:#7a8491;cursor:not-allowed}.tv4-seat .seat.held{background:#fff3d8;color:#8e692c}.tv4-seat .seat.inactive{opacity:.45}.tv4-seat .action{background:#c49a68;color:#fff;border:0;padding:12px 26px;border-radius:8px;font-weight:700}.tv4-seat .legend{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;color:#667386}@media(max-width:600px){.tv4-seat .seat-grid{gap:3px}.tv4-seat .seat{font-size:9px;padding:8px 0}}
-</style></th:block></head><body><section layout:fragment="content" class="tv4-seat"><h1>Chọn ghế</h1><p class="text-muted"><span th:text="${showtime.movie.title}">Phim</span> · <span th:text="${#temporals.format(showtime.startTime,'dd/MM/yyyy HH:mm')}">Giờ</span></p>
-<p th:if="${error}" class="alert alert-danger" th:text="${error}"></p><div class="legend"><span>Trống: trắng</span><span>VIP: viền vàng</span><span>Đang chọn: vàng</span><span>Đã đặt: xám</span><span>Đang giữ: vàng nhạt</span></div><div class="screen">MÀN HÌNH</div>
-<form th:action="@{/booking/hold}" method="post" id="tv4-seat-form"><input type="hidden" name="showtimeId" th:value="${showtimeId}"/><input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-<div class="seat-grid"><label th:each="seat : ${seats}" class="seat" th:classappend="${seat.state != 'AVAILABLE' ? 'blocked ' + #strings.toLowerCase(seat.state) : (seat.type == 'VIP' ? 'vip' : '')}" th:title="${seat.number + ' - ' + seat.state}"><input type="checkbox" name="seatIds" th:value="${seat.id}" th:disabled="${seat.state != 'AVAILABLE'}"/><span th:text="${seat.number}">A1</span></label></div>
-<p>Đã chọn: <strong id="tv4-count">0</strong>/8 ghế · Tạm tính: <strong id="tv4-total">0</strong> đ</p><button type="submit" class="action">Giữ ghế 10 phút →</button><a th:href="@{/booking/showtimes}" class="btn btn-outline-secondary ms-2">Chọn suất khác</a></form>
-<script th:inline="javascript">const tv4Price=/*[[${showtime.ticketPrice}]]*/ 0;const tv4Seats=[...document.querySelectorAll('input[name=seatIds]')];function tv4Refresh(){let n=tv4Seats.filter(x=>x.checked).length;document.getElementById('tv4-count').textContent=n;document.getElementById('tv4-total').textContent=(n*Number(tv4Price)).toLocaleString('vi-VN')}tv4Seats.forEach(e=>e.addEventListener('change',()=>{if(tv4Seats.filter(x=>x.checked).length>8){e.checked=false;alert('Chọn tối đa 8 ghế')}tv4Refresh()}));document.getElementById('tv4-seat-form').addEventListener('submit',e=>{if(!tv4Seats.some(x=>x.checked)){e.preventDefault();alert('Vui lòng chọn ít nhất một ghế')}});</script></section></body></html>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Chọn ghế - CineVerse</title>
+    <th:block layout:fragment="css">
+        <style>
+            .tv4-seat { max-width: 980px; margin: 32px auto 70px; padding: 0 20px; color: #182941; }
+            .tv4-seat .cv-steps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px auto 36px; flex-wrap: wrap; }
+            .tv4-seat .cv-step { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a8b1; white-space: nowrap; }
+            .tv4-seat .cv-step b { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #d6dbe1; border-radius: 50%; font-weight: 600; }
+            .tv4-seat .cv-step.done { color: #263346; }
+            .tv4-seat .cv-step.done b { background: #e3b268; color: #182941; border-color: #e3b268; }
+            .tv4-seat .cv-step.active { color: #182941; font-weight: 600; }
+            .tv4-seat .cv-step.active b { background: #182941; color: #fff; border-color: #182941; }
+            .tv4-seat .cv-line { width: 48px; height: 1px; background: #e1e4e8; }
+            .tv4-seat .cv-eyebrow { font-size: 11px; letter-spacing: 2px; color: #ad8954; font-weight: 700; margin-bottom: 8px; }
+            .tv4-seat .screen { background: #182941; color: white; text-align: center; border-radius: 50% 50% 6px 6px; padding: 9px; margin: 22px auto; max-width: 600px; letter-spacing: 3px; font-size: 12px; }
+            .tv4-seat .seat-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 7px; margin: 20px 0; }
+            .tv4-seat .seat { border: 1px solid #dbe0e8; border-radius: 6px; text-align: center; padding: 8px 1px; font-size: 11px; cursor: pointer; min-width: 0; }
+            .tv4-seat .seat input { position: absolute; opacity: 0; }
+            .tv4-seat .seat:has(input:checked) { background: #c49a68; color: white; border-color: #c49a68; }
+            .tv4-seat .seat.vip { border-color: #c49a68; }
+            .tv4-seat .seat.blocked { background: #e5e8ed; color: #7a8491; cursor: not-allowed; }
+            .tv4-seat .seat.held { background: #fff3d8; color: #8e692c; }
+            .tv4-seat .seat.inactive { opacity: .45; }
+            .tv4-seat .action { background: #c49a68; color: #fff; border: 0; padding: 12px 26px; border-radius: 8px; font-weight: 700; }
+            .tv4-seat .legend { display: flex; gap: 15px; flex-wrap: wrap; font-size: 13px; color: #667386; }
+            @media (max-width: 600px) {
+                .tv4-seat .cv-line { width: 14px; }
+                .tv4-seat .cv-step { font-size: 10px; gap: 4px; }
+                .tv4-seat .seat-grid { gap: 3px; }
+                .tv4-seat .seat { font-size: 9px; padding: 8px 0; }
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+<section layout:fragment="content" class="tv4-seat">
+
+    <nav class="cv-steps" aria-label="Các bước đặt vé">
+        <div class="cv-step done"><b>1</b> Suất chiếu</div><div class="cv-line"></div>
+        <div class="cv-step active"><b>2</b> Chọn ghế</div><div class="cv-line"></div>
+        <div class="cv-step"><b>3</b> Bắp &amp; Nước</div><div class="cv-line"></div>
+        <div class="cv-step"><b>4</b> Xác nhận</div><div class="cv-line"></div>
+        <div class="cv-step"><b>5</b> Thanh toán</div>
+    </nav>
+
+    <div class="cv-eyebrow">BƯỚC 2/5</div>
+    <h1>Chọn ghế</h1>
+    <p class="text-muted">
+        <span th:text="${showtime.movie.title}">Phim</span> ·
+        <span th:text="${#temporals.format(showtime.startTime,'dd/MM/yyyy HH:mm')}">Giờ</span>
+    </p>
+
+    <p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
+    <div class="legend">
+        <span>Trống: trắng</span>
+        <span>VIP: viền vàng</span>
+        <span>Đang chọn: vàng</span>
+        <span>Đã đặt: xám</span>
+        <span>Đang giữ: vàng nhạt</span>
+    </div>
+    <div class="screen">MÀN HÌNH</div>
+
+    <form th:action="@{/booking/hold}" method="post" id="tv4-seat-form">
+        <input type="hidden" name="showtimeId" th:value="${showtimeId}"/>
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="seat-grid">
+            <label th:each="seat : ${seats}"
+                   class="seat"
+                   th:classappend="${seat.state != 'AVAILABLE' ? 'blocked ' + #strings.toLowerCase(seat.state) : (seat.type == 'VIP' ? 'vip' : '')}"
+                   th:title="${seat.number + ' - ' + seat.state}">
+                <input type="checkbox" name="seatIds" th:value="${seat.id}" th:disabled="${seat.state != 'AVAILABLE'}"/>
+                <span th:text="${seat.number}">A1</span>
+            </label>
+        </div>
+
+        <p>Đã chọn: <strong id="tv4-count">0</strong>/8 ghế · Tạm tính: <strong id="tv4-total">0</strong> đ</p>
+        <button type="submit" class="action">Giữ ghế 10 phút →</button>
+        <a th:href="@{/booking/showtimes}" class="btn btn-outline-secondary ms-2">Chọn suất khác</a>
+    </form>
+
+    <script th:inline="javascript">
+        const tv4Price = /*[[${showtime.ticketPrice}]]*/ 0;
+        const tv4Seats = [...document.querySelectorAll('input[name=seatIds]')];
+        function tv4Refresh() {
+            let n = tv4Seats.filter(x => x.checked).length;
+            document.getElementById('tv4-count').textContent = n;
+            document.getElementById('tv4-total').textContent = (n * Number(tv4Price)).toLocaleString('vi-VN');
+        }
+        tv4Seats.forEach(e => e.addEventListener('change', () => {
+            if (tv4Seats.filter(x => x.checked).length > 8) {
+                e.checked = false;
+                alert('Chọn tối đa 8 ghế');
+            }
+            tv4Refresh();
+        }));
+        document.getElementById('tv4-seat-form').addEventListener('submit', e => {
+            if (!tv4Seats.some(x => x.checked)) {
+                e.preventDefault();
+                alert('Vui lòng chọn ít nhất một ghế');
+            }
+        });
+    </script>
+</section>
+</body>
+</html>

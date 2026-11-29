@@ -6,6 +6,7 @@ import com.example.movieticketbooking.repository.UsersRepository;
 import com.example.movieticketbooking.repository.ShowtimeLockRepository;
 import java.time.LocalDateTime;
 import com.example.movieticketbooking.service.BookingService;
+import com.example.movieticketbooking.service.ComboBookingService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,8 +20,10 @@ public class RealBookingController {
     private final BookingService service;
     private final UsersRepository users;
     private final ShowtimeLockRepository showtimes;
-    public RealBookingController(BookingService service, UsersRepository users, ShowtimeLockRepository showtimes) {
-        this.service = service; this.users = users; this.showtimes = showtimes;
+    private final ComboBookingService comboService;
+
+    public RealBookingController(BookingService service, UsersRepository users, ShowtimeLockRepository showtimes, ComboBookingService comboService) {
+        this.service = service; this.users = users; this.showtimes = showtimes; this.comboService = comboService;
     }
     private Users currentUser(Authentication authentication) {
         if (authentication == null) throw new org.springframework.security.access.AccessDeniedException("Cần đăng nhập");
@@ -46,7 +49,7 @@ public class RealBookingController {
         try {
             Users user = currentUser(authentication);
             Booking booking = service.createPendingBooking(showtimeId, seatIds, user);
-            return "redirect:/booking/confirm/" + booking.getId();
+            return "redirect:/booking/combos/" + booking.getId();
         } catch (IllegalArgumentException | com.example.movieticketbooking.exception.SeatAlreadyBookedException ex) {
             flash.addFlashAttribute("error", ex.getMessage());
             return "redirect:/booking/seats/" + showtimeId;
@@ -58,6 +61,9 @@ public class RealBookingController {
         model.addAttribute("booking", booking);
         addDetailDisplay(model, booking);
         model.addAttribute("bookingSeats", service.getBookingSeatNumbers(bookingId));
+        model.addAttribute("bookingCombos", comboService.getBookingCombos(booking.getId()));
+        model.addAttribute("ticketSubtotal", comboService.getTicketSubtotal(booking.getId()));
+        model.addAttribute("comboSubtotal", comboService.getComboSubtotal(booking.getId()));
         return "customer/booking/real_confirm";
     }
     @GetMapping("/customer/booking-history")
@@ -77,6 +83,9 @@ public class RealBookingController {
         model.addAttribute("booking", booking);
         addDetailDisplay(model, booking);
         model.addAttribute("bookingSeats", service.getBookingSeatNumbers(id));
+        model.addAttribute("bookingCombos", comboService.getBookingCombos(booking.getId()));
+        model.addAttribute("ticketSubtotal", comboService.getTicketSubtotal(booking.getId()));
+        model.addAttribute("comboSubtotal", comboService.getComboSubtotal(booking.getId()));
         return "customer/booking/real_confirm";
     }
     private void addDetailDisplay(Model model, Booking booking) {

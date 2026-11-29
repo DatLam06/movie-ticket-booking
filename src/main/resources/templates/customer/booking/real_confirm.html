@@ -1,48 +1,140 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main_layout}">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
 <head>
     <meta charset="UTF-8">
-    <title>Đơn đặt vé - CineVerse</title>
+    <title>Xác nhận đặt vé - CineVerse</title>
+    <th:block layout:fragment="css">
+        <style>
+            .cv-steps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 auto 32px; flex-wrap: wrap; }
+            .cv-step { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a8b1; white-space: nowrap; }
+            .cv-step b { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #d6dbe1; border-radius: 50%; font-weight: 600; }
+            .cv-step.done { color: #263346; }
+            .cv-step.done b { background: #e3b268; color: #182941; border-color: #e3b268; }
+            .cv-step.active { color: #182941; font-weight: 600; }
+            .cv-step.active b { background: #182941; color: #fff; border-color: #182941; }
+            .cv-line { width: 48px; height: 1px; background: #e1e4e8; }
+            .cv-eyebrow { font-size: 11px; letter-spacing: 2px; color: #ad8954; font-weight: 700; margin-bottom: 8px; }
+            @media (max-width: 600px) {
+                .cv-line { width: 14px; }
+                .cv-step { font-size: 10px; gap: 4px; }
+            }
+        </style>
+    </th:block>
 </head>
 <body>
 <section layout:fragment="content" class="container py-5" style="max-width:850px">
-    <h1>Chi tiết đặt vé</h1>
+
+    <!-- Thanh tiến trình 5 bước (hiện khi đơn đang trong quy trình thanh toán) -->
+    <th:block th:if="${booking.status == 'PENDING'}">
+        <nav class="cv-steps" aria-label="Các bước đặt vé">
+            <div class="cv-step done"><b>1</b> Suất chiếu</div><div class="cv-line"></div>
+            <div class="cv-step done"><b>2</b> Chọn ghế</div><div class="cv-line"></div>
+            <div class="cv-step done"><b>3</b> Bắp &amp; Nước</div><div class="cv-line"></div>
+            <div class="cv-step active"><b>4</b> Xác nhận</div><div class="cv-line"></div>
+            <div class="cv-step"><b>5</b> Thanh toán</div>
+        </nav>
+        <div class="cv-eyebrow">BƯỚC 4/5</div>
+    </th:block>
+
+    <h1 th:text="${booking.status == 'PENDING' ? 'Xác nhận đặt vé' : 'Chi tiết đặt vé'}">Chi tiết đặt vé</h1>
     <p th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></p>
     <p th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></p>
 
     <div class="card p-4 mb-3">
-        <p>Phim: <strong th:text="${booking.showtime.movie.title}">Phim</strong></p>
-        <p>Suất chiếu: <span th:text="${#temporals.format(booking.showtime.startTime,'dd/MM/yyyy HH:mm')}"></span></p>
-        <p>Mã đơn: <strong th:text="${booking.bookingCode}"></strong></p>
-        <p>Ghế: <strong th:text="${#strings.listJoin(bookingSeats, ', ')}"></strong></p>
-        <p>Trạng thái: <strong th:text="${statusLabels[booking.status] ?: booking.status}"></strong></p>
-        <p>Tổng tiền: <strong th:text="${booking.totalAmount}"></strong> đ</p>
-        <p th:if="${booking.status == 'PENDING'}">Hạn thanh toán: <strong th:text="${#temporals.format(booking.expiresAt,'dd/MM/yyyy HH:mm:ss')}"></strong></p>
+        <p class="mb-2">Phim: <strong th:text="${booking.showtime.movie.title}">Phim</strong></p>
+        <p class="mb-2">Suất chiếu: <span th:text="${#temporals.format(booking.showtime.startTime,'dd/MM/yyyy HH:mm')}"></span></p>
+        <p class="mb-2">Mã đơn: <strong th:text="${booking.bookingCode}"></strong></p>
+        <p class="mb-2">Ghế: <strong th:text="${#strings.listJoin(bookingSeats, ', ')}"></strong></p>
+        <p class="mb-2">Trạng thái: <strong th:text="${statusLabels[booking.status] ?: booking.status}"></strong></p>
+        <p class="mb-0" th:if="${booking.status == 'PENDING'}">
+            Hạn thanh toán: <strong th:text="${#temporals.format(booking.expiresAt,'dd/MM/yyyy HH:mm:ss')}"></strong>
+        </p>
+
+        <!-- Khối Bắp & Nước + Bảng tính tổng tiền -->
+        <div class="border-top pt-3 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-dark">Bắp &amp; Nước (F&amp;B)</span>
+                <a th:if="${canPayPending}" th:href="@{/booking/combos/{id}(id=${booking.id})}"
+                   class="small text-decoration-none fw-semibold" style="color: #B8863B;">
+                    <i class="bi bi-pencil-square me-1"></i>Chọn / Sửa combo
+                </a>
+            </div>
+
+            <div th:if="${bookingCombos == null or #lists.isEmpty(bookingCombos)}" class="small text-muted fst-italic mb-2">
+                Không kèm combo bắp nước.
+            </div>
+
+            <ul class="list-unstyled mb-2 small" th:if="${bookingCombos != null and !#lists.isEmpty(bookingCombos)}">
+                <li class="d-flex justify-content-between py-1" th:each="bc : ${bookingCombos}">
+                    <span><strong th:text="${bc.quantity}">1</strong> × <span th:text="${bc.combo.name}">Combo Solo</span></span>
+                    <span class="fw-semibold"
+                          th:text="${#numbers.formatDecimal(bc.subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">85.000 ₫</span>
+                </li>
+            </ul>
+
+            <div class="border-top pt-2 mt-2 small">
+                <div class="d-flex justify-content-between text-muted mb-1">
+                    <span>Tạm tính tiền vé</span>
+                    <span th:text="${#numbers.formatDecimal(ticketSubtotal != null ? ticketSubtotal : booking.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                </div>
+                <div class="d-flex justify-content-between text-muted mb-2">
+                    <span>Tạm tính bắp &amp; nước</span>
+                    <span th:text="${#numbers.formatDecimal(comboSubtotal != null ? comboSubtotal : 0, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold fs-6 text-dark">
+                    <span>Tổng thanh toán</span>
+                    <span style="color: #B8863B;"
+                          th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="alert alert-info" th:if="${booking.status == 'PENDING'}">Ghế được giữ tối đa 10 phút. Đơn PENDING chưa phải vé đã thanh toán.</div>
+    <div class="alert alert-info" th:if="${booking.status == 'PENDING'}">
+        Ghế được giữ tối đa 10 phút. Đơn PENDING chưa phải vé đã thanh toán.
+    </div>
 
-    <a th:if="${canPayPending}" th:href="@{/booking/payment/{id}(id=${booking.id})}" class="btn btn-primary">Tiếp tục thanh toán</a>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <a th:if="${canPayPending}" th:href="@{/booking/combos/{id}(id=${booking.id})}" class="btn btn-outline-secondary">
+            ← Chọn lại bắp nước
+        </a>
 
-    <form th:if="${booking.status == 'PENDING'}" th:action="@{/customer/booking/{id}/cancel-pending(id=${booking.id})}" method="post" style="display:inline">
-        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Bạn có chắc muốn bỏ giữ ghế?')">Bỏ giữ ghế</button>
-    </form>
+        <a th:if="${canPayPending}" th:href="@{/booking/payment/{id}(id=${booking.id})}" class="btn btn-primary">
+            Tiếp tục thanh toán →
+        </a>
 
-    <!-- Nút In hóa đơn khi đơn đã thanh toán (CONFIRMED) -->
-    <a th:if="${booking.status == 'CONFIRMED'}"
-       th:href="@{/booking/{id}/invoice(id=${booking.id})}"
-       target="_blank"
-       class="btn btn-warning text-white fw-semibold me-2">
-        In hóa đơn
-    </a>
+        <form th:if="${booking.status == 'PENDING'}"
+              th:action="@{/customer/booking/{id}/cancel-pending(id=${booking.id})}"
+              method="post" class="d-inline">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Bạn có chắc muốn bỏ giữ ghế?')">
+                Bỏ giữ ghế
+            </button>
+        </form>
 
-    <form th:if="${canCancelConfirmed}" th:action="@{/customer/booking/{id}/cancel(id=${booking.id})}" method="post" style="display:inline">
-        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Bạn có chắc muốn hủy vé?')">Hủy vé</button>
-    </form>
+        <!-- Nút In hóa đơn khi đơn đã thanh toán (CONFIRMED) -->
+        <a th:if="${booking.status == 'CONFIRMED'}"
+           th:href="@{/booking/{id}/invoice(id=${booking.id})}"
+           target="_blank"
+           class="btn btn-warning text-white fw-semibold">
+            In hóa đơn
+        </a>
 
-    <p class="text-muted mt-2" th:if="${booking.status == 'CONFIRMED' and !canCancelConfirmed}">Vé không còn đủ điều kiện hủy (phải trước giờ chiếu ít nhất 2 giờ).</p>
+        <form th:if="${canCancelConfirmed}"
+              th:action="@{/customer/booking/{id}/cancel(id=${booking.id})}"
+              method="post" class="d-inline">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Bạn có chắc muốn hủy vé?')">
+                Hủy vé
+            </button>
+        </form>
+    </div>
+
+    <p class="text-muted mt-2" th:if="${booking.status == 'CONFIRMED' and !canCancelConfirmed}">
+        Vé không còn đủ điều kiện hủy (phải trước giờ chiếu ít nhất 2 giờ).
+    </p>
     <p class="mt-3"><a th:href="@{/customer/booking-history}">Lịch sử đặt vé</a></p>
 </section>
 </body>

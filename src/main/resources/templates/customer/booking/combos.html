@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <title>Chọn Bắp &amp; Nước</title>
+    <th:block layout:fragment="css">
+        <style>
+            .cv-steps {
+                display: flex; align-items: center; justify-content: center;
+                gap: 10px; margin: 4px auto 36px; flex-wrap: wrap;
+            }
+            .cv-step {
+                display: flex; align-items: center; gap: 8px;
+                font-size: 12px; color: #a1a8b1; white-space: nowrap;
+            }
+            .cv-step b {
+                display: grid; place-items: center; width: 25px; height: 25px;
+                border: 1px solid #d6dbe1; border-radius: 50%; font-weight: 600;
+            }
+            .cv-step.done { color: #263346; }
+            .cv-step.done b { background: #e3b268; color: #182941; border-color: #e3b268; }
+            .cv-step.active { color: #182941; font-weight: 600; }
+            .cv-step.active b { background: #182941; color: #fff; border-color: #182941; }
+            .cv-line { width: 48px; height: 1px; background: #e1e4e8; }
+            .cv-eyebrow {
+                font-size: 11px; letter-spacing: 2px;
+                color: #ad8954; font-weight: 700; margin-bottom: 8px;
+            }
+            @media (max-width: 600px) {
+                .cv-line { width: 14px; }
+                .cv-step { font-size: 10px; gap: 4px; }
+                .cv-step b { width: 20px; height: 20px; }
+            }
+            .combo-card {
+                border: 1px solid #E2E8F0; border-radius: 14px;
+                background: #fff; transition: box-shadow 0.2s ease, border-color 0.2s ease;
+            }
+            .combo-card.selected { border-color: #E3B268; box-shadow: 0 6px 18px rgba(227, 178, 104, 0.2); }
+            .combo-thumb {
+                width: 96px; height: 96px; border-radius: 12px;
+                background: linear-gradient(135deg, #0B172A, #1E3A5F);
+                color: #E3B268; display: flex; align-items: center; justify-content: center;
+                overflow: hidden; flex-shrink: 0;
+            }
+            .combo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+            .qty-btn {
+                width: 34px; height: 34px; border-radius: 8px;
+                border: 1px solid #CBD5E1; background: #fff; font-weight: 700;
+            }
+            .qty-btn:hover { background: #0B172A; color: #fff; border-color: #0B172A; }
+            .summary-box {
+                background: #fff; border: 1px solid #E2E8F0; border-radius: 16px;
+                position: sticky; top: 96px;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+<section layout:fragment="content" class="container py-4 py-lg-5">
+
+    <!-- Thanh tiến trình 5 bước đồng bộ kích thước -->
+    <nav class="cv-steps" aria-label="Các bước đặt vé">
+        <div class="cv-step done"><b>1</b> Suất chiếu</div><div class="cv-line"></div>
+        <div class="cv-step done"><b>2</b> Chọn ghế</div><div class="cv-line"></div>
+        <div class="cv-step active"><b>3</b> Bắp &amp; Nước</div><div class="cv-line"></div>
+        <div class="cv-step"><b>4</b> Xác nhận</div><div class="cv-line"></div>
+        <div class="cv-step"><b>5</b> Thanh toán</div>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <div class="cv-eyebrow">BƯỚC 3/5 • DỊCH VỤ F&amp;B</div>
+            <h1 class="fw-bold m-0" style="color: #0B172A;">Chọn Combo Bắp &amp; Nước</h1>
+            <p class="text-muted mb-0 mt-1">Thêm bắp nước để thưởng thức trọn vẹn cùng bộ phim (không bắt buộc).</p>
+        </div>
+    </div>
+
+    <form th:action="@{/booking/combos/{id}(id=${booking.id})}" method="post" id="comboForm">
+        <div class="row g-4">
+            <!-- Cột trái: Danh sách Combo -->
+            <div class="col-lg-8">
+                <div class="d-flex flex-column gap-3">
+                    <div class="combo-card p-3 p-md-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3"
+                         th:each="c : ${combos}"
+                         th:attr="data-combo-id=${c.id}, data-price=${c.price}, data-name=${c.name}">
+
+                        <div class="combo-thumb">
+                            <img th:if="${c.imageUrl != null}" th:src="@{${c.imageUrl}}" th:alt="${c.name}"
+                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
+                            <i class="bi bi-cup-straw fs-1" th:classappend="${c.imageUrl != null ? 'd-none' : ''}"></i>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <h5 class="fw-bold mb-1" style="color: #0B172A;" th:text="${c.name}">Combo Solo</h5>
+                            <p class="small text-muted mb-2" th:text="${c.description}">Mô tả combo</p>
+                            <div class="fw-bold" style="color: #B8863B;"
+                                 th:text="${#numbers.formatDecimal(c.price, 1, 'POINT', 0, 'COMMA')} + ' ₫'">85.000 ₫</div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="qty-btn btn-minus" th:attr="data-target='qty_' + ${c.id}">−</button>
+                            <input type="number" min="0" max="10" readonly
+                                   class="form-control text-center fw-bold qty-input"
+                                   style="width: 56px;"
+                                   th:id="'qty_' + ${c.id}"
+                                   th:name="'qty_' + ${c.id}"
+                                   th:value="${selectedQuantities.getOrDefault(c.id, 0)}">
+                            <button type="button" class="qty-btn btn-plus" th:attr="data-target='qty_' + ${c.id}">+</button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border text-center py-4 text-muted" th:if="${#lists.isEmpty(combos)}">
+                        Hiện chưa có combo bắp nước nào mở bán. Bạn có thể bấm tiếp tục để xác nhận vé.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Tóm tắt đơn đặt vé -->
+            <div class="col-lg-4">
+                <div class="summary-box p-4 shadow-sm">
+                    <h5 class="fw-bold mb-3 pb-3 border-bottom" style="color: #0B172A;">Tóm tắt đơn hàng</h5>
+
+                    <div class="mb-3">
+                        <div class="fw-bold text-dark" th:text="${booking.showtime.movie.title}">Tên phim</div>
+                        <div class="small text-muted"
+                             th:text="${booking.showtime.room.cinema.cinemaName + ' • ' + booking.showtime.room.roomName}">Rạp • Phòng</div>
+                        <div class="small text-muted"
+                             th:text="${#temporals.format(booking.showtime.startTime, 'HH:mm • dd/MM/yyyy')}">20:00</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between small py-2 border-top">
+                        <span class="text-muted">Ghế đã chọn</span>
+                        <span class="fw-semibold text-dark" th:text="${#strings.listJoin(bookingSeats, ', ')}">E7, E8</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between small py-2">
+                        <span class="text-muted">Tiền vé</span>
+                        <span class="fw-semibold text-dark"
+                              th:text="${#numbers.formatDecimal(ticketSubtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">190.000 ₫</span>
+                    </div>
+
+                    <div class="py-2 border-top">
+                        <div class="small text-muted mb-1">Bắp &amp; Nước đã chọn</div>
+                        <div id="selectedComboList" class="small text-dark">
+                            <span class="text-muted fst-italic">Chưa chọn combo nào</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top">
+                        <span class="fw-bold text-dark">Tổng cộng</span>
+                        <span id="grandTotalText" class="fs-5 fw-bold" style="color: #B8863B;">0 ₫</span>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn fw-bold py-2 rounded-3"
+                                style="background-color: #E3B268; color: #0B172A;">
+                            Tiếp tục xác nhận <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                        <a th:href="@{/booking/confirm/{id}(id=${booking.id})}"
+                           class="btn btn-outline-secondary py-2 rounded-3 small fw-semibold">
+                            Bỏ qua bắp nước
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+<th:block layout:fragment="js">
+    <script th:inline="javascript">
+        (function () {
+            const ticketSubtotal = Number(/*[[${ticketSubtotal}]]*/ 0);
+            const fmtVnd = (n) => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+
+            function recalc() {
+                let comboTotal = 0;
+                const lines = [];
+
+                document.querySelectorAll('.combo-card').forEach(card => {
+                    const price = Number(card.dataset.price || 0);
+                    const name = card.dataset.name || '';
+                    const input = card.querySelector('.qty-input');
+                    const qty = Number(input ? input.value : 0);
+
+                    card.classList.toggle('selected', qty > 0);
+                    if (qty > 0) {
+                        const sub = price * qty;
+                        comboTotal += sub;
+                        lines.push(`<div class="d-flex justify-content-between mb-1">
+                            <span>${qty} × ${name}</span>
+                            <span class="fw-semibold">${fmtVnd(sub)}</span>
+                        </div>`);
+                    }
+                });
+
+                const listEl = document.getElementById('selectedComboList');
+                listEl.innerHTML = lines.length > 0
+                    ? lines.join('')
+                    : '<span class="text-muted fst-italic">Chưa chọn combo nào</span>';
+
+                document.getElementById('grandTotalText').textContent = fmtVnd(ticketSubtotal + comboTotal);
+            }
+
+            document.querySelectorAll('.btn-plus').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById(btn.dataset.target);
+                    if (input && Number(input.value) < 10) {
+                        input.value = Number(input.value) + 1;
+                        recalc();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.btn-minus').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById(btn.dataset.target);
+                    if (input && Number(input.value) > 0) {
+                        input.value = Number(input.value) - 1;
+                        recalc();
+                    }
+                });
+            });
+
+            recalc();
+        })();
+    </script>
+</th:block>
+</body>
+</html>
