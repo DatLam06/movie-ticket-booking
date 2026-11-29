@@ -23,6 +23,7 @@
             .tv4-seat .seat input { position: absolute; opacity: 0; }
             .tv4-seat .seat:has(input:checked) { background: #c49a68; color: white; border-color: #c49a68; }
             .tv4-seat .seat.vip { border-color: #c49a68; }
+            .tv4-seat .seat.couple { border-color: #d96c9a; }
             .tv4-seat .seat.blocked { background: #e5e8ed; color: #7a8491; cursor: not-allowed; }
             .tv4-seat .seat.held { background: #fff3d8; color: #8e692c; }
             .tv4-seat .seat.inactive { opacity: .45; }
@@ -59,6 +60,7 @@
     <div class="legend">
         <span>Trống: trắng</span>
         <span>VIP: viền vàng</span>
+        <span>Ghế đôi: viền hồng (chọn theo cặp)</span>
         <span>Đang chọn: vàng</span>
         <span>Đã đặt: xám</span>
         <span>Đang giữ: vàng nhạt</span>
@@ -72,9 +74,10 @@
         <div class="seat-grid">
             <label th:each="seat : ${seats}"
                    class="seat"
-                   th:classappend="${seat.state != 'AVAILABLE' ? 'blocked ' + #strings.toLowerCase(seat.state) : (seat.type == 'VIP' ? 'vip' : '')}"
+                   th:classappend="${seat.state != 'AVAILABLE' ? 'blocked ' + #strings.toLowerCase(seat.state) : (seat.type == 'VIP' ? 'vip' : (seat.type == 'COUPLE' ? 'couple' : ''))}"
                    th:title="${seat.number + ' - ' + seat.state}">
-                <input type="checkbox" name="seatIds" th:value="${seat.id}" th:disabled="${seat.state != 'AVAILABLE'}"/>
+                <input type="checkbox" name="seatIds" th:value="${seat.id}" th:disabled="${seat.state != 'AVAILABLE'}"
+                       th:attr="data-number=${seat.number},data-type=${seat.type},data-state=${seat.state}"/>
                 <span th:text="${seat.number}">A1</span>
             </label>
         </div>
@@ -87,14 +90,72 @@
     <script th:inline="javascript">
         const tv4Price = /*[[${showtime.ticketPrice}]]*/ 0;
         const tv4Seats = [...document.querySelectorAll('input[name=seatIds]')];
+
+        // Hàng -> {cột -> ô chọn ghế}, suy ra từ số ghế dạng "A1", "B12"
+        const tv4Rows = {};
+        tv4Seats.forEach(x => {
+            const m = /^([A-Za-z]+)(\d+)$/.exec(x.dataset.number || '');
+            if (!m) return;
+            x._row = m[1];
+            x._col = Number(m[2]);
+            (tv4Rows[x._row] = tv4Rows[x._row] || {})[x._col] = x;
+        });
+
+        // Ghế đôi đi theo cặp: cột lẻ ghép với cột chẵn liền sau (1-2, 3-4...)
+        function tv4Partner(x) {
+            if (x.dataset.type !== 'COUPLE' || !tv4Rows[x._row]) return null;
+            const p = tv4Rows[x._row][x._col % 2 === 1 ? x._col + 1 : x._col - 1];
+            return (p && p.dataset.type === 'COUPLE') ? p : null;
+        }
+
+        // Ghế còn trống sau khi tính cả các ghế đang chọn
+        function tv4Free(x) {
+            return !!x && x.dataset.state === 'AVAILABLE' && !x.checked;
+        }
+
+        // Trả về thông báo lỗi nếu vi phạm quy tắc chọn ghế, ngược lại trả về null
+        function tv4Violation() {
+            for (const x of tv4Seats.filter(i => i.checked)) {
+                const p = tv4Partner(x);
+                if (p && !p.checked) {
+                    return 'Ghế đôi phải chọn theo cặp: vui lòng chọn cả ghế ' + x.dataset.number + ' và ghế ' + p.dataset.number;
+                }
+            }
+            for (const row of Object.values(tv4Rows)) {
+                const cols = Object.keys(row).map(Number);
+                for (let c = Math.min(...cols); c <= Math.max(...cols); c++) {
+                    const x = row[c];
+                    if (!tv4Free(x)) continue;
+                    const left = row[c - 1], right = row[c + 1];
+                    if (tv4Free(left) || tv4Free(right)) continue;       // còn thông với ghế trống khác
+                    if ((left && left.checked) || (right && right.checked)) {  // ghế lẻ do chính lượt chọn này tạo ra
+                        return 'Không được để trống đúng 1 ghế lẻ (ghế ' + x.dataset.number
+                            + ') giữa các ghế đã chọn/đã đặt hoặc sát tường. Vui lòng chọn lại để không chừa ghế lẻ.';
+                    }
+                }
+            }
+            return null;
+        }
+
         function tv4Refresh() {
             let n = tv4Seats.filter(x => x.checked).length;
             document.getElementById('tv4-count').textContent = n;
             document.getElementById('tv4-total').textContent = (n * Number(tv4Price)).toLocaleString('vi-VN');
         }
         tv4Seats.forEach(e => e.addEventListener('change', () => {
+            const partner = tv4Partner(e);
+            if (partner) {
+                if (partner.disabled) {   // nửa còn lại của cặp đã có người đặt / ngừng sử dụng
+                    e.checked = false;
+                    alert('Ghế đôi ' + e.dataset.number + ' không thể chọn vì ghế ' + partner.dataset.number + ' trong cặp không còn trống');
+                    tv4Refresh();
+                    return;
+                }
+                partner.checked = e.checked;   // chọn / bỏ chọn cả cặp cùng lúc
+            }
             if (tv4Seats.filter(x => x.checked).length > 8) {
-                e.checked = false;
+                e.checked = !e.checked;
+                if (partner) partner.checked = e.checked;
                 alert('Chọn tối đa 8 ghế');
             }
             tv4Refresh();
@@ -103,6 +164,12 @@
             if (!tv4Seats.some(x => x.checked)) {
                 e.preventDefault();
                 alert('Vui lòng chọn ít nhất một ghế');
+                return;
+            }
+            const violation = tv4Violation();
+            if (violation) {
+                e.preventDefault();
+                alert(violation);
             }
         });
     </script>

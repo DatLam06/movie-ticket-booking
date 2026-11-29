@@ -108,6 +108,7 @@
                             <option value="COUPLE">Đôi (COUPLE)</option>
                         </select>
                     </div>
+                    <div class="alert alert-warning small py-2 d-none" id="seatModalPairNote"></div>
                     <div>
                         <label class="form-label" for="seatModalStatus">Trạng thái</label>
                         <select name="status" id="seatModalStatus" class="form-select">
@@ -127,13 +128,29 @@
 
 <th:block layout:fragment="js">
     <script>
+        var origType = '';
+        // Ghế đôi luôn đi theo cặp (cột 1-2, 3-4...): báo rõ thay đổi sẽ áp dụng cho cả ghế cặp
+        function updatePairNote() {
+            var note = document.getElementById('seatModalPairNote');
+            var num = document.getElementById('seatModalNumber').textContent;
+            var m = /^([A-Za-z]+)(\d+)$/.exec(num);
+            var isCouple = origType === 'COUPLE' || document.getElementById('seatModalType').value === 'COUPLE';
+            if (!m || !isCouple) { note.classList.add('d-none'); return; }
+            var col = parseInt(m[2], 10);
+            var partner = m[1] + (col % 2 === 1 ? col + 1 : col - 1);
+            note.textContent = 'Ghế đôi luôn đi theo cặp: thay đổi sẽ áp dụng cho cả ghế ' + num + ' và ghế ' + partner + '.';
+            note.classList.remove('d-none');
+        }
         document.getElementById('seatModal').addEventListener('show.bs.modal', function (e) {
             var b = e.relatedTarget;
             document.getElementById('seatModalId').value = b.dataset.seatId;
             document.getElementById('seatModalNumber').textContent = b.dataset.seatNumber;
             document.getElementById('seatModalType').value = b.dataset.seatType;
             document.getElementById('seatModalStatus').value = b.dataset.seatStatus;
+            origType = b.dataset.seatType;
+            updatePairNote();
         });
+        document.getElementById('seatModalType').addEventListener('change', updatePairNote);
     </script>
 </th:block>
 </body>
