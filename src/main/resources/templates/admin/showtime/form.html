@@ -33,20 +33,35 @@
                         <select id="roomId" th:field="*{roomId}" class="form-select" th:errorclass="is-invalid">
                             <option value="">-- Chọn phòng --</option>
                             <option th:each="r : ${rooms}" th:value="${r.id}"
+                                    th:attr="data-cleaning=${cleaningMinutes[r.roomType]}"
                                     th:text="|${r.cinema.cinemaName} - ${r.roomName} (${r.roomType})|">Phòng</option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{roomId}"></div>
+                        <div class="form-text">
+                            Thời gian nghỉ dọn dẹp giữa hai suất:
+                            <span th:each="e, st : ${cleaningMinutes}"><span th:text="|${e.key} ${e.value} phút|">2D 15 phút</span><span th:unless="${st.last}"> · </span></span>
+                        </div>
                     </div>
                     <div class="col-12 col-md-4">
-                        <label for="startTime" class="form-label">Giờ bắt đầu <span class="text-danger">*</span></label>
-                        <input type="datetime-local" id="startTime" th:field="*{startTime}" class="form-control"
-                               th:errorclass="is-invalid">
-                        <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                        <label for="planDateInput" class="form-label">Ngày chiếu <span class="text-danger">*</span></label>
+                        <input type="date" id="planDateInput" class="form-control">
+                        <input type="hidden" id="startTime" th:field="*{startTime}">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
                     </div>
-                    <div class="col-12 col-md-4">
-                        <label class="form-label">Giờ kết thúc (tự tính)</label>
-                        <input type="text" id="endPreview" class="form-control" readonly
-                               placeholder="= giờ bắt đầu + thời lượng phim">
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Giờ chiếu đã chọn</label>
+                        <div id="chosen" class="form-control bg-light">Chọn phòng, phim và ngày, rồi bấm một khung giờ bên dưới.</div>
+                    </div>
+                    <div class="col-12" id="planBox" style="display:none">
+                        <div class="border rounded p-3 bg-light">
+                            <div class="fw-semibold mb-2"><i class="bi bi-calendar2-week me-1"></i>Chia khung giờ phòng trong ngày <span id="planDate"></span></div>
+                            <div class="small text-muted mb-1">Suất đã có (kèm giờ dọn dẹp):</div>
+                            <div id="busyList" class="mb-2 small"></div>
+                            <div class="small text-muted mb-1">Khung giờ chuẩn của phòng (bấm để chọn):</div>
+                            <div id="stdList" class="d-flex flex-wrap gap-1 mb-2"></div>
+                            <div class="small text-muted mb-1">Giờ khác còn trống (<span id="openHours"></span>):</div>
+                            <div id="freeList" class="d-flex flex-wrap gap-1"></div>
+                        </div>
                     </div>
                     <div class="col-12 col-md-4">
                         <label for="ticketPrice" class="form-label">Giá vé mỗi ghế (đồng) <span class="text-danger">*</span></label>
@@ -73,26 +88,108 @@
 </div>
 
 <th:block layout:fragment="js">
-    <script>
-        // Xem trước giờ kết thúc = giờ bắt đầu + thời lượng phim (server vẫn tính lại khi lưu)
+    <script th:inline="javascript">
+        // Chọn ngày + bấm khung giờ; giờ bắt đầu được giữ trong ô ẩn #startTime. Server vẫn kiểm tra lại mọi luật khi lưu.
         (function () {
             var movie = document.getElementById('movieId');
+            var room = document.getElementById('roomId');
             var start = document.getElementById('startTime');
-            var out = document.getElementById('endPreview');
+            var dateIn = document.getElementById('planDateInput');
+            var chosen = document.getElementById('chosen');
+            var box = document.getElementById('planBox');
+            var busyEl = document.getElementById('busyList');
+            var stdEl = document.getElementById('stdList');
+            var freeEl = document.getElementById('freeList');
+            var dateEl = document.getElementById('planDate');
+            var hoursEl = document.getElementById('openHours');
+            var editingId = /*[[${showtime.id}]]*/ null;
+            var timer = null;
             function pad(n) { return String(n).padStart(2, '0'); }
-            function update() {
-                var opt = movie.options[movie.selectedIndex];
-                var minutes = opt ? parseInt(opt.getAttribute('data-duration'), 10) : NaN;
-                if (!start.value || isNaN(minutes)) { out.value = ''; return; }
-                var d = new Date(start.value);
-                if (isNaN(d.getTime())) { out.value = ''; return; }
-                d = new Date(d.getTime() + minutes * 60000);
-                out.value = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' +
-                            pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+            function localDay(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+            function hm(iso) { return iso.substring(11, 16); }
+            function duration() {
+                var o = movie.options[movie.selectedIndex];
+                var m = o ? parseInt(o.getAttribute('data-duration'), 10) : NaN;
+                return isNaN(m) ? null : m;
             }
-            movie.addEventListener('change', update);
-            start.addEventListener('input', update);
-            update();
+            function fmtEnd(startIso, minutes) {
+                var d = new Date(new Date(startIso).getTime() + minutes * 60000);
+                return pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+            var today = localDay(new Date());
+            dateIn.min = today;
+            dateIn.value = start.value ? start.value.substring(0, 10) : today;
+
+            function showChosen() {
+                var m = duration();
+                if (!start.value) { chosen.textContent = 'Chưa chọn giờ. Bấm một khung giờ bên dưới.'; return; }
+                chosen.textContent = hm(start.value) + (m ? ' - ' + fmtEnd(start.value, m) : '') + ' ngày ' +
+                                     start.value.substring(0, 10).split('-').reverse().join('/');
+            }
+            function pick(iso) {
+                start.value = iso.substring(0, 16);
+                showChosen();
+                markActive();
+            }
+            function markActive() {
+                var cur = start.value ? start.value.substring(0, 16) : '';
+                box.querySelectorAll('button[data-start]').forEach(function (b) {
+                    var on = b.getAttribute('data-start').substring(0, 16) === cur;
+                    b.classList.toggle('active', on);
+                });
+            }
+            function chip(f, cls) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-sm ' + cls;
+                b.textContent = f.label; b.setAttribute('data-start', f.start);
+                if (f.ok === false) { b.disabled = true; b.title = f.reason || ''; }
+                else { b.addEventListener('click', function () { pick(f.start); }); }
+                return b;
+            }
+            function loadPlan() {
+                var day = dateIn.value;
+                if (!room.value || !day) { box.style.display = 'none'; return; }
+                box.style.display = '';
+                dateEl.textContent = day.split('-').reverse().join('/');
+                busyEl.textContent = ''; stdEl.textContent = ''; freeEl.textContent = '';
+                if (day < today) {
+                    busyEl.textContent = 'Ngày đã qua, vui lòng chọn từ hôm nay trở đi.';
+                    return;
+                }
+                var url = '/admin/showtime/slots?roomId=' + encodeURIComponent(room.value) + '&date=' + day +
+                          (movie.value ? '&movieId=' + encodeURIComponent(movie.value) : '') +
+                          (editingId ? '&excludeId=' + editingId : '');
+                fetch(url, {headers: {'Accept': 'application/json'}}).then(function (r) { return r.json(); }).then(function (p) {
+                    hoursEl.textContent = 'giờ mở cửa ' + p.openTime + ' - ' + p.closeTime;
+                    if (!p.busy.length) { busyEl.textContent = 'Chưa có suất nào.'; }
+                    p.busy.forEach(function (b) {
+                        var d = document.createElement('div');
+                        d.textContent = hm(b.start) + ' - ' + hm(b.end) + '  ' + b.movieTitle + '  (+' + p.cleaningMinutes + ' phút dọn)';
+                        busyEl.appendChild(d);
+                    });
+                    if (!movie.value) { stdEl.textContent = 'Chọn phim để xem khung giờ.'; return; }
+                    p.standard.forEach(function (f) { stdEl.appendChild(chip(f, f.ok ? 'btn-outline-primary' : 'btn-outline-secondary')); });
+                    if (!p.free.length) { freeEl.textContent = 'Không còn giờ trống nào khác cho phim này trong ngày.'; }
+                    p.free.forEach(function (f) { freeEl.appendChild(chip(f, 'btn-outline-secondary')); });
+                    // Khi sửa suất có giờ lẻ (ví dụ 18:20) không nằm trong các nút trên: giữ nó thành một nút đã chọn
+                    var cur = start.value ? start.value.substring(0, 16) : '';
+                    var m = duration();
+                    if (cur && cur.substring(0, 10) === day && m && !box.querySelector('button[data-start^="' + cur + '"]')) {
+                        var lbl = hm(cur) + ' - ' + fmtEnd(cur, m) + ' (giờ hiện tại)';
+                        freeEl.insertBefore(chip({start: cur, label: lbl}, 'btn-outline-secondary'), freeEl.firstChild);
+                    }
+                    markActive();
+                }).catch(function () { box.style.display = 'none'; });
+            }
+            function schedule() { clearTimeout(timer); timer = setTimeout(loadPlan, 150); }
+            dateIn.addEventListener('change', function () {
+                if (start.value && start.value.substring(0, 10) !== dateIn.value) { start.value = ''; }
+                showChosen(); schedule();
+            });
+            movie.addEventListener('change', function () { showChosen(); schedule(); });
+            room.addEventListener('change', function () { schedule(); });
+            showChosen();
+            loadPlan();
         })();
     </script>
 </th:block>

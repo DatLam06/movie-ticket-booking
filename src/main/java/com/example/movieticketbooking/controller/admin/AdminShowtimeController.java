@@ -1,6 +1,7 @@
 package com.example.movieticketbooking.controller.admin;
 
 import com.example.movieticketbooking.dto.ShowtimeDTO;
+import com.example.movieticketbooking.dto.ShowtimeScheduleDTO.RoomDayPlan;
 import com.example.movieticketbooking.entity.Showtime;
 import com.example.movieticketbooking.exception.BusinessRuleException;
 import com.example.movieticketbooking.service.CinemaService;
@@ -83,6 +84,16 @@ public class AdminShowtimeController {
         return "admin/showtime/list";
     }
 
+    /** JSON cho form: các suất đã có và khung giờ còn trống của một phòng trong một ngày. */
+    @GetMapping("/slots")
+    @ResponseBody
+    public RoomDayPlan slots(@RequestParam Integer roomId,
+                             @RequestParam(required = false) Integer movieId,
+                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                             @RequestParam(required = false) Integer excludeId) {
+        return showtimeService.planRoomDay(roomId, movieId, date, excludeId);
+    }
+
     @GetMapping("/create")
     public String createForm(Model model) {
         prepareForm(model, new ShowtimeDTO(), "Thêm suất chiếu");
@@ -132,6 +143,7 @@ public class AdminShowtimeController {
         model.addAttribute("showtime", dto);
         model.addAttribute("movies", showtimeService.movieOptions(dto.getMovieId()));
         model.addAttribute("rooms", roomService.findAllWithCinema());
+        model.addAttribute("cleaningMinutes", showtimeService.cleaningMinutesByType());
         model.addAttribute("formTitle", title);
     }
 

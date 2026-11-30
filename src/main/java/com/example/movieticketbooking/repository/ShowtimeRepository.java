@@ -55,6 +55,15 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Integer> {
                               @Param("from") LocalDateTime from,
                               @Param("to") LocalDateTime to);
 
+    /** Các suất AVAILABLE của một phòng bắt đầu trong khoảng [from, to), theo giờ chiếu; dùng để chia khung giờ. */
+    @Query("select s from Showtime s join fetch s.movie where s.room.id = :roomId and s.status = 'AVAILABLE' " +
+           "and s.startTime < :to and s.endTime > :from and (:excludeId = 0 or s.id <> :excludeId) " +
+           "order by s.startTime")
+    List<Showtime> findActiveInRoom(@Param("roomId") Integer roomId,
+                                    @Param("from") LocalDateTime from,
+                                    @Param("to") LocalDateTime to,
+                                    @Param("excludeId") Integer excludeId);
+
     long countByRoom_Id(Integer roomId);
 
     /** Số đơn đặt vé đã phát sinh trên suất chiếu (mọi trạng thái). */

@@ -62,6 +62,7 @@ public class BookingService {
         Set<Integer> occupied = new HashSet<>(details.findOccupiedSeatIds(showtimeId, LocalDateTime.now()));
         if (seatIds.stream().anyMatch(occupied::contains))
             throw new SeatAlreadyBookedException("Ghế vừa có người đặt, vui lòng chọn ghế khác");
+        validateSeatRules(showtime.getRoom().getId(), selected, occupied);
         String token = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
         Booking booking = new Booking();
         booking.setUser(user);
@@ -81,6 +82,64 @@ public class BookingService {
             details.save(detail);
         }
         return booking;
+    }
+
+    // ======================= QUY TẮC CHỌN GHẾ =======================
+
+    /**
+     * Quy tắc chọn ghế như rạp thật (chạy phía server, trong transaction đã khóa suất chiếu):
+     * 1. Ghế đôi (COUPLE) phải chọn theo cặp: (cột 1-2), (cột 3-4)... của cùng một hàng.
+     * 2. Không để lại đúng 1 ghế trống kẹp giữa ghế mới chọn và tường / ghế đã đặt / ghế hỏng (ghế lẻ - orphan seat).
+     */
+    private void validateSeatRules(Integer roomId, List<Seat> selected, Set<Integer> occupied) {
+        Set<Integer> selectedIds = selected.stream().map(Seat::getId).collect(Collectors.toSet());
+        Map<String, TreeMap<Integer, Seat>> rows = new LinkedHashMap<>();
+        for (Seat seat : seats.findByRoom_IdOrderByRowLabelAscColNumberAsc(roomId)) {
+            rows.computeIfAbsent(seat.getRowLabel(), k -> new TreeMap<>()).put(seat.getColNumber(), seat);
+        }
+
+        // Quy tắc 1: ghế đôi phải đi theo cặp
+        for (Seat seat : selected) {
+            if (!"COUPLE".equalsIgnoreCase(seat.getSeatType())) continue;
+            int partnerCol = (seat.getColNumber() % 2 == 1) ? seat.getColNumber() + 1 : seat.getColNumber() - 1;
+            Seat partner = rows.get(seat.getRowLabel()).get(partnerCol);
+            if (partner != null && "COUPLE".equalsIgnoreCase(partner.getSeatType())
+                    && !selectedIds.contains(partner.getId())) {
+                throw new IllegalArgumentException("Ghế đôi phải chọn theo cặp: vui lòng chọn cả ghế "
+                        + seat.getSeatNumber() + " và ghế " + partner.getSeatNumber());
+            }
+        }
+
+        // Quy tắc 2: không chừa ghế lẻ
+        for (TreeMap<Integer, Seat> row : rows.values()) {
+            int minCol = row.firstKey(), maxCol = row.lastKey();
+            for (int col = minCol; col <= maxCol; col++) {
+                Seat seat = row.get(col);
+                if (!isFree(seat, selectedIds, occupied)) continue;
+                // ghế trống nằm một mình: hai bên đều là tường / ghế đã đặt / ghế hỏng / ghế đang chọn
+                boolean leftBlocked = !isFree(row.get(col - 1), selectedIds, occupied);
+                boolean rightBlocked = !isFree(row.get(col + 1), selectedIds, occupied);
+                if (!leftBlocked || !rightBlocked) continue;
+                // chỉ báo lỗi khi chính lượt chọn này tạo ra ghế lẻ (có ghế đang chọn ngay sát bên)
+                boolean createdByThisBooking = isSelected(row.get(col - 1), selectedIds)
+                        || isSelected(row.get(col + 1), selectedIds);
+                if (createdByThisBooking) {
+                    throw new IllegalArgumentException("Không được để trống đúng 1 ghế lẻ (ghế "
+                            + seat.getSeatNumber() + ") giữa các ghế đã chọn/đã đặt hoặc sát tường. "
+                            + "Vui lòng chọn lại để không chừa ghế lẻ.");
+                }
+            }
+        }
+    }
+
+    /** Ghế còn trống sau khi tính cả lượt chọn hiện tại: tồn tại, đang ACTIVE, chưa bị giữ/đặt, chưa được chọn. */
+    private boolean isFree(Seat seat, Set<Integer> selectedIds, Set<Integer> occupied) {
+        return seat != null && "ACTIVE".equalsIgnoreCase(seat.getStatus())
+                && !occupied.contains(seat.getId()) && !selectedIds.contains(seat.getId());
+    }
+
+    private boolean isSelected(Seat seat, Set<Integer> selectedIds) {
+        return seat != null && selectedIds.contains(seat.getId());
     }
 
     @Transactional(readOnly = true)

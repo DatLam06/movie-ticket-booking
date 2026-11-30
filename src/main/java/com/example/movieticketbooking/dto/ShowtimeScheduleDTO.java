@@ -14,6 +14,19 @@ public class ShowtimeScheduleDTO {
     private ShowtimeScheduleDTO() {
     }
 
+    /** Một khung giờ còn trống có thể xếp suất mới (start/end dạng ISO yyyy-MM-ddTHH:mm). */
+    public record FreeSlot(String start, String end, String label, boolean ok, String reason) {
+    }
+
+    /** Một suất đã có trong phòng, hiển thị cạnh danh sách khung giờ trống. */
+    public record BusySlot(Integer id, String movieTitle, String start, String end) {
+    }
+
+    /** Kết quả chia lịch của một phòng trong một ngày. */
+    public record RoomDayPlan(int cleaningMinutes, String openTime, String closeTime, List<BusySlot> busy,
+                              List<FreeSlot> standard, List<FreeSlot> free) {
+    }
+
     @Getter
     @AllArgsConstructor
     public static class DayTab {

@@ -42,8 +42,10 @@ public class AdminSeatController {
                          @RequestParam String seatType, @RequestParam String status,
                          RedirectAttributes flash) {
         try {
-            var seat = seatService.update(seatId, seatType, status);
-            flash.addFlashAttribute("successMessage", "Đã cập nhật ghế " + seat.getSeatNumber());
+            var updated = seatService.update(seatId, seatType, status);
+            String names = updated.stream().map(s -> s.getSeatNumber())
+                    .collect(java.util.stream.Collectors.joining(" và "));
+            flash.addFlashAttribute("successMessage", "Đã cập nhật ghế " + names);
         } catch (BusinessRuleException ex) {
             flash.addFlashAttribute("errorMessage", ex.getMessage());
         }
