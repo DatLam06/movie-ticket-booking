@@ -1,8 +1,10 @@
 package com.example.movieticketbooking.controller.web;
 
 import com.example.movieticketbooking.entity.Booking;
+import com.example.movieticketbooking.entity.BookingCombo;
 import com.example.movieticketbooking.entity.Payment;
 import com.example.movieticketbooking.entity.Users;
+import com.example.movieticketbooking.repository.BookingComboRepository;
 import com.example.movieticketbooking.repository.UsersRepository;
 import com.example.movieticketbooking.service.PaymentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.util.List;
+
 @Controller
 public class InvoiceController {
 
@@ -21,6 +25,9 @@ public class InvoiceController {
 
     @Autowired
     private UsersRepository usersRepository;
+
+    @Autowired
+    private BookingComboRepository bookingComboRepository;
 
     @GetMapping("/booking/{id}/invoice")
     public String viewInvoice(@PathVariable("id") Integer bookingId,
@@ -46,9 +53,11 @@ public class InvoiceController {
         }
 
         Payment payment = paymentService.getSuccessfulPayment(bookingId);
+        List<BookingCombo> bookingCombos = bookingComboRepository.findByBooking_Id(bookingId);
 
         model.addAttribute("booking", booking);
         model.addAttribute("payment", payment);
+        model.addAttribute("bookingCombos", bookingCombos);
         return "customer/booking/invoice";
     }
 }

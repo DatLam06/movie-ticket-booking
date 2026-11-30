@@ -177,6 +177,30 @@
             <td style="font-family: monospace;" th:text="${detail.ticketCode}">TK123456</td>
             <td class="text-right" th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">95,000 đ</td>
         </tr>
+        </tbody>
+    </table>
+
+    <table th:if="${not #lists.isEmpty(bookingCombos)}">
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Combo Bắp &amp; Nước</th>
+            <th>Số lượng &times; Đơn giá</th>
+            <th class="text-right">Thành tiền</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item, stat : ${bookingCombos}">
+            <td th:text="${stat.count}">1</td>
+            <td><strong th:text="${item.combo.name}">Combo Bắp Nước</strong></td>
+            <td th:text="${item.quantity} + ' &times; ' + ${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">1 × 210,000 đ</td>
+            <td class="text-right" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">210,000 đ</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <table>
+        <tbody>
         <tr class="total-row">
             <td colspan="4">TỔNG TIỀN THANH TOÁN</td>
             <td class="text-right" th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">95,000 đ</td>
