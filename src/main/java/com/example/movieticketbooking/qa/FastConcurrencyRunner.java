@@ -85,8 +85,8 @@ public class FastConcurrencyRunner {
             int user=insert(jdbc,"INSERT INTO Users(role_id,full_name,email,password,status) VALUES (?,?,?,?,?)",role,"QA "+token,"qa-"+token+"@example.invalid","!disabled-qa-account!","ACTIVE");
             int movie=insert(jdbc,"INSERT INTO Movie(title,duration,status) VALUES (?,?,?)","Phim kiểm thử "+token,120,"NOW_SHOWING");
             int cinema=insert(jdbc,"INSERT INTO Cinema(cinema_name,address,status) VALUES (?,?,?)","Rạp QA "+token,"Môi trường kiểm thử","ACTIVE");
-            int room=insert(jdbc,"INSERT INTO Room(cinema_id,room_name,total_rows,seats_per_row,capacity,room_type) VALUES (?,?,?,?,?,?)",cinema,"Phòng QA",1,2,2,"2D");
-            for(int i=3;i<=4;i++) insert(jdbc,"INSERT INTO Seat(room_id,seat_number,row_label,col_number,seat_type,status) VALUES (?,?,?,?,?,?)",room,"A"+i,"A",i,"NORMAL","ACTIVE");
+            int room=insert(jdbc,"INSERT INTO Room(cinema_id,room_name,total_rows,seats_per_row,capacity,room_type) VALUES (?,?,?,?,?,?)",cinema,"Phòng QA",1,5,5,"2D");
+            for(int i=1;i<=5;i++) insert(jdbc,"INSERT INTO Seat(room_id,seat_number,row_label,col_number,seat_type,status) VALUES (?,?,?,?,?,?)",room,"A"+i,"A",i,"NORMAL","ACTIVE");
             LocalDateTime start=LocalDateTime.now().plusDays(1).withNano(0);
             int a=insert(jdbc,"INSERT INTO Showtime(movie_id,room_id,start_time,end_time,ticket_price,status) VALUES (?,?,?,?,?,?)",movie,room,start,start.plusHours(2),80000,"AVAILABLE");
             int b=insert(jdbc,"INSERT INTO Showtime(movie_id,room_id,start_time,end_time,ticket_price,status) VALUES (?,?,?,?,?,?)",movie,room,start.plusHours(3),start.plusHours(5),80000,"AVAILABLE");
@@ -96,9 +96,9 @@ public class FastConcurrencyRunner {
         try {
             var service=ctx.getBean(BookingService.class);
             var user=ctx.getBean(UsersRepository.class).findById(f.user()).orElseThrow();
-            progress.accept("Kịch bản 1/2: 20 luồng cùng đặt A3…");
+            progress.accept("Kịch bản 1/2: 20 luồng cùng đặt A1…");
             var a=measure(service,user,f.show1(),true);
-            progress.accept("Kịch bản 2/2: 2 luồng đặt A3 và A4…");
+            progress.accept("Kịch bản 2/2: 2 luồng đặt A1 và A5…");
             var b=measure(service,user,f.show2(),false);
             return new Run(a,b,(System.nanoTime()-begin)/1_000_000);
         } catch (UnfinishedWorkers e) { safeToClean=false; throw e; }
@@ -128,8 +128,7 @@ public class FastConcurrencyRunner {
         int ok=0, conflict=0, other=0;
         try {
             for(int i=0;i<n;i++) {
-                SeatBookingDTO seat=seats.get(same?0:i);
-                tasks.add(pool.submit(()->{ ready.countDown(); start.await(); try {service.createPendingBooking(showtime,List.of(seat.id()),user);return 1;} catch(SeatAlreadyBookedException e){return 2;} catch(Exception e){errors.add(e.getClass().getSimpleName());return 3;} }));
+                SeatBookingDTO seat=seats.get(same ? 0 : (i == 0 ? 0 : seats.size() - 1));                tasks.add(pool.submit(()->{ ready.countDown(); start.await(); try {service.createPendingBooking(showtime,List.of(seat.id()),user);return 1;} catch(SeatAlreadyBookedException e){return 2;} catch(Exception e){errors.add(e.getClass().getSimpleName());return 3;} }));
             }
             if(!ready.await(5,TimeUnit.SECONDS))throw new IllegalStateException("Luồng không sẵn sàng");
             start.countDown(); long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(35);

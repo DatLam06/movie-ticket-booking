@@ -21,7 +21,6 @@ public interface CinemaRepository extends JpaRepository<Cinema, Integer> {
                         @Param("city") String city,
                         Pageable pageable);
 
-    /** Danh sách thành phố của các rạp đang hoạt động (cho ô chọn thành phố). */
     @Query("select distinct c.city from Cinema c where c.status = 'ACTIVE' and c.city is not null order by c.city")
     List<String> findActiveCities();
 

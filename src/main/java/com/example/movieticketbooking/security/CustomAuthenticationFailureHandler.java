@@ -19,10 +19,8 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 
         // Kiểm tra xem lỗi có phải do tài khoản bị khóa không
         if (exception instanceof LockedException) {
-            // Chuyển hướng kèm tham số 'locked'
             response.sendRedirect(request.getContextPath() + "/auth/login?locked=true");
         } else {
-            // Các lỗi khác (sai email/mật khẩu) thì chuyển hướng kèm tham số 'error'
             response.sendRedirect(request.getContextPath() + "/auth/login?error=true");
         }
     }

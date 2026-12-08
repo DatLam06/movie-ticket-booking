@@ -12,12 +12,10 @@
     <th:block layout:fragment="css"></th:block>
 </head>
 
-<!-- BỔ SUNG height: auto !important; để nội dung dài tự động đẩy Footer xuống -->
 <body class="d-flex flex-column bg-light" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding-top: 76px; min-height: 100vh; height: auto !important; overflow-x: hidden;">
 
 <div th:replace="~{layout/header :: header}"></div>
 
-<!-- Class flex-grow-1 giúp thẻ main tự co giãn đẩy footer xuống đáy nếu trang ngắn -->
 <main class="flex-grow-1 d-flex flex-column w-100">
     <div class="container mt-4">
         <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">

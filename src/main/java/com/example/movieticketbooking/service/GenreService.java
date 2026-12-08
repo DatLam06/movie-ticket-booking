@@ -26,7 +26,6 @@ public class GenreService {
 
     public void delete(Integer id) {
         Genre genre = findById(id);
-        // Kiểm tra không xóa thể loại đã gán cho phim[cite: 5]
         if (genre.getMovies() != null && !genre.getMovies().isEmpty()) {
             throw new IllegalStateException("Không thể xóa thể loại đang được gán cho phim.");
         }

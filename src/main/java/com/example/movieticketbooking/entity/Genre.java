@@ -19,7 +19,6 @@ public class Genre {
     private String name;
 
     @ManyToMany(mappedBy = "genres")
-    // Chặn vòng lặp vô hạn khi in toString hoặc so sánh
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Movie> movies;

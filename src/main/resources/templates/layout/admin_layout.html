@@ -21,7 +21,6 @@
 
 <div class="d-flex">
 
-    <!-- ===== SIDEBAR (trên điện thoại trở thành menu trượt) ===== -->
     <aside class="offcanvas-lg offcanvas-start admin-sidebar" tabindex="-1" id="adminSidebar" aria-labelledby="adminSidebarLabel">
         <div class="offcanvas-header d-lg-none">
             <span class="text-gold fw-bold" id="adminSidebarLabel">CineVerse</span>
@@ -43,7 +42,7 @@
                 <a th:href="@{/admin/combo/list}"
                    class="nav-link"
                    th:classappend="${activeMenu == 'combos' ? 'active' : ''}">
-                    <i class="bi bi-cup-straw me-2"></i> Bắp &amp; Nước
+                    <i class="bi bi-cup-straw me-2"></i> Dịch vụ
                 </a>
                 <a class="nav-link" th:href="@{/admin/cinema/list}" th:classappend="${activeMenu == 'cinemas'} ? 'active'"><i class="bi bi-building me-2"></i>Rạp chiếu</a>
                 <a class="nav-link" th:href="@{/admin/room/list}" th:classappend="${activeMenu == 'rooms'} ? 'active'"><i class="bi bi-door-open me-2"></i>Phòng chiếu</a>
@@ -112,7 +111,6 @@
 
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 <script>
-    // Form có thuộc tính data-confirm sẽ hỏi xác nhận trước khi gửi
     (function () {
         var modal = new bootstrap.Modal(document.getElementById('confirmModal'));
         var pending = null;

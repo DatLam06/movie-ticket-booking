@@ -16,10 +16,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Socket server quét vé: khởi động cùng ứng dụng, mỗi client chạy trong một luồng của thread pool.
- * Tắt bằng ticket.server.enabled=false (ví dụ khi chạy test, hoặc cổng đang bị chương trình khác chiếm).
- */
+
 @Component
 @ConditionalOnProperty(name = "ticket.server.enabled", havingValue = "true", matchIfMissing = true)
 public class TicketSocketServer implements SmartLifecycle {
@@ -47,7 +44,6 @@ public class TicketSocketServer implements SmartLifecycle {
         try {
             serverSocket = new ServerSocket(port);
         } catch (IOException e) {
-            // Báo lỗi rõ ràng và dừng ứng dụng, thay vì nuốt lỗi rồi chạy tiếp mà không có server
             throw new IllegalStateException("Không mở được cổng Socket " + port
                     + " (đang bị chiếm? có thể đặt ticket.server.enabled=false hoặc đổi ticket.server.port)", e);
         }
@@ -71,10 +67,10 @@ public class TicketSocketServer implements SmartLifecycle {
                 log.info("Máy quét vừa kết nối: {}", client.getRemoteSocketAddress());
                 pool.execute(new TicketClientHandler(client, scanService));
             } catch (SocketException e) {
-                if (!running) break;                       // stop() đã đóng ServerSocket
+                if (!running) break;
                 log.warn("Lỗi socket khi chờ kết nối: {}", e.getMessage());
             } catch (IOException e) {
-                log.warn("Lỗi khi chờ kết nối: {}", e.getMessage());   // một lỗi không làm dừng cả server
+                log.warn("Lỗi khi chờ kết nối: {}", e.getMessage());
             } catch (RuntimeException e) {
                 if (!running) break;
                 log.error("Lỗi không mong đợi khi nhận kết nối", e);

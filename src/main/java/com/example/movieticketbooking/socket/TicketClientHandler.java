@@ -14,10 +14,7 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/**
- * Xử lý MỘT client quét vé (chạy trong một luồng của thread pool).
- * Giao thức: docs/PROTOCOL.md (mỗi lệnh một dòng, các trường cách nhau bằng '|').
- */
+
 public class TicketClientHandler implements Runnable {
 
     private static final Logger log = LoggerFactory.getLogger(TicketClientHandler.class);

@@ -92,7 +92,6 @@ public class RoomService {
                     throw new BusinessRuleException("totalRows",
                             "Phòng đã có suất chiếu nên không được đổi số hàng và số ghế mỗi hàng");
                 }
-                // Chưa có suất chiếu thì chưa có vé nào trỏ tới ghế, xóa và sinh lại an toàn.
                 seats.deleteAllByRoomId(id);
                 room = get(id); // deleteAllByRoomId làm sạch persistence context nên nạp lại
                 regenerateSeats = true;

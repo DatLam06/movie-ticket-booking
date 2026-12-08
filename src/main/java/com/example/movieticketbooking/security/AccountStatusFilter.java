@@ -47,7 +47,6 @@ public class AccountStatusFilter extends OncePerRequestFilter {
                     session.invalidate();
                 }
 
-                // Xóa cookie JSESSIONID và remember-me để tránh tự đăng nhập lại
                 for (String cookieName : new String[]{"JSESSIONID", "remember-me"}) {
                     Cookie cookie = new Cookie(cookieName, null);
                     cookie.setPath("/");

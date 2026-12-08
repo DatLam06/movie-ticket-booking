@@ -20,10 +20,10 @@ import jakarta.servlet.http.HttpSession;
 public class ProfileController {
 
     @Autowired
-    private UsersRepository userRepository; // Cần có UserRepository
+    private UsersRepository userRepository;
 
     @Autowired
-    private PasswordEncoder passwordEncoder; // TV1 cung cấp
+    private PasswordEncoder passwordEncoder;
 
     @GetMapping("/profile")
     public String showProfile(HttpSession session, Model model) {

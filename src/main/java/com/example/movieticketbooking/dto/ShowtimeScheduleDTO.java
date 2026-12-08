@@ -14,7 +14,6 @@ public class ShowtimeScheduleDTO {
     private ShowtimeScheduleDTO() {
     }
 
-    /** Một khung giờ còn trống có thể xếp suất mới (start/end dạng ISO yyyy-MM-ddTHH:mm). */
     public record FreeSlot(String start, String end, String label, boolean ok, String reason) {
     }
 

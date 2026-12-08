@@ -72,7 +72,7 @@ public class MovieController {
             model.addAttribute("movie", movie);
             return "customer/movie_detail";
         } catch (IllegalArgumentException e) {
-            return "redirect:/movies"; // Phim không tồn tại thì đá về trang danh sách
+            return "redirect:/movies";
         }
     }
 }

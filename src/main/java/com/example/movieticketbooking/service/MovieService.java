@@ -71,16 +71,13 @@ public class MovieService {
             Files.write(path, posterFile.getBytes());
             movie.setPosterUrl("/images/posters/" + fileName);
         } else if (isNew) {
-            // Chỉ gán default.jpg nếu đây là phim tạo mới và không up ảnh
             movie.setPosterUrl("/images/posters/default.jpg");
         }
-        // Nếu là phim cũ (isNew == false) và không up ảnh mới, hệ thống tự động giữ nguyên url cũ đang có trong entity.
 
         movieRepository.save(movie);
     }
 
     public void deleteMovie(Integer id) {
-        // Lỗi DataIntegrityViolationException do vướng khóa ngoại suất chiếu sẽ được bắt ở Controller[cite: 5]
         movieRepository.deleteById(id);
     }
 }

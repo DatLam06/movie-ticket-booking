@@ -84,7 +84,6 @@ public class ComboBookingService {
             throw new IllegalArgumentException("Đơn giữ ghế đã hết hạn, vui lòng đặt lại");
         }
 
-        // Xóa lựa chọn cũ (nếu khách quay lại chỉnh sửa) và đẩy xuống DB trước khi ghi mới
         bookingComboRepository.deleteByBookingId(bookingId);
         bookingComboRepository.flush();
 

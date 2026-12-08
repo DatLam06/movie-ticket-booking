@@ -46,11 +46,6 @@ public class SeatService {
         return rows;
     }
 
-    /**
-     * Sửa loại/trạng thái ghế. Ghế đôi (COUPLE) luôn đi theo cặp nên không được chỉnh riêng một ghế:
-     * nếu ghế đang là COUPLE, hoặc đang được đổi thành COUPLE, thì ghế cặp (cột 1-2, 3-4... cùng hàng)
-     * được chỉnh cùng lúc với cùng loại và trạng thái. Trả về danh sách ghế đã được cập nhật (ghế được chọn đứng đầu).
-     */
     @Transactional
     public List<Seat> update(Integer seatId, String type, String status) {
         validate(type, status);

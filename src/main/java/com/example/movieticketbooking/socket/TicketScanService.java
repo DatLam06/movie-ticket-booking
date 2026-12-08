@@ -13,11 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Nghiệp vụ của Socket server quét vé (TV1).
- * Luồng Socket không nằm trong request web nên không có sẵn transaction: mọi truy cập CSDL
- * đi qua service này (có @Transactional). Giao thức: docs/PROTOCOL.md.
- */
+
 @Service
 public class TicketScanService {
 
@@ -25,7 +21,6 @@ public class TicketScanService {
 
     public enum LoginResult { OK, AUTH_FAILED, FORBIDDEN }
 
-    /** Kết quả quét vé: thành công (kèm thông tin) hoặc một mã lỗi theo giao thức. */
     public static final class ScanResult {
         private final String errorCode;          // null nếu thành công
         private final String movieTitle;
@@ -57,7 +52,6 @@ public class TicketScanService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** LOGIN: sai thông tin hoặc tài khoản bị khóa thì AUTH_FAILED; đúng nhưng không phải STAFF thì FORBIDDEN. */
     @Transactional(readOnly = true)
     public LoginResult login(String email, String rawPassword) {
         Users u = usersRepository.findByEmail(email).orElse(null);
@@ -69,11 +63,7 @@ public class TicketScanService {
         return "STAFF".equals(u.getRole().getRoleName()) ? LoginResult.OK : LoginResult.FORBIDDEN;
     }
 
-    /**
-     * VERIFY: kiểm tra theo đúng thứ tự trong docs/PROTOCOL.md rồi đánh dấu đã dùng.
-     * Bước cuối là câu UPDATE có điều kiện (checked_in_at IS NULL): nếu hai client quét cùng một vé
-     * cùng lúc thì chỉ một bên cập nhật được 1 dòng, bên còn lại nhận ALREADY_USED.
-     */
+
     @Transactional
     public ScanResult verify(String ticketCode) {
         BookingDetail detail = bookingDetailRepository.findByTicketCode(ticketCode).orElse(null);
@@ -99,7 +89,6 @@ public class TicketScanService {
                 showtime.getStartTime().format(SHOW_TIME_FORMAT));
     }
 
-    /** Giá trị trả về không được chứa '|' hoặc xuống dòng (sẽ làm sai giao thức). */
     private static String clean(String s) {
         return s == null ? "" : s.replace('|', ' ').replace('\r', ' ').replace('\n', ' ');
     }

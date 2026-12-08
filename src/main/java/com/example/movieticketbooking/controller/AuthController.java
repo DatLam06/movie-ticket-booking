@@ -14,9 +14,8 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final UsersRepository usersRepository;
-    private final UserService userService; // Tiêm UserService mới tạo vào đây
+    private final UserService userService;
 
-    // Giờ Controller chỉ cần UsersRepository (để check trùng email) và UserService thôi
     public AuthController(UsersRepository usersRepository, UserService userService) {
         this.usersRepository = usersRepository;
         this.userService = userService;

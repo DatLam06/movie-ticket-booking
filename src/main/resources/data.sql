@@ -8,7 +8,7 @@
 -- Giá mỗi ghế = giá vé của suất chiếu (không phụ thu ghế VIP).
 -- Ngày giờ suất chiếu/đơn đặt vé tính theo CURDATE()/NOW() nên luôn ở gần ngày chạy script.
 -- =====================================================================
-
+USE movie_ticket_booking;
 SET NAMES utf8mb4;
 SET
 FOREIGN_KEY_CHECKS = 0;

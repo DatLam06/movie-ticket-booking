@@ -8,12 +8,11 @@
     .movie-detail-hero {
       background-color: #0B172A;
       position: relative;
-      padding: 6rem 0; /* Khoảng cách rộng rãi như thiết kế */
+      padding: 6rem 0;
       overflow: hidden;
       width: 100%;
     }
 
-    /* Lớp phủ mờ background lấy từ poster phim */
     .movie-detail-bg {
       position: absolute;
       top: 0; right: 0; bottom: 0; left: 0;
@@ -33,14 +32,14 @@
 
     .poster-container img {
       width: 100%;
-      max-width: 280px; /* Vừa phải như hình */
+      max-width: 280px;
       height: auto;
       display: block;
     }
 
     .status-badge {
-      background-color: #A7F3D0; /* Xanh mint nhạt */
-      color: #065F46; /* Chữ xanh đậm */
+      background-color: #A7F3D0;
+      color: #065F46;
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 1px;
@@ -76,7 +75,6 @@
   </style>
 </head>
 <body>
-<!-- Class p-0 để loại bỏ padding mặc định của thẻ main -->
 <section layout:fragment="content" class="p-0 bg-white">
 
   <!-- Phần Nền Tối (Hero) -->
@@ -114,7 +112,6 @@
             Mô tả nội dung phim...
           </p>
 
-          <!-- Nút Chọn suất chiếu (Khớp hình 5) -->
           <a th:if="${movie.status != 'COMING_SOON'}" th:href="@{/booking/showtimes(movieId=${movie.id})}" class="btn fw-bold text-dark rounded-3 px-4 py-2" style="background-color: #E3B268;">
             <i class="bi bi-ticket-perforated me-2"></i> Chọn suất chiếu
           </a>
@@ -123,7 +120,6 @@
     </div>
   </div>
 
-  <!-- Phần Thông tin chi tiết nền trắng (Khớp hình 6) -->
   <div class="container py-5 my-2">
     <div class="row">
       <div class="col-lg-8">

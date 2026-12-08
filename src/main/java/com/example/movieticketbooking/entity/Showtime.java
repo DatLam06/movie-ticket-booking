@@ -23,7 +23,6 @@ public class Showtime {
     @Column(name = "end_time", nullable = false)
     private LocalDateTime endTime; // Giờ kết thúc
 
-    // ticket_price trong DB là DECIMAL(10,2), Java nên dùng BigDecimal để tính tiền chính xác nhất
     @Column(name = "ticket_price", nullable = false, precision = 12, scale = 0)
     private BigDecimal ticketPrice;
 

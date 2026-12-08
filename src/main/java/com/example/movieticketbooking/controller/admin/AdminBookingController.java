@@ -17,7 +17,6 @@ public class AdminBookingController {
     @Autowired
     private AdminBookingService adminBookingService;
 
-    // Gọi sang BookingService.cancel(id) của TV4 mà không cần sửa code của TV4
     @Autowired
     private BookingService bookingService;
 

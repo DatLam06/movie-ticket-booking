@@ -14,7 +14,6 @@
 <div class="container-fluid p-0">
     <div class="row g-0 auth-page">
 
-        <!-- Nửa trái: ảnh và câu trích (ẩn trên điện thoại) -->
         <div class="col-lg-6 d-none d-lg-flex auth-hero">
             <a th:href="@{/}" class="auth-logo"><i class="bi bi-play-circle"></i>CineVerse</a>
             <div class="auth-quote">“Điện ảnh là cách chúng ta mơ khi đang thức.”</div>
@@ -33,10 +32,8 @@
                 <h1 class="auth-title">Tạo tài khoản</h1>
                 <p class="auth-sub">Trở thành thành viên để nhận nhiều đặc quyền.</p>
 
-                <!-- novalidate: để thông báo lỗi tiếng Việt của server (@Valid) hiện ra thay vì hộp thoại của trình duyệt -->
                 <form th:action="@{/auth/register}" th:object="${registerDTO}" method="post" novalidate>
 
-                    <!-- Lỗi chung của form (ví dụ mật khẩu nhập lại không khớp nếu xử lý ở mức lớp) -->
                     <div class="alert alert-danger py-2 small" th:if="${#fields.hasGlobalErrors()}">
                         <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
                     </div>

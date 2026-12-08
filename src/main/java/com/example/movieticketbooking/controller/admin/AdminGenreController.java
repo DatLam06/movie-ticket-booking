@@ -15,7 +15,6 @@ public class AdminGenreController {
     @Autowired
     private GenreService genreService;
 
-    // SỬA LỖI MENU: Đổi thành 'genres' để khớp với admin_layout
     @ModelAttribute("activeMenu")
     public String activeMenu() {
         return "genres";

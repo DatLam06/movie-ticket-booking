@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/** TV4 - Week 1. Status is String in the shared Booking entity. */
 public interface BookingRepository extends JpaRepository<Booking, Integer> {
     Optional<Booking> findByBookingCode(String bookingCode);
     Page<Booking> findByUser_IdOrderByBookingTimeDesc(Integer userId, Pageable pageable);

@@ -35,7 +35,6 @@
                     <td class="ps-4 py-3 text-muted fw-medium" th:text="'#TL' + ${#numbers.formatInteger(g.id, 3)}">#TL001</td>
                     <td class="fw-bold text-dark" th:text="${g.name}">Khoa học viễn tưởng</td>
 
-                    <!-- Đếm số lượng phim đang thuộc thể loại này -->
                     <td class="text-muted" th:text="${g.movies != null ? g.movies.size() : 0}">18</td>
 
                     <td class="pe-4 text-end">

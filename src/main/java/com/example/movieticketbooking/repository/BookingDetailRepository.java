@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/** TV4 - Week 1. Uses the original BookingDetail and Seat entities. */
 public interface BookingDetailRepository extends JpaRepository<BookingDetail, Integer> {
     List<BookingDetail> findByBooking_Id(Integer bookingId);
     Optional<BookingDetail> findByTicketCode(String ticketCode);
